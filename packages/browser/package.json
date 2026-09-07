@@ -1,0 +1,46 @@
+{
+  "name": "@xkova/browser",
+  "version": "0.1.0-alpha.1",
+  "description": "Browser companion for customer BFF-backed XKOVA member self-service.",
+  "homepage": "https://docs.xkova.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/XKOVA/typescript-sdk.git",
+    "directory": "packages/browser"
+  },
+  "bugs": {
+    "url": "https://github.com/XKOVA/typescript-sdk/issues"
+  },
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./server": {
+      "types": "./dist/server.d.ts",
+      "default": "./dist/server.js"
+    }
+  },
+  "files": [
+    "dist",
+    "llms.txt"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "license": "Apache-2.0",
+  "publishConfig": {
+    "access": "public",
+    "tag": "alpha"
+  },
+  "scripts": {
+    "build": "node ../../scripts/build-package.mjs",
+    "build:publish": "node ../../scripts/build-package.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  }
+}

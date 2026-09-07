@@ -1,0 +1,70 @@
+{
+  "name": "@xkova/sdk",
+  "version": "0.1.0-alpha.1",
+  "description": "Server-side TypeScript client for the XKOVA customer API, with customer-only generated types and production request signing.",
+  "homepage": "https://docs.xkova.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/XKOVA/typescript-sdk.git",
+    "directory": "packages/sdk"
+  },
+  "bugs": {
+    "url": "https://github.com/XKOVA/typescript-sdk/issues"
+  },
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./types": {
+      "types": "./dist/generated/types.d.ts",
+      "default": "./dist/generated/types.js"
+    },
+    "./errors": {
+      "types": "./dist/errors.d.ts",
+      "default": "./dist/errors.js"
+    },
+    "./member-bff": {
+      "types": "./dist/member-bff.d.ts",
+      "default": "./dist/member-bff.js"
+    },
+    "./webhook": {
+      "types": "./dist/webhook.d.ts",
+      "default": "./dist/webhook.js"
+    },
+    "./rwa-verify": {
+      "types": "./dist/rwa-verify.d.ts",
+      "default": "./dist/rwa-verify.js"
+    },
+    "./abi": {
+      "types": "./dist/abi.d.ts",
+      "default": "./dist/abi.js"
+    }
+  },
+  "files": [
+    "dist",
+    "llms.txt"
+  ],
+  "dependencies": {
+    "viem": "^2.21.0"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "license": "Apache-2.0",
+  "publishConfig": {
+    "access": "public",
+    "tag": "alpha"
+  },
+  "scripts": {
+    "build": "node ../../scripts/build-package.mjs",
+    "build:publish": "node ../../scripts/build-package.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "writing:check": "node ../../scripts/check-writing.mjs",
+    "writing:test": "node --test ../../scripts/check-writing.node-test.mjs"
+  }
+}

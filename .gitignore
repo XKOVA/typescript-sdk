@@ -1,0 +1,9 @@
+node_modules/
+dist/
+publish/
+artifacts/
+coverage/
+*.tgz
+.env
+.env.*
+.DS_Store

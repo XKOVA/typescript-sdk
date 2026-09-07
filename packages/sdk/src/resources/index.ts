@@ -1,0 +1,21 @@
+/** Customer-server resource namespaces. Use them through `XKOVAClient`. */
+export { PaymentsResource } from './payments';
+export { EscrowsResource } from './escrows';
+export { TokenizationResource } from './tokenization';
+export { AccountHoldersResource } from './account-holders';
+export { WebhooksResource } from './webhooks';
+export { RampsResource } from './ramps';
+export { TransactionsResource } from './transactions';
+export { ContactsResource } from './contacts';
+export { PaymentRequestsResource } from './payment-requests';
+export { WorkspacesResource } from './workspaces';
+export { FeeSchedulesResource } from './fee-schedules';
+export { BrandingResource } from './branding';
+export { RwaResource } from './rwa';
+export { TenantResource } from './tenant';
+export { IntegrationGatewaysResource } from './integration-gateways';
+export { WalletsResource } from './wallets';
+export { WorkspaceTokensResource } from './workspace-tokens';
+export { OnboardingResource } from './onboarding';
+export { ChainsResource } from './chains';
+export { WorkflowClient, type PollOptions } from './workflows';

@@ -1,0 +1,80 @@
+# @xkova/browser application notes
+
+This client calls your own same-origin backend for frontend (BFF). It does not
+implement that backend, a session store, or an identity provider. Pair it with
+@xkova/sdk/member-bff on the server.
+
+## Start from the installed version
+
+Read [README.md](README.md) and [client.d.ts](dist/client.d.ts) before choosing
+methods. [business-types.d.ts](dist/business-types.d.ts) defines business inputs
+and results; [types.d.ts](dist/types.d.ts) defines browser-safe session and profile
+data. Cookie helpers are in [server.d.ts](dist/server.d.ts), exported through
+@xkova/browser/server. Use public entry points in imports, never dist paths.
+
+Online references may describe a newer version:
+
+- [Member integration](https://docs.xkova.com/embedded-member.html)
+- [Server SDK and request signing](https://docs.xkova.com/sdk-overview.html)
+- [Documentation index](https://docs.xkova.com/llms.txt)
+
+## Wire a page
+
+Create createMemberClient({ basePath: '/api/member' }) and call getSession().
+Load account data after authentication. Implement the corresponding BFF routes
+with @xkova/sdk/member-bff and resolveResources(). The server determines the
+acting member, workspace, asset, and wallet. Browser input cannot override them.
+
+Methods cover sign-in, enrollment, profile, avatar, consent, exports,
+verification, wallets, balances, history, contacts, payment quotes and status,
+escrow reviews, payment requests, deposits, withdrawals, bank transfers, and
+receiving QR codes. Read the declarations for exact parameters and return types.
+
+Keep API keys, provider proofs, wallet credentials, and XKOVA session and
+refresh credentials out of browser code, URLs, storage, logs, analytics, and
+prompts. Your BFF needs encrypted durable stores with serialization across
+replicas. Use host-only Secure HttpOnly application cookies with SameSite=Strict.
+Validate the exact Origin and a short-lived session-bound CSRF token on each
+mutation. The fixed request-marker header is not sufficient.
+
+Use the application's registered identity provider. Installing this package
+does not select Hosted Auth. Confirm support before using a signed-launch
+adapter, and never submit an unverified vendor proof.
+
+## Preserve a review
+
+Read getActionReadiness() before enabling signing controls. Keep them disabled
+while readiness is pending or unavailable. Re-read after Account Center or
+identity changes. Readiness describes setup, not approval or provider health.
+
+For a send, escrow, withdrawal, or request payment, retain one
+createMemberActionReference() in the review URL. Save the draft before setup
+steps; recover it after a reload or return. Keep amounts and recipients out of
+the URL. Require explicit authorizeActionDraft(reference) and fresh human
+authorization. If a review is missing or expired, ask the person to check
+activity before starting another. Cancelling authorization does not cancel a
+payment or end the session.
+
+## Follow the outcome
+
+Bounded wait methods poll an existing operation without repeating its create.
+Pass an AbortSignal and abort when the page unmounts. This stops polling, not
+the transaction. operation_pending means the outcome remains unresolved.
+
+Handle MemberBffError using status, code, correlationId, and retryAfterSeconds.
+Preserve wait guidance without automatically retrying an uncertain write.
+completeWithdrawal() must observe payment success and settled withdrawal
+status. A 202 response or completed signing ceremony is not settlement.
+
+Use transactionExplorerUrl() for links. If no URL is returned, omit the link.
+Do not construct an explorer URL from untrusted metadata.
+
+## Check the integration
+
+Test CSRF failures, rejected identity overrides, expired reviews, reload
+recovery, cancellation, throttling, uncertain creates, and accepted versus
+settled results. Browser transport tests do not prove live signing or settlement.
+Identify the required BFF routes, stores, and Console registration when handing
+off the application.
+
+This package has no runtime dependencies. It needs no Thirdweb SDK or credentials.

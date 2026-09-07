@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+
+refs_file="$(mktemp "${TMPDIR:-/tmp}/xkova-sdk-push.XXXXXX")"
+trap 'rm -f "$refs_file"' EXIT
+cat > "$refs_file"
+
+node scripts/check-writing.mjs --push-refs "$refs_file" --remote "${1:-origin}"
+git diff --quiet HEAD -- || {
+  echo 'Commit tracked changes before running the push checks.' >&2
+  exit 1
+}
+pnpm check
