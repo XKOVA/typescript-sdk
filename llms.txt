@@ -1,0 +1,23 @@
+# XKOVA TypeScript SDKs
+
+Read the guide for the environment you are building in:
+
+- [Server integration](packages/sdk/llms.txt): authentication, request signing,
+  resources, idempotency, member sessions, and settlement.
+- [Browser integration](packages/browser/llms.txt): same-origin BFF transport,
+  CSRF, action reviews, and status polling.
+- [Customer API schema](schema/customer-api.json): the contract for this source
+  revision. The operation list is in [customer-operations.json](schema/customer-operations.json).
+- [Server source](packages/sdk/src/client.ts) and
+  [browser source](packages/browser/src/client.ts): available methods and options.
+- [Public documentation](https://docs.xkova.com/llms.txt): setup and feature guides.
+
+Use @xkova/sdk on a Node.js server. Its @xkova/sdk/member-bff entry point manages
+confidential member sessions. The optional @xkova/browser package calls your own
+BFF routes. Keep keys, provider proofs, and XKOVA session credentials on the
+server. Do not invent methods or treat authorization as transaction settlement.
+
+Package guides refer to dist declarations after installation or a local build.
+Before building this source checkout, read the corresponding TypeScript under
+src. Online documentation may describe a newer release. Run pnpm check for local
+verification and pnpm pack:release to inspect installable artifacts.
