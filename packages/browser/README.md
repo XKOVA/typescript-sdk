@@ -5,7 +5,7 @@ profiles, wallets, payments, and other account-holder features through your own
 same-origin routes. It has no runtime dependencies.
 
 ```sh
-npm install @xkova/browser@0.1.0-alpha.1
+npm install @xkova/browser@0.1.0-alpha.2
 ```
 
 ```ts
@@ -25,7 +25,7 @@ The client acts on the signed-in account holder.
 ## Connect your backend
 
 Implement the `/api/member` routes in your backend for frontend (BFF) with
-`@xkova/sdk@0.1.0-alpha.1`. Its `@xkova/sdk/member-bff` entry point manages
+`@xkova/sdk@0.1.0-alpha.2`. Its `@xkova/sdk/member-bff` entry point manages
 session exchange, refresh, and logout. Installing the browser package does not
 create routes or a session database.
 

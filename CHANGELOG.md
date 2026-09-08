@@ -1,9 +1,13 @@
 # Changelog
 
-Both packages use the same version for this initial release. A version remains
-unreleased until its npm artifacts have been published.
+Changes to `@xkova/sdk` and `@xkova/browser`.
 
-## 0.1.0-alpha.1 (unreleased)
+## 0.1.0-alpha.2 (unreleased)
+
+Updated package descriptions and integration guides. Build and pack commands
+now check documentation and staged package contents.
+
+## 0.1.0-alpha.1 (2026-09-08)
 
 `@xkova/sdk` provides the customer server API, generated request and response
 types, production request signing, member BFF session helpers, pagination,

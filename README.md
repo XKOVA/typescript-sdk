@@ -1,8 +1,7 @@
 # XKOVA TypeScript SDKs
 
 Use XKOVA from a Node.js server or connect a browser application to your own
-backend. Both packages are Apache-2.0 and are preparing their first release at
-`0.1.0-alpha.1`.
+backend. Both packages are Apache-2.0. This checkout targets `0.1.0-alpha.2`.
 
 | Package          | Runs in                                       | Start here                                  |
 | ---------------- | --------------------------------------------- | ------------------------------------------- |
@@ -10,7 +9,7 @@ backend. Both packages are Apache-2.0 and are preparing their first release at
 | `@xkova/browser` | The browser, calling your same-origin backend | [Browser guide](packages/browser/README.md) |
 
 ```sh
-npm install @xkova/sdk@0.1.0-alpha.1
+npm install @xkova/sdk@0.1.0-alpha.2
 ```
 
 ```ts
@@ -27,8 +26,8 @@ const client = XKOVAClient.forTenant({
 const chains = await client.chains.listAvailable();
 ```
 
-The install command will work after the alpha is published to npm. For now,
-contributors can build and pack the source with the commands below.
+Version `0.1.0-alpha.2` is being prepared for npm. To build from source, use the
+contributor commands below.
 
 The server guide covers production request signing, idempotency, pagination,
 webhooks, account holders, payments, escrow, funding, tokenization, and RWA.
