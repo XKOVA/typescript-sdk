@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assertPackageWriting } from './check-writing.mjs';
+import { parsePackRecord } from './read-pack-record.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 execFileSync(process.execPath, [resolve(root, 'scripts/check-writing.mjs')], {
@@ -27,14 +28,12 @@ const records = [];
 for (const name of ['sdk', 'browser']) {
   const pkg = resolve(root, 'packages', name);
   assertPackageWriting(resolve(pkg, 'publish'));
-  const packed = JSON.parse(
+  const record = parsePackRecord(
     execFileSync('npm', ['pack', './publish', '--json', '--pack-destination', out], {
       cwd: pkg,
       encoding: 'utf8',
     }),
   );
-  assert.equal(packed.length, 1);
-  const record = packed[0];
   const manifest = JSON.parse(readFileSync(resolve(pkg, 'publish/package.json'), 'utf8'));
   assert.equal(record.name, manifest.name);
   assert.equal(record.version, manifest.version);

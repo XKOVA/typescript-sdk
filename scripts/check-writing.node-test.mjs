@@ -159,6 +159,10 @@ test('build and pack commands stop before compilation or packing when copy fails
       'utf8',
     ),
     'scripts/pack.mjs': readFileSync(resolve(sourceRoot, 'scripts/pack.mjs'), 'utf8'),
+    'scripts/read-pack-record.mjs': readFileSync(
+      resolve(sourceRoot, 'scripts/read-pack-record.mjs'),
+      'utf8',
+    ),
     'README.md': 'with customer-only generated types',
   });
   symlinkSync(

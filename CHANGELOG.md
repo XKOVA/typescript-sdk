@@ -6,6 +6,7 @@ Changes to `@xkova/sdk` and `@xkova/browser`.
 
 Updated package descriptions and integration guides. Build and pack commands
 now check documentation and staged package contents.
+Release packing accepts npm 12 output.
 
 ## 0.1.0-alpha.1 (2026-09-08)
 
