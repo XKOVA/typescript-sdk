@@ -37,14 +37,6 @@ optionally `@xkova/browser` in the browser. Keep the API key and member sessions
 on the server. Installing the browser client does not create your backend routes
 or a session store.
 
-Here, a member is a signed-in account holder. The package name `browser` identifies
-where the client runs. Hosted Auth is one supported sign-in option; your own
-registered identity provider can also be used.
-
-The server SDK uses `viem` for offline signature verification. The browser
-package has no runtime dependencies. Neither imports Thirdweb or requires
-Thirdweb credentials.
-
 ## Build an application with a coding assistant
 
 Start with [llms.txt](llms.txt), then read the package guide and declarations.

@@ -14,7 +14,7 @@ import { tmpdir } from 'node:os';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
-import { checkPush, checkText, checkTree } from './check-writing.mjs';
+import { checkPackageDirectory, checkPush, checkText, checkTree } from './check-writing.mjs';
 
 const zero = '0'.repeat(40);
 const refs = (tip, base = zero, name = 'main') =>
@@ -55,7 +55,11 @@ function fixture(t) {
     git('update-ref', 'refs/heads/main', head);
     return head;
   };
-  const base = commit({ 'README.md': 'Call the API.\n' });
+  const base = commit({
+    'README.md': 'Call the API.\n',
+    'packages/sdk/src/generated/types.ts':
+      'export interface Tenant { provider: "wallet-vendor"; }\n',
+  });
   git('update-ref', 'refs/remotes/origin/main', base);
   return { dir, env, git, write, commit, base };
 }
@@ -84,6 +88,108 @@ test('checks root guides, both packages, and scripts', (t) => {
     assert.ok(checkTree(f.dir).findings.some((finding) => finding.path === path));
     f.write(path, '// Call the API.\n');
   }
+});
+
+test('rejects decision narratives and provider commentary while preserving contract values', (t) => {
+  const f = fixture(t);
+  for (const text of [
+    'with customer-only generated types',
+    'with **customer-only** generated types',
+    'The owner chose the package names.',
+    'The package name browser identifies where it runs.',
+    'This SDK does not import a wallet provider.',
+    'It needs no WalletVendor SDK or credentials.',
+  ])
+    assert.ok(checkText('README.md', text).length, text);
+  f.write('README.md', '## Wallet-vendor and dependencies\n');
+  assert.ok(checkTree(f.dir).findings.some((finding) => finding.path === 'README.md'));
+  f.write('README.md', 'Call the API.\n');
+  assert.equal(checkTree(f.dir).findings.length, 0);
+  assert.equal(
+    checkText('client.ts', 'Do not import server helpers into a browser bundle.').length,
+    0,
+  );
+});
+
+test('checks staged descriptions, guides, and comments before packing', (t) => {
+  const f = fixture(t);
+  const stage = resolve(f.dir, 'stage');
+  f.write('stage/package.json', '{"description":"with customer-only generated types"}');
+  f.write('stage/README.md', 'The owner chose the package names.');
+  f.write('stage/llms.txt', 'This SDK does not import a wallet provider.');
+  f.write('stage/dist/index.d.ts', '/** We chose this structure. */\nexport interface Client {}');
+  const findings = checkPackageDirectory(stage).findings;
+  for (const file of ['package.json', 'README.md', 'llms.txt', 'index.d.ts']) {
+    assert.ok(
+      findings.some((finding) => finding.path.endsWith(file)),
+      file,
+    );
+  }
+});
+
+test('checks schema descriptions without rejecting response enum values', (t) => {
+  const f = fixture(t);
+  f.write(
+    'schema/api.json',
+    JSON.stringify({
+      properties: { provider: { enum: ['wallet-vendor'] } },
+      description: 'Wallet-vendor handles requests.',
+    }),
+  );
+  assert.ok(checkTree(f.dir).findings.some((finding) => finding.path === 'schema/api.json'));
+  f.write(
+    'schema/api.json',
+    JSON.stringify({
+      properties: { provider: { enum: ['wallet-vendor'] } },
+      description: 'Read the account settings.',
+    }),
+  );
+  assert.equal(checkTree(f.dir).findings.length, 0);
+});
+
+test('build and pack commands stop before compilation or packing when copy fails review', (t) => {
+  const f = fixture(t);
+  const sourceRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+  f.commit({
+    '.gitignore': 'packages/*/publish/\nartifacts/\nscripts/check-writing.mjs\nbin/\n',
+    'packages/sdk/package.json':
+      '{"name":"@xkova/sdk","description":"TypeScript SDK for the XKOVA API."}',
+    'scripts/build-package.mjs': readFileSync(
+      resolve(sourceRoot, 'scripts/build-package.mjs'),
+      'utf8',
+    ),
+    'scripts/pack.mjs': readFileSync(resolve(sourceRoot, 'scripts/pack.mjs'), 'utf8'),
+    'README.md': 'with customer-only generated types',
+  });
+  symlinkSync(
+    resolve(sourceRoot, 'scripts/check-writing.mjs'),
+    resolve(f.dir, 'scripts/check-writing.mjs'),
+  );
+  mkdirSync(resolve(f.dir, 'bin'));
+  for (const name of ['npm', 'pnpm']) {
+    writeFileSync(
+      resolve(f.dir, 'bin', name),
+      '#!/bin/sh\nprintf unexpected > external-command.log\nexit 99\n',
+    );
+    chmodSync(resolve(f.dir, 'bin', name), 0o755);
+  }
+  const run = (script, cwd) =>
+    spawnSync(process.execPath, [resolve(f.dir, 'scripts', script)], {
+      cwd,
+      encoding: 'utf8',
+      env: { ...f.env, PATH: `${resolve(f.dir, 'bin')}:${process.env.PATH}` },
+    });
+  const build = run('build-package.mjs', resolve(f.dir, 'packages/sdk'));
+  assert.notEqual(build.status, 0);
+  assert.match(build.stderr, /Describe SDK usage/);
+  assert.throws(() => readFileSync(resolve(f.dir, 'packages/sdk/external-command.log')), /ENOENT/);
+  f.commit({ 'README.md': 'Call the API.' });
+  f.write('packages/sdk/publish/package.json', '{"name":"@xkova/sdk"}');
+  f.write('packages/sdk/publish/llms.txt', 'The owner chose the package names.');
+  const pack = run('pack.mjs', f.dir);
+  assert.notEqual(pack.status, 0);
+  assert.match(pack.stderr, /publish\/llms.txt.*Describe SDK usage/);
+  assert.throws(() => readFileSync(resolve(f.dir, 'packages/sdk/external-command.log')), /ENOENT/);
 });
 
 test('reads pushed bytes even when the working tree has a fix', (t) => {

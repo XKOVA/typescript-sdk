@@ -412,7 +412,7 @@ import { verifyWebhookSignature } from '@xkova/sdk/webhook';
 import type { components, paths } from '@xkova/sdk/types';
 ```
 
-Pass the raw request body to `verifyWebhookSignature`. The `types` subpath contains only the customer operations included in this SDK release.
+Pass the raw request body to `verifyWebhookSignature`. Import request and response types from `@xkova/sdk/types`.
 
 The package also exposes `@xkova/sdk/rwa-verify` for offline RWA transparency proof verification and `@xkova/sdk/abi` for the documented customer contract ABIs.
 
@@ -431,14 +431,6 @@ namespaces and explains authentication, production signing, member BFF stores,
 idempotency, and settlement. It links the public customer OpenAPI and expanded
 documentation. Installed declarations determine the methods available in your
 version; live documentation may describe a newer release.
-
-## Thirdweb and dependencies
-
-The only direct runtime dependency is `viem`, used for offline RWA signature
-verification. This SDK does not import Thirdweb. The optional `@xkova/browser`
-browser companion has no runtime dependencies. XKOVA manages wallet signing,
-and API provider metadata may name Thirdweb. You do not need to install its SDK
-or obtain Thirdweb credentials.
 
 ## Contributing
 

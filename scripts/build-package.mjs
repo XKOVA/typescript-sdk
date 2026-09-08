@@ -12,9 +12,14 @@ import {
 } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { assertPackageWriting } from './check-writing.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const pkg = process.cwd();
+execFileSync(process.execPath, [resolve(root, 'scripts/check-writing.mjs')], {
+  cwd: root,
+  stdio: 'inherit',
+});
 assert.ok(
   ['sdk', 'browser'].some((name) => resolve(root, 'packages', name) === pkg),
   'Run from a package directory',
@@ -59,6 +64,7 @@ for (const file of ['README.md', 'LICENSE', 'llms.txt']) {
   assert.ok(readFileSync(resolve(pkg, file), 'utf8').trim(), `${file} is empty`);
   cpSync(resolve(pkg, file), resolve(out, file));
 }
+assertPackageWriting(out);
 const inventory = JSON.parse(readFileSync(resolve(pkg, 'scripts/public-exports.json'), 'utf8'));
 for (const [subpath, target] of Object.entries(published.exports)) {
   const exports = Object.keys(

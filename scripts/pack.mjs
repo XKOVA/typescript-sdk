@@ -5,8 +5,13 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { assertPackageWriting } from './check-writing.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+execFileSync(process.execPath, [resolve(root, 'scripts/check-writing.mjs')], {
+  cwd: root,
+  stdio: 'inherit',
+});
 const revision = execFileSync('git', ['rev-parse', '--verify', 'HEAD'], {
   cwd: root,
   encoding: 'utf8',
@@ -21,6 +26,7 @@ mkdirSync(out, { recursive: true });
 const records = [];
 for (const name of ['sdk', 'browser']) {
   const pkg = resolve(root, 'packages', name);
+  assertPackageWriting(resolve(pkg, 'publish'));
   const packed = JSON.parse(
     execFileSync('npm', ['pack', './publish', '--json', '--pack-destination', out], {
       cwd: pkg,

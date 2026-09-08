@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { execFileSync } from 'node:child_process';
-import { existsSync, lstatSync, readFileSync, realpathSync } from 'node:fs';
+import { existsSync, lstatSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
@@ -49,6 +49,29 @@ const SYMBOLS =
   /\u2014|&mdash;|&#(?:8212|x2014);|\p{Extended_Pictographic}|\p{Regional_Indicator}|\u20E3/giu;
 const INTERNAL = /(?:\b(?:ADR|QA|CERT)[- ](?:[A-Z]+-)*\d+\b|\bthe backend team\b)/giu;
 const LOCAL_PATH = /\/(?:Users|home)\/[A-Za-z0-9._-]+\//gu;
+const DECISION_NARRATIVE =
+  /\b(?:customer[\s-]+only|only\s+(?:the\s+)?customer\s+operations|(?:private|internal)\s+(?:APIs?|endpoints?|modules?|namespaces?)|(?:we|the\s+(?:owner|team|maintainer))\s+(?:(?:have|has)\s+)?(?:decided|chose|selected|approved|renamed)|(?:package\s+name|renamed\s+(?:from|to))\s+[^.\n]{0,80}\b(?:identifies|reflects|because)|(?:does\s+not|neither)\s+imports?\s+|provider\s+metadata\s+(?:may|can)|(?:no|neither)\s+(?:an?\s+)?[\w.-]+\s+SDK\s+(?:or|nor)\s+(?:[\w.-]+\s+)?credentials)\b/giu;
+const PROVIDER_TYPES = new URL('../packages/sdk/src/generated/types.ts', import.meta.url);
+
+export function providerNames(text) {
+  const names = new Set();
+  const source = parseCode('types.ts', text);
+  function visit(node) {
+    if (ts.isPropertySignature(node) && node.name.getText(source) === 'provider') {
+      const types = node.type && ts.isUnionTypeNode(node.type) ? node.type.types : [node.type];
+      for (const type of types) {
+        if (type && ts.isLiteralTypeNode(type) && ts.isStringLiteral(type.literal)) {
+          names.add(type.literal.text.toLowerCase());
+        }
+      }
+    }
+    ts.forEachChild(node, visit);
+  }
+  visit(source);
+  return names;
+}
+
+const implementationProviders = providerNames(readFileSync(PROVIDER_TYPES, 'utf8'));
 const GIT_LOCAL_VARIABLES = new Set(
   execFileSync('git', ['rev-parse', '--local-env-vars'], { encoding: 'utf8' }).trim().split('\n'),
 );
@@ -121,7 +144,7 @@ function publicFiles(tree) {
     !/(?:^|\/)(?:node_modules|dist|publish|artifacts)\//.test(path) &&
     !path.startsWith('scripts/check-writing') &&
     !/\.(?:test|node-test)\.[cm]?[jt]sx?$/.test(path) &&
-    (CODE.test(path) || PROSE.test(path) || path.endsWith('package.json')));
+    (CODE.test(path) || PROSE.test(path) || path.endsWith('.json')));
 }
 
 function proseRanges(path, text) {
@@ -156,7 +179,11 @@ function proseRanges(path, text) {
           node.parent.moduleSpecifier === node
         )
       ) {
-        ranges.set(node.getStart(source), { start: node.getStart(source), text: node.text });
+        ranges.set(node.getStart(source), {
+          start: node.getStart(source),
+          text: node.text,
+          contractValue: ts.isLiteralTypeNode(node.parent),
+        });
       }
     }
     for (const child of node.getChildren(source)) visit(child);
@@ -165,7 +192,7 @@ function proseRanges(path, text) {
   return [...ranges.values()];
 }
 
-export function checkText(path, text) {
+export function checkText(path, text, providers = implementationProviders) {
   const findings = new Map();
   function add(rule, position) {
     const line = text.slice(0, position).split('\n').length;
@@ -192,39 +219,117 @@ export function checkText(path, text) {
     scan(LOCAL_PATH, 'Remove the local filesystem path.', range);
     scan(VOCABULARY, 'Replace stock wording with a concrete statement.', range);
     scan(ATTRIBUTION, 'Remove attribution and co-author trailers.', range);
+    const prose = { ...range, text: range.text.replace(/[`*_]/g, ' ') };
+    scan(
+      DECISION_NARRATIVE,
+      'Describe SDK usage, not internal decisions or publication boundaries.',
+      prose,
+    );
+    if (!(range.contractValue && providers.has(range.text.toLowerCase()))) {
+      for (const word of prose.text.matchAll(/[A-Za-z][\w-]*/g)) {
+        if (providers.has(word[0].toLowerCase())) {
+          add(
+            'Remove implementation-provider commentary from integration guidance.',
+            range.start + word.index,
+          );
+        }
+      }
+    }
   }
   return [...findings.values()];
+}
+
+function checkFile(path, text, providers) {
+  if (path.endsWith('.json') && !path.endsWith('package.json')) {
+    const source = ts.parseJsonText(path, text);
+    if (source.parseDiagnostics.length) throw new Error(`${path}: invalid JSON`);
+    const findings = [];
+    function visit(node) {
+      if (
+        ts.isPropertyAssignment(node) &&
+        ts.isStringLiteral(node.name) &&
+        ['title', 'summary', 'description', '$comment'].includes(node.name.text) &&
+        ts.isStringLiteral(node.initializer)
+      ) {
+        const lineOffset = text.slice(0, node.initializer.getStart(source)).split('\n').length - 1;
+        findings.push(
+          ...checkText(path, node.initializer.text, providers).map((finding) => ({
+            ...finding,
+            line: finding.line + lineOffset,
+          })),
+        );
+      }
+      ts.forEachChild(node, visit);
+    }
+    visit(source);
+    return findings;
+  }
+  if (!path.endsWith('package.json')) return checkText(path, text, providers);
+  const metadata = JSON.parse(text);
+  const findings = [];
+  for (const field of [
+    'description',
+    'keywords',
+    'homepage',
+    'repository',
+    'bugs',
+    'author',
+    'contributors',
+  ]) {
+    if (metadata[field] === undefined) continue;
+    const position = text.search(new RegExp(`"${field}"\\s*:`));
+    const lineOffset = text.slice(0, position).split('\n').length - 1;
+    function visit(value) {
+      if (typeof value === 'string')
+        findings.push(
+          ...checkText(path, value, providers).map((finding) => ({
+            ...finding,
+            line: finding.line + lineOffset,
+          })),
+        );
+      else if (value && typeof value === 'object') Object.values(value).forEach(visit);
+    }
+    if (field === 'repository' && metadata[field] && typeof metadata[field] === 'object') {
+      visit(metadata[field].url);
+    } else visit(metadata[field]);
+  }
+  return findings;
+}
+
+export function checkPackageDirectory(directory) {
+  const files = [];
+  function walk(root) {
+    for (const entry of readdirSync(root, { withFileTypes: true })) {
+      const path = resolve(root, entry.name);
+      if (entry.isSymbolicLink()) throw new Error(`${path}: expected a regular file`);
+      if (entry.isDirectory()) walk(path);
+      else if (CODE.test(path) || PROSE.test(path) || entry.name === 'package.json')
+        files.push(path);
+    }
+  }
+  walk(directory);
+  return {
+    files,
+    findings: files.flatMap((path) =>
+      checkFile(path, readFileSync(path, 'utf8'), implementationProviders),
+    ),
+  };
+}
+
+export function assertPackageWriting(directory) {
+  const { findings } = checkPackageDirectory(directory);
+  if (findings.length)
+    throw new Error(findings.map((f) => `${f.path}:${f.line}: ${f.rule}`).join('\n'));
 }
 
 export function checkTree(repo, revision) {
   const tree = snapshot(repo, revision);
   const files = publicFiles(tree);
   const findings = [];
+  const providers = providerNames(tree.read('packages/sdk/src/generated/types.ts'));
   for (const path of files) {
     const text = tree.read(path);
-    if (path.endsWith('/package.json')) {
-      const metadata = JSON.parse(text);
-      for (const field of [
-        'description',
-        'keywords',
-        'homepage',
-        'repository',
-        'bugs',
-        'author',
-        'contributors',
-      ]) {
-        if (metadata[field] !== undefined) {
-          const position = text.search(new RegExp(`"${field}"\\s*:`));
-          const lineOffset = text.slice(0, position).split('\n').length - 1;
-          findings.push(
-            ...checkText(path, JSON.stringify(metadata[field])).map((finding) => ({
-              ...finding,
-              line: finding.line + lineOffset,
-            })),
-          );
-        }
-      }
-    } else findings.push(...checkText(path, text));
+    findings.push(...checkFile(path, text, providers));
   }
   return { files, findings };
 }

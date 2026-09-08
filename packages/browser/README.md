@@ -20,8 +20,7 @@ if (session) {
 }
 ```
 
-Here, **member** means a signed-in account holder, such as a bank customer or
-credit-union member. It does not refer to your developers or administrators.
+The client acts on the signed-in account holder.
 
 ## Connect your backend
 
@@ -131,9 +130,6 @@ integration environment.
 For a coding assistant, start with [llms.txt](llms.txt) and the installed type
 declarations. That file describes the browser flow and the server work needed
 for each step.
-
-This package does not import Thirdweb. XKOVA manages wallet signing; your
-browser application needs neither a Thirdweb SDK nor Thirdweb credentials.
 
 ## License
 

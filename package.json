@@ -19,7 +19,7 @@
     "codegen:check": "node scripts/codegen.mjs --check",
     "contract:check": "node scripts/check-contract.mjs",
     "build": "pnpm codegen:check && pnpm contract:check && pnpm -r build",
-    "pack:release": "pnpm build && node scripts/pack.mjs"
+    "pack:release": "pnpm writing:check && pnpm build && node scripts/pack.mjs"
   },
   "devDependencies": {
     "@types/node": "22.19.17",

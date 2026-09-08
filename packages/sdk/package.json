@@ -1,7 +1,7 @@
 {
   "name": "@xkova/sdk",
   "version": "0.1.0-alpha.1",
-  "description": "Server-side TypeScript client for the XKOVA customer API, with customer-only generated types and production request signing.",
+  "description": "TypeScript SDK for the XKOVA API.",
   "homepage": "https://docs.xkova.com",
   "repository": {
     "type": "git",

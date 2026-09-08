@@ -24,6 +24,11 @@ Comments explain decisions that the code cannot make clear. Keep commits small,
 with a short imperative subject and a reason when it helps the reviewer.
 Omit attribution and co-author trailers.
 
+Package documentation explains how to install and use the SDK. Keep planning
+discussions, naming rationale, release approvals, and implementation-provider
+commentary out of descriptions, guides, examples, and code comments. State what
+an application developer needs to configure, send, or handle.
+
 Reread each change as a developer seeing the SDK for the first time. Check that
 examples use real exported methods, comments explain a decision, and tests cover
 failures such as denied access, expired sessions, uncertain writes, or malformed
@@ -37,7 +42,10 @@ For an earlier check, run `pnpm writing:check`. Use `pnpm writing:test` after
 changing the writing rules or hook.
 
 The writing check covers guides, source comments and strings, examples, and
-descriptive package metadata. Standard license text, generated data, rule
+descriptive package metadata. It rejects decision narratives and provider
+commentary; API enum values remain part of the type contract. Package builds
+and packing run the gate again and inspect the staged package files.
+Standard license text, generated data, rule
 definitions, and negative test fixtures are excluded from prose checks.
 Review those files separately. The gate catches wording and formatting rules;
 sentence rhythm, useful comments, and test quality need human review. Review PR

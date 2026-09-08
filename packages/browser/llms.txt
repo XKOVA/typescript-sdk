@@ -76,5 +76,3 @@ recovery, cancellation, throttling, uncertain creates, and accepted versus
 settled results. Browser transport tests do not prove live signing or settlement.
 Identify the required BFF routes, stores, and Console registration when handing
 off the application.
-
-This package has no runtime dependencies. It needs no Thirdweb SDK or credentials.
