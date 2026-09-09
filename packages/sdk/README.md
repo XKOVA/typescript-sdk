@@ -6,7 +6,7 @@ holders, wallets, payments, tokenization, and other customer resources.
 ## Install
 
 ```bash
-npm install @xkova/sdk@0.1.0-alpha.2
+npm install @xkova/sdk@alpha
 ```
 
 Requires Node.js 22 or newer. Keep this package and your API keys on the server.

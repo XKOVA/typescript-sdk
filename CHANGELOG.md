@@ -2,6 +2,10 @@
 
 Changes to `@xkova/sdk` and `@xkova/browser`.
 
+## Unreleased
+
+Updated installation commands to use the `alpha` distribution tag.
+
 ## 0.1.0-alpha.3 (2026-09-09)
 
 Added member payment recovery and cancellation. The server SDK reads available
