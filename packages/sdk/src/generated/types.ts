@@ -1117,6 +1117,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/account-holders/self/product-enrollments/{product}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read the member's product enrollment */
+        get: operations["getAccountHolderSelfProductEnrollment"];
+        put?: never;
+        /** Record product terms acceptance */
+        post: operations["acceptAccountHolderSelfProductEnrollment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/account-holders/self/wallet-readiness": {
         parameters: {
             query?: never;
@@ -1230,6 +1248,50 @@ export interface paths {
         get: operations["getAccountHolderSelfBalance"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/account-holders/self/payments/{id}/recovery": {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Member-Session-Id": components["parameters"]["xMemberSessionId"];
+                "X-XKOVA-Publishable-Key": components["parameters"]["xXkovaPublishableKey"];
+            };
+            path: {
+                id: components["parameters"]["pathId"];
+            };
+            cookie?: never;
+        };
+        /** Read a member payment and its available actions */
+        get: operations["getMemberPaymentRecovery"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/account-holders/self/payments/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Member-Session-Id": components["parameters"]["xMemberSessionId"];
+                "X-XKOVA-Publishable-Key": components["parameters"]["xXkovaPublishableKey"];
+            };
+            path: {
+                id: components["parameters"]["pathId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel the current member's unsigned payment */
+        post: operations["cancelMemberPayment"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2707,23 +2769,6 @@ export interface paths {
         put?: never;
         /** Begin an XKOVA Hosted Auth authorization transaction */
         post: operations["beginMemberAuthHostedAuthorization"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/member-auth/hosted/authorizations/sandbox-demo": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Admit a platform-leased sandbox demo persona */
-        post: operations["admitMemberAuthSandboxDemo"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4315,6 +4360,22 @@ export interface components {
             /** Format: uri */
             avatar_url?: string | null;
         };
+        MemberProductEnrollment: {
+            product: string;
+            /** @enum {string} */
+            status: "not_opened" | "setup_required" | "opening" | "active" | "requires_review";
+            terms_version: string | null;
+            /** Format: date-time */
+            accepted_at: string | null;
+            credit: {
+                amount: string;
+                /** Format: uuid */
+                token_deployment_id: string;
+                /** @enum {string} */
+                status: "pending" | "submitted" | "settled" | "requires_review";
+                transaction_hash: string | null;
+            } | null;
+        };
         CuPayoutAccountRef: {
             routing_number: string;
             account_number: string;
@@ -4329,6 +4390,13 @@ export interface components {
         };
         AccountHolderSelfBalance: {
             balances: components["schemas"]["AccountHolderSelfBalanceEntry"][];
+        };
+        MemberPaymentRecovery: {
+            payment: components["schemas"]["Payment"];
+            /** @enum {string} */
+            state: "awaiting_approval" | "approval_expired" | "on_hold" | "processing" | "completed" | "cancelled" | "failed";
+            can_continue: boolean;
+            can_cancel: boolean;
         };
         AccountHolderSelfTransactionList: {
             data: components["schemas"]["AccountHolderSelfTransaction"][];
@@ -7535,6 +7603,14 @@ export interface operations {
                 };
             };
             400: components["responses"]["BadRequest"];
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -8065,6 +8141,74 @@ export interface operations {
             403: components["responses"]["Forbidden"];
         };
     };
+    getAccountHolderSelfProductEnrollment: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Member-Session-Id": components["parameters"]["xMemberSessionId"];
+                "X-XKOVA-Publishable-Key": components["parameters"]["xXkovaPublishableKey"];
+            };
+            path: {
+                product: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberProductEnrollment"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    acceptAccountHolderSelfProductEnrollment: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Member-Session-Id": components["parameters"]["xMemberSessionId"];
+                "X-XKOVA-Publishable-Key": components["parameters"]["xXkovaPublishableKey"];
+            };
+            path: {
+                product: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    terms_version: string;
+                    /** @default false */
+                    require_passkey?: boolean;
+                    sandbox_credit?: {
+                        /** Format: uuid */
+                        token_deployment_id: string;
+                        amount: string;
+                    };
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberProductEnrollment"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     getAccountHolderSelfWalletReadiness: {
         parameters: {
             query?: never;
@@ -8265,6 +8409,76 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+        };
+    };
+    getMemberPaymentRecovery: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Member-Session-Id": components["parameters"]["xMemberSessionId"];
+                "X-XKOVA-Publishable-Key": components["parameters"]["xXkovaPublishableKey"];
+            };
+            path: {
+                id: components["parameters"]["pathId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberPaymentRecovery"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    cancelMemberPayment: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Member-Session-Id": components["parameters"]["xMemberSessionId"];
+                "X-XKOVA-Publishable-Key": components["parameters"]["xXkovaPublishableKey"];
+            };
+            path: {
+                id: components["parameters"]["pathId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberPaymentRecovery"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     listAccountHolderSelfTransactions: {
@@ -11574,45 +11788,6 @@ export interface operations {
             409: components["responses"]["Conflict"];
             422: components["responses"]["UnprocessableEntity"];
             429: components["responses"]["TooManyRequests"];
-        };
-    };
-    admitMemberAuthSandboxDemo: {
-        parameters: {
-            query?: never;
-            header: {
-                "Idempotency-Key": components["parameters"]["idempotencyKey"];
-                "X-XKOVA-Publishable-Key": components["parameters"]["xXkovaPublishableKey"];
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    transaction: string;
-                };
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** Format: uri */
-                        redirect_url: string;
-                        /** Format: date-time */
-                        expires_at: string;
-                    };
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            403: components["responses"]["Forbidden"];
-            409: components["responses"]["Conflict"];
-            422: components["responses"]["UnprocessableEntity"];
-            429: components["responses"]["TooManyRequests"];
-            503: components["responses"]["ServiceUnavailable"];
         };
     };
     completeMemberAuthHostedAuthorization: {

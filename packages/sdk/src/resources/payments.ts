@@ -43,11 +43,21 @@ export class PaymentsResource extends Resource {
   }
 
   cancel(id: string, opts?: XKOVAMutationOptions) {
-    return this.postJson<'cancelPayment'>(
-      `/payments/${this.enc(id)}/cancel`,
+    return this.postJson<'cancelPayment'>(`/payments/${this.enc(id)}/cancel`, undefined, opts);
+  }
+
+  /** Requires a resolved member session. Only the sender can continue or cancel. */
+  recovery(id: string) {
+    return this.getJson<'getMemberPaymentRecovery'>(
+      `/account-holders/self/payments/${this.enc(id)}/recovery`,
+    );
+  }
+
+  cancelForMember(id: string, opts?: XKOVAMutationOptions) {
+    return this.postJson<'cancelMemberPayment'>(
+      `/account-holders/self/payments/${this.enc(id)}/cancel`,
       undefined,
       opts,
     );
   }
-
 }

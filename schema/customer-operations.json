@@ -1,5 +1,6 @@
 {
   "accountHolders": [
+    "acceptAccountHolderSelfProductEnrollment",
     "acceptAccountHolderConsents",
     "confirmAccountHolderAvatar",
     "createAccountHolder",
@@ -13,6 +14,7 @@
     "getAccountHolderSelfBalance",
     "getAccountHolderSelfBankBalance",
     "getAccountHolderSelfCheckingBalance",
+    "getAccountHolderSelfProductEnrollment",
     "getAccountHolderSelfSandboxBankingContext",
     "getAccountHolderSelfVerification",
     "getAccountHolderSelfWalletReadiness",
@@ -73,7 +75,6 @@
     "updateIntegrationGateway"
   ],
   "memberBff": [
-    "admitMemberAuthSandboxDemo",
     "beginAccountCenterHandoff",
     "beginMemberAction",
     "beginMemberAuthHostedAuthorization",
@@ -100,9 +101,11 @@
     "remindPaymentRequest"
   ],
   "payments": [
+    "cancelMemberPayment",
     "cancelPayment",
     "createPayment",
     "getPayment",
+    "getMemberPaymentRecovery",
     "listPaymentEvents",
     "listPayments",
     "quotePayment",

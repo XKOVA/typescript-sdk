@@ -34,6 +34,14 @@ export class XKOVAMemberResources {
   }
 
   readonly self = {
+    profile: () => this.client.accountHolders.retrieve(this.accountHolderId),
+    productEnrollment: (product: string, control?: XKOVARequestControl) =>
+      this.client.accountHolders.selfProductEnrollment(this.context, product, control),
+    acceptProductEnrollment: (
+      product: string,
+      body: ReqBody<'acceptAccountHolderSelfProductEnrollment'>,
+      opts?: XKOVAMutationOptions,
+    ) => this.client.accountHolders.acceptSelfProductEnrollment(this.context, product, body, opts),
     actionReadiness: (control?: XKOVARequestControl) =>
       this.client.accountHolders.selfActionReadiness(
         { ...this.context, accountHolderId: this.accountHolderId },

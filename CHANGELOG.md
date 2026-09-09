@@ -2,7 +2,31 @@
 
 Changes to `@xkova/sdk` and `@xkova/browser`.
 
-## 0.1.0-alpha.2 (unreleased)
+## 0.1.0-alpha.3 (2026-09-09)
+
+Added member payment recovery and cancellation. The server SDK reads available
+actions with `payments.recovery` and cancels unsigned payments with
+`payments.cancelForMember`. The browser companion adds `getPaymentRecovery`,
+`continuePayment`, and `cancelPayment`. Continue reauthorizes the same payment;
+expired approvals remain cancellable. Both packages include integration notes
+and coding-assistant guidance for these flows.
+
+Member applications can read and accept a product enrollment. Sandbox
+acceptance can include a one-time dUSDC credit; its status remains pending
+until the transaction and indexed balance are confirmed. The browser companion
+adds `acceptEnrollment` and the corresponding status projection.
+
+Removed the sandbox persona authorization helper and automatic welcome-funding
+browser method. Use email sign-in and explicit product enrollment.
+
+The SDK accepts HTTP on `localhost` and `127.0.0.1` for local API and storage
+URLs, sign-in callbacks, payment reviews, and Account Center return URLs. Remote hosts still
+require HTTPS.
+
+Account Center callbacks use UUID exchange attempt IDs. Member applications
+can read the signed-in account holder's profile with `resolved.resources.self.profile()`.
+
+## 0.1.0-alpha.2 (2026-09-08)
 
 Updated package descriptions and integration guides. Build and pack commands
 now check documentation and staged package contents.

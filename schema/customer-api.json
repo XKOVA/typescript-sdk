@@ -2756,6 +2756,15 @@
           "400": {
             "$ref": "#/components/responses/BadRequest"
           },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "422": {
             "content": {
               "application/json": {
@@ -3657,6 +3666,142 @@
         }
       }
     },
+    "/account-holders/self/product-enrollments/{product}": {
+      "get": {
+        "tags": [
+          "account_holders"
+        ],
+        "summary": "Read the member's product enrollment",
+        "operationId": "getAccountHolderSelfProductEnrollment",
+        "parameters": [
+          {
+            "name": "product",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,63}$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/xMemberSessionId"
+          },
+          {
+            "$ref": "#/components/parameters/xXkovaPublishableKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberProductEnrollment"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "account_holders"
+        ],
+        "summary": "Record product terms acceptance",
+        "operationId": "acceptAccountHolderSelfProductEnrollment",
+        "parameters": [
+          {
+            "name": "product",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,63}$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/xMemberSessionId"
+          },
+          {
+            "$ref": "#/components/parameters/xXkovaPublishableKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "terms_version"
+                ],
+                "properties": {
+                  "terms_version": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "require_passkey": {
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "sandbox_credit": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "token_deployment_id",
+                      "amount"
+                    ],
+                    "properties": {
+                      "token_deployment_id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "amount": {
+                        "type": "string",
+                        "pattern": "^(?!0+(\\.0+)?$)\\d{1,4}(\\.\\d{1,2})?$"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberProductEnrollment"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
     "/account-holders/self/wallet-readiness": {
       "get": {
         "tags": [
@@ -4025,6 +4170,114 @@
           },
           "403": {
             "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/account-holders/self/payments/{id}/recovery": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/pathId"
+        },
+        {
+          "$ref": "#/components/parameters/xMemberSessionId"
+        },
+        {
+          "$ref": "#/components/parameters/xXkovaPublishableKey"
+        }
+      ],
+      "get": {
+        "tags": [
+          "payment"
+        ],
+        "operationId": "getMemberPaymentRecovery",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Read a member payment and its available actions",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberPaymentRecovery"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/account-holders/self/payments/{id}/cancel": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/pathId"
+        },
+        {
+          "$ref": "#/components/parameters/xMemberSessionId"
+        },
+        {
+          "$ref": "#/components/parameters/xXkovaPublishableKey"
+        }
+      ],
+      "post": {
+        "tags": [
+          "payment"
+        ],
+        "operationId": "cancelMemberPayment",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Cancel the current member's unsigned payment",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberPaymentRecovery"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -9099,91 +9352,6 @@
           },
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
-          }
-        }
-      }
-    },
-    "/member-auth/hosted/authorizations/sandbox-demo": {
-      "post": {
-        "tags": [
-          "embedded:member_auth"
-        ],
-        "security": [
-          {
-            "apiKey": []
-          }
-        ],
-        "summary": "Admit a platform-leased sandbox demo persona",
-        "operationId": "admitMemberAuthSandboxDemo",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/idempotencyKey"
-          },
-          {
-            "$ref": "#/components/parameters/xXkovaPublishableKey"
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "additionalProperties": false,
-                "required": [
-                  "transaction"
-                ],
-                "properties": {
-                  "transaction": {
-                    "type": "string",
-                    "pattern": "^[A-Za-z0-9_-]{43}$"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "required": [
-                    "redirect_url",
-                    "expires_at"
-                  ],
-                  "properties": {
-                    "redirect_url": {
-                      "type": "string",
-                      "format": "uri"
-                    },
-                    "expires_at": {
-                      "type": "string",
-                      "format": "date-time"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "403": {
-            "$ref": "#/components/responses/Forbidden"
-          },
-          "409": {
-            "$ref": "#/components/responses/Conflict"
-          },
-          "422": {
-            "$ref": "#/components/responses/UnprocessableEntity"
-          },
-          "429": {
-            "$ref": "#/components/responses/TooManyRequests"
-          },
-          "503": {
-            "$ref": "#/components/responses/ServiceUnavailable"
           }
         }
       }
@@ -15634,6 +15802,83 @@
           }
         }
       },
+      "MemberProductEnrollment": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "product",
+          "status",
+          "terms_version",
+          "accepted_at",
+          "credit"
+        ],
+        "properties": {
+          "product": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,63}$"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "not_opened",
+              "setup_required",
+              "opening",
+              "active",
+              "requires_review"
+            ]
+          },
+          "terms_version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "accepted_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "credit": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": false,
+            "required": [
+              "amount",
+              "token_deployment_id",
+              "status",
+              "transaction_hash"
+            ],
+            "properties": {
+              "amount": {
+                "type": "string"
+              },
+              "token_deployment_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "pending",
+                  "submitted",
+                  "settled",
+                  "requires_review"
+                ]
+              },
+              "transaction_hash": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      },
       "CuPayoutAccountRef": {
         "type": "object",
         "required": [
@@ -15690,6 +15935,38 @@
             "items": {
               "$ref": "#/components/schemas/AccountHolderSelfBalanceEntry"
             }
+          }
+        }
+      },
+      "MemberPaymentRecovery": {
+        "type": "object",
+        "required": [
+          "payment",
+          "state",
+          "can_continue",
+          "can_cancel"
+        ],
+        "properties": {
+          "payment": {
+            "$ref": "#/components/schemas/Payment"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "awaiting_approval",
+              "approval_expired",
+              "on_hold",
+              "processing",
+              "completed",
+              "cancelled",
+              "failed"
+            ]
+          },
+          "can_continue": {
+            "type": "boolean"
+          },
+          "can_cancel": {
+            "type": "boolean"
           }
         }
       },

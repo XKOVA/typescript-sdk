@@ -74,6 +74,26 @@ API availability does not grant permission. Product entitlement, selected API-ke
 - Reuse one createMemberActionReference() from @xkova/browser for a durable review. Save the draft before setup detours. Expired or missing reviews require checking activity and an explicit new review.
 - Setup readiness is advisory. beginMemberAction() and completeMemberAction() obtain fresh approval for the exact resource. Browser code must not receive provider wallet credentials or internal signing capabilities. Completion of authorization is distinct from execution and settlement.
 
+## Payment recovery
+
+Use resolved.resources.payments.recovery(paymentId) to read the current
+member's payment and available actions. Only the sender can continue or cancel.
+On explicit cancellation, call cancelForMember(paymentId) after BFF session,
+Origin and CSRF checks. The principal needs payment.read and payment.cancel.
+Cancellation sends no value and does not require a passkey.
+
+Continue only when can_continue is true. Begin a fresh member action for the
+same payment resourceId with action sign, then complete the registered proof
+ceremony. Never create another payment, change its fees or deadline, or reuse
+an expired signing credential. A new session for the same member can recover
+the payment without its original draft. Expired approvals remain cancellable;
+accepted signatures close cancellation. Keep cancelled payments in history.
+After a conflict or uncertain cancellation, re-read state before another action.
+
 ## Before handing off code
 
 List the Console setup and stores the application needs. Test denied access, uncertain writes, pagination, cancellation, and terminal outcomes. Report a missing method or setup requirement explicitly. Do not invent methods, suppress type errors, or bypass authorization to make an example run.
+
+## Product opt-in
+
+Use resolveResources().self.productEnrollment(product) to read acceptance and credit status. After explicit consent, call self.acceptProductEnrollment(product, { terms_version, sandbox_credit? }). The BFF chooses the product, terms, amount, and token. Reads do not enroll members. Acceptance needs no Idempotency-Key header; reuse the same product and parameters when retrying. Sandbox credits are dUSDC only and issued once per workspace/member/product; the workspace daily budget is 1000 dUSDC. Poll opening until active. Treat requires_review as unresolved delivery, never as permission to request a second product credit.

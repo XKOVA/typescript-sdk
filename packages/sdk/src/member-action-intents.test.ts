@@ -84,6 +84,27 @@ function fixture() {
 }
 
 describe('durable member action intents', () => {
+  it.each(['localhost', '127.0.0.1'])('retains local review URLs on %s', async (host) => {
+    const f = fixture();
+    const browserOrigin = `http://${host}:3004`;
+    const reviewUri = `${browserOrigin}/send?intent=${f.input.reference}`;
+    const result = await f.manager.create({ ...f.input, browserOrigin, reviewUri });
+    expect(result.reviewUri).toBe(reviewUri);
+    expect(f.create).not.toHaveBeenCalled();
+  });
+
+  it.each(['http://localhost.example.test', 'http://127.0.0.1.example.test', 'http://192.168.1.1'])(
+    'rejects remote HTTP reviews before storing them: %s',
+    async (browserOrigin) => {
+      const f = fixture();
+      await expect(
+        f.manager.create({ ...f.input, browserOrigin, reviewUri: `${browserOrigin}/send` }),
+      ).rejects.toThrow('exact application origin');
+      expect(f.records.size).toBe(0);
+      expect(f.create).not.toHaveBeenCalled();
+    },
+  );
+
   it('saves a review without creating or signing and deduplicates repeated draft creation', async () => {
     const f = fixture();
     const draft = await f.manager.create(f.input);

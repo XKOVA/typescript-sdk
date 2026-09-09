@@ -57,6 +57,13 @@ installed declarations for each method's inputs and results.
 member. It takes no body: wallet ownership, chain selection, and provider
 registration belong to the BFF and XKOVA.
 
+For an optional account, call `getEnrollment()` on page load. After the member
+accepts your terms, call `acceptEnrollment({ terms_version })`. Your BFF binds
+the route to its configured product and any sandbox welcome credit. Keep the
+amount and token selection on the server. Show progress while status is
+`opening`, enable account controls at `active`, and surface `requires_review`
+without requesting another credit. Both methods accept an abort signal.
+
 For transaction links, call `transactionExplorerUrl(chainRef, transactionRef)`.
 It returns a URL only for a supported explorer and a valid transaction hash.
 
@@ -98,6 +105,34 @@ and approval attestation. It validates the action, resource, and relative return
 path. Your BFF uses the matching SDK methods to complete a Hosted passkey flow
 or obtain a fresh proof from the registered OIDC provider. Provider proofs and
 signing credentials must remain inaccessible to browser JavaScript.
+
+## Recover an unfinished payment
+
+Open activity details with `getPaymentRecovery(paymentId)`. Show Continue
+Payment only when `can_continue` is true and Cancel Payment only when
+`can_cancel` is true. An expired approval remains cancellable. A payment with
+an accepted signature is processing and cannot be cancelled by the member.
+
+On Continue, call `continuePayment(paymentId)` and navigate to its
+`authorization_url`. On explicit cancellation confirmation, call
+`cancelPayment(paymentId)` and render the returned state. Never recreate the
+payment to resume it. Keep cancelled payments in history and distinguish them
+from failed payments.
+
+Implement these routes beneath the configured payments endpoint:
+
+| Route                         | Server operation                                                         |
+| ----------------------------- | ------------------------------------------------------------------------ |
+| `GET /payments/:id/recovery`  | Resolved `resources.payments.recovery(id)`                               |
+| `POST /payments/:id/cancel`   | Resolved `resources.payments.cancelForMember(id)`                        |
+| `POST /payments/:id/continue` | Read recovery, then start a fresh member action for the existing payment |
+
+Use the current server-held session for each request, including after a new
+sign-in. Continue must preserve the payment's receipt destination and return to
+its activity details if authorization is cancelled. Check status again after
+a conflict or lost response; the browser client never retries a mutation.
+Read-only polling can update an open dialog until a terminal state. Stop when
+it closes and offer a retry if a read fails.
 
 ## Wait for a result
 

@@ -60,6 +60,19 @@ export interface MemberPaymentStatus {
   failure_reason_code: string | null;
   failure_reason_detail: string | null;
 }
+export interface MemberPaymentRecovery {
+  payment: MemberPaymentStatus;
+  state:
+    | 'awaiting_approval'
+    | 'approval_expired'
+    | 'on_hold'
+    | 'processing'
+    | 'completed'
+    | 'cancelled'
+    | 'failed';
+  can_continue: boolean;
+  can_cancel: boolean;
+}
 export interface MemberPaymentRequest {
   id: string;
   amount: string;
@@ -83,10 +96,6 @@ export interface MemberFundingRequest {
   state: 'pending_compliance' | 'pending_issuance' | 'settled' | 'failed';
   amount: string;
   failure_reason_code: string | null;
-}
-export interface MemberWelcomeFunding {
-  status: 'already_funded' | 'funding_requested';
-  funding_request_id: string;
 }
 export interface MemberWithdrawalSettlement {
   id: string;

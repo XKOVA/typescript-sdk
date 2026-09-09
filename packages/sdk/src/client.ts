@@ -1,4 +1,5 @@
 import { XKOVAApiError } from './errors';
+import { isAllowedProtocol } from './url';
 import { generateIdempotencyKey } from './idempotency';
 import {
   signXKOVARequest,
@@ -331,8 +332,8 @@ function normalizeApiBaseUrl(baseUrl: string): string {
   if (url.username || url.password || url.search || url.hash) {
     throw new TypeError('XKOVA SDK baseUrl must be an API origin or /v1 base URL');
   }
-  if (url.protocol !== 'https:' && !(url.protocol === 'http:' && url.hostname === 'localhost')) {
-    throw new TypeError('XKOVA SDK baseUrl must use HTTPS or localhost HTTP');
+  if (!isAllowedProtocol(url)) {
+    throw new TypeError('XKOVA SDK baseUrl must use HTTPS or loopback HTTP');
   }
   const pathname = url.pathname.replace(/\/+$/, '');
   if (pathname !== '' && pathname !== '/v1') {

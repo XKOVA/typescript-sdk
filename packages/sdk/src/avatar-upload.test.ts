@@ -56,6 +56,18 @@ function setup(
 }
 
 describe('SDK avatar storage boundary', () => {
+  it.each(['localhost', '127.0.0.1'])(
+    'uploads to local storage on %s without API credentials',
+    async (host) => {
+      const url = `http://${host}:9000/image?signature=local-capability`;
+      const { client, calls } = setup({ url });
+      await client.accountHolders.uploadAvatar(HOLDER, IMAGE);
+      expect(calls[1]?.url.toString()).toBe(url);
+      expect(new Headers(calls[1]?.init.headers).get('authorization')).toBeNull();
+      expect(calls[1]?.init.credentials).toBe('omit');
+    },
+  );
+
   it('uploads exact bytes without forwarding credentials and confirms only after storage success', async () => {
     const { client, calls } = setup();
     await expect(client.accountHolders.uploadAvatar(HOLDER, IMAGE)).resolves.toEqual({
@@ -80,6 +92,8 @@ describe('SDK avatar storage boundary', () => {
 
   it.each([
     'http://untrusted.example/image',
+    'http://localhost.example.test/image',
+    'http://127.0.0.1.example.test/image',
     'file:///tmp/image',
     'https://user:password@storage.example/image',
     'https://storage.example/image#fragment',

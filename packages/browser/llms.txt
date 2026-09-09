@@ -55,6 +55,21 @@ authorization. If a review is missing or expired, ask the person to check
 activity before starting another. Cancelling authorization does not cancel a
 payment or end the session.
 
+## Recover a payment from activity
+
+getPaymentRecovery(paymentId) returns payment, state, can_continue, and
+can_cancel. Render only the available actions. continuePayment(paymentId)
+starts fresh authorization for that payment ID; navigate to authorization_url.
+cancelPayment(paymentId) requires explicit confirmation and returns the current
+recovery state. Implement the matching BFF routes using resolved member
+resources and beginMemberAction. Never prepare a new payment to resume an old
+one. Preserve the receipt route, including any withdrawal finalization.
+
+Expired approvals remain cancellable. Processing payments cannot be cancelled.
+After conflicts or uncertain responses, re-read; never retry writes
+automatically. Preserve cancelled history and stop dialog polling on close.
+Cancelling an authorization ceremony does not cancel its payment.
+
 ## Follow the outcome
 
 Bounded wait methods poll an existing operation without repeating its create.

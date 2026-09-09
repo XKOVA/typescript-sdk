@@ -26,6 +26,8 @@ describe('XKOVAClient customer publication surface', () => {
   it('rejects base URLs that could disclose bearer or signing credentials', () => {
     for (const baseUrl of [
       'http://api.xkova.com',
+      'http://localhost.example.test',
+      'http://127.0.0.1.example.test',
       'ftp://api.xkova.com',
       'https://user:password@api.xkova.com',
       'https://api.xkova.com?redirect=attacker',
@@ -37,6 +39,15 @@ describe('XKOVAClient customer publication surface', () => {
     expect(() =>
       XKOVAClient.forTenant({ baseUrl: 'http://localhost:4000/v1/', apiKey: 'xkv_test_local' }),
     ).not.toThrow();
+  });
+
+  it.each(['localhost', '127.0.0.1'])('calls a local API on %s', async (host) => {
+    const { calls, fetchImpl } = recordingFetch({ data: [] });
+    const client = XKOVAClient.forTenant({
+      baseUrl: `http://${host}:4000`, apiKey: 'xkv_test_local', fetchImpl,
+    });
+    await client.chains.listAvailable();
+    expect(calls[0]?.url).toBe(`http://${host}:4000/v1/chains/available`);
   });
 
   it('uses tenant bearer auth and normalizes the versioned base URL', async () => {

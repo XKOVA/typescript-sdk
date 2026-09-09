@@ -51,7 +51,6 @@ export interface MemberBffEndpoints {
   readonly deposits: string;
   readonly withdrawalFinalize: string;
   readonly withdrawals: string;
-  readonly welcomeFunding: string;
   readonly savingsBalance: string;
   readonly checkingBalance: string;
   readonly bankTransfers: string;
@@ -93,7 +92,6 @@ const DEFAULT_ENDPOINTS: MemberBffEndpoints = {
   deposits: '/deposits',
   withdrawalFinalize: '/withdrawals/finalize',
   withdrawals: '/withdrawals',
-  welcomeFunding: '/onboarding/fund',
   savingsBalance: '/bank/savings',
   checkingBalance: '/bank/checking',
   bankTransfers: '/bank/transfers',
@@ -156,8 +154,15 @@ export class MemberClient {
     this.csrf = null;
   }
 
-  getEnrollment(): Promise<MemberEnrollmentProjection> {
-    return this.json('GET', this.endpoints.enrollment);
+  getEnrollment(options?: MemberRequestOptions): Promise<MemberEnrollmentProjection> {
+    return this.json('GET', this.endpoints.enrollment, undefined, options);
+  }
+
+  acceptEnrollment(
+    input: { readonly terms_version: string },
+    options?: MemberRequestOptions,
+  ): Promise<MemberEnrollmentProjection> {
+    return this.json('POST', this.endpoints.enrollment, input, options);
   }
 
   getProfile(): Promise<MemberProfileProjection> {
@@ -298,6 +303,23 @@ export class MemberClient {
   getPayment(id: string, options?: MemberRequestOptions): Promise<Business.MemberPaymentStatus> {
     return this.json('GET', `${this.endpoints.payments}/${resourceId(id)}`, undefined, options);
   }
+  getPaymentRecovery(
+    id: string,
+    options?: MemberRequestOptions,
+  ): Promise<Business.MemberPaymentRecovery> {
+    return this.json(
+      'GET',
+      `${this.endpoints.payments}/${resourceId(id)}/recovery`,
+      undefined,
+      options,
+    );
+  }
+  continuePayment(id: string): Promise<Business.MemberDraftAuthorization> {
+    return this.json('POST', `${this.endpoints.payments}/${resourceId(id)}/continue`);
+  }
+  cancelPayment(id: string): Promise<Business.MemberPaymentRecovery> {
+    return this.json('POST', `${this.endpoints.payments}/${resourceId(id)}/cancel`);
+  }
   createPaymentRequest(
     input: Business.MemberPaymentRequestInput,
   ): Promise<Business.MemberPaymentRequest> {
@@ -332,9 +354,6 @@ export class MemberClient {
     options?: MemberRequestOptions,
   ): Promise<Business.MemberWithdrawalSettlement> {
     return this.json('GET', `${this.endpoints.withdrawals}/${resourceId(id)}`, undefined, options);
-  }
-  requestWelcomeFunding(options?: MemberRequestOptions): Promise<Business.MemberWelcomeFunding> {
-    return this.json('POST', this.endpoints.welcomeFunding, undefined, options);
   }
   waitForWalletReadiness(
     options: MemberPollOptions<MemberWalletReadiness> = {},

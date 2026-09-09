@@ -1,6 +1,7 @@
 import { createHash, createHmac, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 
 import { XKOVAApiError } from './errors';
+import { isAllowedProtocol } from './url';
 import { XKOVAClient } from './client';
 import { XKOVAMemberResources } from './member-resources';
 import {
@@ -27,7 +28,6 @@ import {
 type FetchLike = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 
 type XKOVAMemberBffOperationId =
-  | 'admitMemberAuthSandboxDemo'
   | 'beginAccountCenterHandoff'
   | 'completeAccountCenterHandoff'
   | 'beginMemberAction'
@@ -626,87 +626,6 @@ export class XKOVAMemberBffClient {
   }
 
   /**
-   * Available only to sandbox applications enabled for demo sign-in. The stored
-   * Hosted transaction determines the demo account and callback. An uncertain
-   * response preserves the key so a retry recovers the same reservation.
-   * Complete the returned callback using
-   * completeHostedAuthorization and the original browser flow cookie.
-   */
-  async completeSandboxDemoAuthorization<TApplicationData>(input: {
-    readonly state: string;
-    readonly transactionStore: XKOVAMemberAuthorizationTransactionStore<TApplicationData>;
-  }): Promise<{ readonly callbackUrl: string; readonly expiresAt: string }> {
-    if (
-      !this.options.apiKey.startsWith('xkv_test_') ||
-      !this.options.publishableKey.startsWith('xkova_pk_sandbox_')
-    ) {
-      throw new XKOVAMemberAuthorizationTerminalError(
-        'provider_rejected',
-        'Demo admission requires a sandbox application',
-      );
-    }
-    const stateHash = hashOpaque(input.state);
-    return input.transactionStore.runExclusive(stateHash, async () => {
-      const transaction = await input.transactionStore.get(stateHash);
-      if (!transaction || transaction.expiresAt <= Date.now()) {
-        throw new XKOVAMemberAuthorizationTerminalError(
-          'transaction_unavailable',
-          'Demo admission requires an active Hosted transaction',
-        );
-      }
-      assertMemberBffClientFingerprint(transaction.clientFingerprint, this.clientFingerprint);
-      if (
-        transaction.status !== 'pending' ||
-        transaction.completionMode !== 'hosted_result_code' ||
-        !transaction.authorizationUrl
-      ) {
-        throw new XKOVAMemberAuthorizationTerminalError(
-          'transaction_unavailable',
-          'Demo admission requires a completed Hosted start',
-        );
-      }
-      const authorization = new URL(normalizeHostedAuthorizationUrl(transaction.authorizationUrl));
-      const capability = authorization.searchParams.get('transaction');
-      if (
-        !/^\/authorize\/?$/.test(authorization.pathname) ||
-        !capability ||
-        !/^[A-Za-z0-9_-]{43}$/.test(capability)
-      ) {
-        throw new XKOVAMemberAuthorizationTerminalError(
-          'transaction_unavailable',
-          'Demo admission capability is invalid',
-        );
-      }
-      const value = await this.postJson<'admitMemberAuthSandboxDemo'>(
-        '/member-auth/hosted/authorizations/sandbox-demo',
-        { transaction: capability },
-        undefined,
-        `sandbox-demo-${stateHash}`,
-      );
-      const body = requireObject(value, 'Sandbox demo admission');
-      const { expiresAt } = boundedAuthorizationExpiry(
-        body,
-        transaction.expiresAt,
-        'Sandbox demo admission',
-      );
-      const callback = new URL(requireString(body, 'redirect_url', 'Sandbox demo admission'));
-      const code = callback.searchParams.get('code');
-      if (
-        !sameCallback(callback, new URL(transaction.redirectUri)) ||
-        callback.searchParams.getAll('state').length !== 1 ||
-        callback.searchParams.get('state') !== input.state ||
-        callback.searchParams.getAll('code').length !== 1 ||
-        !code ||
-        callback.searchParams.has('error')
-      ) {
-        throw new Error('Sandbox demo admission returned the wrong callback binding');
-      }
-      assertHostedAuthorizationResultCode(code);
-      return { callbackUrl: callback.toString(), expiresAt };
-    });
-  }
-
-  /**
    * Completes the one-time Hosted Auth result-code exchange and persists the
    * provider-neutral XKOVA member session. The returned projection is safe for
    * a browser, but `session` and `reference` remain BFF-only material.
@@ -1131,7 +1050,7 @@ export class XKOVAMemberBffClient {
         clientFingerprint: this.clientFingerprint,
         codeVerifier,
         redirectUri: returnUri,
-        exchangeAttemptId: generateXKOVAMemberOperationAttemptId(),
+        exchangeAttemptId: randomUUID(),
         sessionReference: input.sessionReference,
         intent: 'action',
         ...(applicationReturnUri !== undefined && { applicationReturnUri }),
@@ -1965,17 +1884,6 @@ export class XKOVAMemberBffClient {
   }
 }
 
-/** Only confirmed admission rejections may release a customer's pending demo reservation. */
-export function isDefinitiveXKOVASandboxDemoAdmissionFailure(error: unknown): boolean {
-  return (
-    error instanceof XKOVAMemberAuthorizationTerminalError ||
-    (error instanceof XKOVAApiError &&
-      (error.status < 500 ||
-        error.code === 'demo_persona_unavailable' ||
-        error.code === 'demo_login_disabled'))
-  );
-}
-
 export function projectXKOVAMemberSession(
   session: XKOVAMemberContext,
 ): XKOVABrowserMemberProjection {
@@ -2131,8 +2039,8 @@ function normalizeApiBaseUrl(baseUrl: string): string {
   if (url.username || url.password || url.search || url.hash) {
     throw new TypeError('XKOVA member BFF baseUrl must be an API origin or /v1 base URL');
   }
-  if (url.protocol !== 'https:' && !(url.protocol === 'http:' && url.hostname === 'localhost')) {
-    throw new TypeError('XKOVA member BFF baseUrl must use HTTPS or localhost HTTP');
+  if (!isAllowedProtocol(url)) {
+    throw new TypeError('XKOVA member BFF baseUrl must use HTTPS or loopback HTTP');
   }
   const pathname = url.pathname.replace(/\/+$/, '');
   if (pathname !== '' && pathname !== '/v1') {
@@ -2148,20 +2056,17 @@ function normalizeCallbackUri(value: string): string {
       'member authorization redirectUri must not contain credentials, query, or fragment',
     );
   }
-  if (url.protocol !== 'https:' && !(url.protocol === 'http:' && url.hostname === 'localhost')) {
-    throw new TypeError('member authorization redirectUri must use HTTPS or localhost HTTP');
+  if (!isAllowedProtocol(url)) {
+    throw new TypeError('member authorization redirectUri must use HTTPS or loopback HTTP');
   }
   return url.toString();
 }
 
 function normalizeBrowserOrigin(value: string): string {
   const url = new URL(value);
-  if (
-    url.origin !== value ||
-    (url.protocol !== 'https:' && !(url.protocol === 'http:' && url.hostname === 'localhost'))
-  ) {
+  if (url.origin !== value || !isAllowedProtocol(url)) {
     throw new TypeError(
-      'member authorization browserOrigin must be an exact HTTPS or localhost origin',
+      'member authorization browserOrigin must be an exact HTTPS or loopback origin',
     );
   }
   return value;
@@ -2174,7 +2079,7 @@ function normalizeApplicationReturnUri(value: string, browserOrigin: string): st
     url.username ||
     url.password ||
     url.hash ||
-    (url.protocol !== 'https:' && !(url.protocol === 'http:' && url.hostname === 'localhost'))
+    !isAllowedProtocol(url)
   ) {
     throw new TypeError('member action applicationReturnUri must use the exact browser origin');
   }
@@ -2183,13 +2088,7 @@ function normalizeApplicationReturnUri(value: string, browserOrigin: string): st
 
 function normalizeHostedAuthorizationUrl(value: string): string {
   const url = new URL(value);
-  if (
-    url.username ||
-    url.password ||
-    url.hash ||
-    (url.protocol !== 'https:' &&
-      !(url.protocol === 'http:' && (url.hostname === 'localhost' || url.hostname === '127.0.0.1')))
-  ) {
+  if (url.username || url.password || url.hash || !isAllowedProtocol(url)) {
     throw new Error(
       'XKOVA member Hosted authorization URL must use HTTPS or loopback HTTP without credentials or a fragment',
     );

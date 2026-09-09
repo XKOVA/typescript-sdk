@@ -1,6 +1,7 @@
 import { Resource, type ReqBody, type Query } from './base';
 import type { XKOVAClient, XKOVAMutationOptions, XKOVARequestControl } from '../client';
 import { XKOVAUploadError } from '../errors';
+import { isAllowedProtocol } from '../url';
 
 /** Trusted BFF context for operations scoped to the current member. */
 export interface XKOVAMemberSessionContext {
@@ -55,6 +56,34 @@ export class AccountHoldersResource extends Resource {
       '/account-holders/self/verification',
       undefined,
       control,
+      memberSessionHeaders(context),
+    );
+  }
+
+  selfProductEnrollment(
+    context: XKOVAMemberSessionContext,
+    product: string,
+    control?: XKOVARequestControl,
+  ) {
+    return this.getJson<'getAccountHolderSelfProductEnrollment'>(
+      `/account-holders/self/product-enrollments/${this.enc(product)}`,
+      undefined,
+      control,
+      memberSessionHeaders(context),
+    );
+  }
+
+  acceptSelfProductEnrollment(
+    context: XKOVAMemberSessionContext,
+    product: string,
+    body: ReqBody<'acceptAccountHolderSelfProductEnrollment'>,
+    opts?: XKOVAMutationOptions,
+  ) {
+    return this.postJson<'acceptAccountHolderSelfProductEnrollment'>(
+      `/account-holders/self/product-enrollments/${this.enc(product)}`,
+      body,
+      opts,
+      undefined,
       memberSessionHeaders(context),
     );
   }
@@ -268,8 +297,7 @@ export class AccountHoldersResource extends Resource {
       target.username ||
       target.password ||
       target.hash ||
-      (target.protocol !== 'https:' &&
-        !(target.protocol === 'http:' && target.hostname === 'localhost')) ||
+      !isAllowedProtocol(target) ||
       !Number.isFinite(Date.parse(upload.expires_at)) ||
       Date.parse(upload.expires_at) <= Date.now()
     ) {

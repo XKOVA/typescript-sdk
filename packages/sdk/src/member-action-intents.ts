@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { isAllowedProtocol } from './url';
 import type { XKOVAMemberResources } from './member-resources';
 import type { ReqBody } from './resources/base';
 
@@ -93,8 +94,7 @@ export class XKOVAMemberActionIntents {
       location.username ||
       location.password ||
       location.hash ||
-      (location.protocol !== 'https:' &&
-        !(location.protocol === 'http:' && location.hostname === 'localhost'))
+      !isAllowedProtocol(location)
     )
       throw new TypeError('Action review requires the exact application origin');
     const snapshot = JSON.parse(

@@ -14,8 +14,16 @@ export interface MemberAuthLaunchResponse {
 }
 
 export interface MemberEnrollmentProjection {
-  readonly status: 'pending' | 'active' | 'held' | 'closed';
-  readonly required_actions: readonly string[];
+  readonly product: string;
+  readonly status: 'not_opened' | 'setup_required' | 'opening' | 'active' | 'requires_review';
+  readonly terms_version: string | null;
+  readonly accepted_at: string | null;
+  readonly credit: {
+    readonly amount: string;
+    readonly token_deployment_id: string;
+    readonly status: 'pending' | 'submitted' | 'settled' | 'requires_review';
+    readonly transaction_hash: string | null;
+  } | null;
 }
 
 export interface MemberProfileProjection {

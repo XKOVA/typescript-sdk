@@ -6,7 +6,6 @@ import {
   assertXKOVAMemberRequestOrigin,
   createXKOVAMemberCsrfToken,
   generateXKOVAMemberOperationAttemptId,
-  isDefinitiveXKOVASandboxDemoAdmissionFailure,
   projectXKOVAMemberSession,
   readXKOVAMemberCookie,
   readXKOVAMemberCallbackFlow,
@@ -205,181 +204,6 @@ function json(value: unknown, status = 200): Response {
   });
 }
 
-describe('public sandbox demo admission', () => {
-  async function setup() {
-    const transactions = new MemoryTransactionStore();
-    const expiry = new Date(Date.now() + 240_000).toISOString();
-    const capability = 'd'.repeat(43);
-    const admission = vi.fn<(...args: [RequestInfo | URL, RequestInit?]) => Promise<Response>>();
-    const fetchImpl = vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
-      const path = new URL(String(url)).pathname;
-      if (path === '/v1/member-auth/hosted/authorizations')
-        return json({
-          authorization_url: `https://member-login.example/authorize?transaction=${capability}`,
-          expires_at: expiry,
-        });
-      if (path === '/v1/member-auth/hosted/authorizations/sandbox-demo')
-        return admission(url, init);
-      if (path === '/v1/member-auth/hosted/authorizations/exchange') return json(sessionResponse());
-      throw new Error('Unexpected operation');
-    });
-    const options = {
-      baseUrl: 'https://sandbox-api.xkova.com',
-      apiKey: 'xkv_test_server-secret',
-      publishableKey: PUBLISHABLE_KEY,
-      fetchImpl,
-    };
-    const client = new XKOVAMemberBffClient(options);
-    const start = await client.beginHostedAuthorization({
-      browserOrigin: 'https://app.example',
-      redirectUri: 'https://app.example/callback',
-      transactionStore: transactions,
-    });
-    const callbackUrl = `https://app.example/callback?state=${start.state}&code=${HOSTED_RESULT_CODE}`;
-    admission.mockImplementation(async () =>
-      json({ redirect_url: callbackUrl, expires_at: expiry }),
-    );
-    return { client, options, transactions, start, admission, callbackUrl, expiry, capability };
-  }
-
-  it('uses the stored capability and normal one-time Hosted exchange, with no identity selector', async () => {
-    const h = await setup();
-    const result = await h.client.completeSandboxDemoAuthorization({
-      state: h.start.state,
-      transactionStore: h.transactions,
-    });
-    expect(result.callbackUrl).toBe(h.callbackUrl);
-    const [url, init] = h.admission.mock.calls[0]!;
-    expect(String(url)).toBe(
-      'https://sandbox-api.xkova.com/v1/member-auth/hosted/authorizations/sandbox-demo',
-    );
-    expect(JSON.parse(String(init?.body))).toEqual({ transaction: h.capability });
-    const headers = new Headers(init?.headers);
-    expect(headers.get('authorization')).toBe('Bearer xkv_test_server-secret');
-    expect(headers.get('x-xkova-publishable-key')).toBe(PUBLISHABLE_KEY);
-    expect(init?.redirect).toBe('error');
-    const established = await h.client.completeHostedAuthorization({
-      callbackUrl: result.callbackUrl,
-      expectedState: h.start.state,
-      transactionStore: h.transactions,
-      sessionStore: new MemorySessionStore(),
-      applicationData: { email: 'demo@example.test' },
-    });
-    expect(established.session.accountHolderId).toBe(ACCOUNT_HOLDER_ID);
-  });
-
-  it('retains one transaction and idempotency key after an ambiguous response without automatic retries', async () => {
-    const h = await setup();
-    h.admission.mockRejectedValueOnce(new TypeError('fetch failed'));
-    const input = { state: h.start.state, transactionStore: h.transactions };
-    await expect(h.client.completeSandboxDemoAuthorization(input)).rejects.toThrow('fetch failed');
-    expect(h.admission).toHaveBeenCalledTimes(1);
-    await expect(h.client.completeSandboxDemoAuthorization(input)).resolves.toMatchObject({
-      callbackUrl: h.callbackUrl,
-    });
-    const calls = h.admission.mock.calls.map(([, init]) => ({
-      body: init?.body,
-      key: new Headers(init?.headers).get('idempotency-key'),
-    }));
-    expect(calls[0]).toEqual(calls[1]);
-    expect(calls[0]?.key).toMatch(/^sandbox-demo-/);
-    expect(h.transactions.records.size).toBe(1);
-  });
-
-  it.each(['principal', 'application', 'origin'] as const)(
-    'rejects a different %s before admission',
-    async (field) => {
-      const h = await setup();
-      const options = {
-        ...h.options,
-        ...(field === 'principal'
-          ? { apiKey: 'xkv_test_other' }
-          : field === 'application'
-            ? { publishableKey: OTHER_PUBLISHABLE_KEY }
-            : { baseUrl: 'https://other.example' }),
-      };
-      await expect(
-        new XKOVAMemberBffClient(options).completeSandboxDemoAuthorization({
-          state: h.start.state,
-          transactionStore: h.transactions,
-        }),
-      ).rejects.toThrow();
-      expect(h.admission).not.toHaveBeenCalled();
-    },
-  );
-
-  it('rejects production credentials before any admission call', async () => {
-    const h = await setup();
-    const client = new XKOVAMemberBffClient({
-      ...h.options,
-      apiKey: 'xkv_live_server-secret',
-      publishableKey: LIVE_PUBLISHABLE_KEY,
-    });
-    await expect(
-      client.completeSandboxDemoAuthorization({
-        state: h.start.state,
-        transactionStore: h.transactions,
-      }),
-    ).rejects.toThrow('sandbox');
-    expect(h.admission).not.toHaveBeenCalled();
-  });
-
-  it.each(['callback', 'state', 'code', 'expiry'] as const)(
-    'rejects a mismatched %s in an admission result',
-    async (field) => {
-      const h = await setup();
-      const url = new URL(h.callbackUrl);
-      if (field === 'callback') url.hostname = 'wrong.example';
-      if (field === 'state') url.searchParams.set('state', 's'.repeat(43));
-      if (field === 'code') url.searchParams.append('code', HOSTED_RESULT_CODE);
-      h.admission.mockResolvedValueOnce(
-        json({
-          redirect_url: url.toString(),
-          expires_at: field === 'expiry' ? new Date(Date.now() - 1000).toISOString() : h.expiry,
-        }),
-      );
-      await expect(
-        h.client.completeSandboxDemoAuthorization({
-          state: h.start.state,
-          transactionStore: h.transactions,
-        }),
-      ).rejects.toThrow();
-      expect(h.transactions.records.size).toBe(1);
-    },
-  );
-
-  it('keeps typed throttle errors and distinguishes a definitive denial from an ambiguous failure', async () => {
-    const h = await setup();
-    h.admission.mockResolvedValueOnce(
-      new Response(
-        JSON.stringify({ code: 'rate_limited', message: 'Wait', correlation_id: 'corr-demo' }),
-        { status: 429, headers: { 'retry-after': '17' } },
-      ),
-    );
-    const error = await h.client
-      .completeSandboxDemoAuthorization({ state: h.start.state, transactionStore: h.transactions })
-      .catch((error: unknown) => error);
-    expect(error).toMatchObject({
-      code: 'rate_limited',
-      status: 429,
-      correlationId: 'corr-demo',
-      retryAfter: '17',
-    });
-    expect(isDefinitiveXKOVASandboxDemoAdmissionFailure(error)).toBe(true);
-    expect(isDefinitiveXKOVASandboxDemoAdmissionFailure(new TypeError('fetch failed'))).toBe(false);
-    expect(
-      isDefinitiveXKOVASandboxDemoAdmissionFailure(
-        new XKOVAApiError({
-          code: 'internal_error',
-          message: 'Uncertain',
-          status: 500,
-          correlationId: 'corr-unknown',
-        }),
-      ),
-    ).toBe(false);
-  });
-});
-
 describe('member-bound business resources', () => {
   async function fixture(
     options: { expired?: boolean; status?: number; failureCode?: string } = {},
@@ -444,7 +268,22 @@ describe('member-bound business resources', () => {
     await bound!.resources.self.walletReadiness();
     await bound!.resources.self.verification();
     await bound!.resources.self.sandboxBankingContext();
+    await bound!.resources.self.productEnrollment('stablecoin-account');
+    await bound!.resources.self.acceptProductEnrollment(
+      'stablecoin-account',
+      {
+        terms_version: '2026-09',
+        sandbox_credit: {
+          token_deployment_id: '00000000-0000-4000-8000-000000000001',
+          amount: '5.00',
+        },
+      },
+      { idempotencyKey: 'enrollment-attempt' },
+    );
     await bound!.resources.self.avatar();
+    await bound!.resources.self.profile();
+    await bound!.resources.payments.recovery('pay_1111111111111111111111');
+    await bound!.resources.payments.cancelForMember('pay_1111111111111111111111');
     await bound!.resources.ramps.listFunding({
       account_holder_id: bound!.resources.accountHolderId,
     });
@@ -461,6 +300,26 @@ describe('member-bound business resources', () => {
     }
     expectTypeOf(bound!.resources).not.toHaveProperty('requestJson');
     expectTypeOf(bound!.resources).not.toHaveProperty('requestText');
+  });
+
+  it('binds product enrollment to the session and encodes the product path', async () => {
+    const { client, store, reference, fetchImpl } = await fixture();
+    const bound = await client.resolveResources({ reference, sessionStore: store });
+    await bound!.resources.self.productEnrollment('another/product');
+    const body = { terms_version: 'terms-v1' };
+    await bound!.resources.self.acceptProductEnrollment('stablecoin-account', body, {
+      idempotencyKey: 'same-award',
+    });
+    const reads = fetchImpl.mock.calls.find(([input]) =>
+      String(input).endsWith('/product-enrollments/another%2Fproduct'),
+    );
+    expect(reads?.[1]?.method).toBe('GET');
+    const write = fetchImpl.mock.calls.find(([input]) =>
+      String(input).endsWith('/product-enrollments/stablecoin-account'),
+    );
+    expect(write?.[1]?.method).toBe('POST');
+    expect(JSON.parse(String(write?.[1]?.body))).toEqual(body);
+    expect(new Headers(write?.[1]?.headers).get('idempotency-key')).toBe('same-award');
   });
 
   it('rejects replacement authority before dispatching a typed mutation', async () => {
@@ -545,6 +404,84 @@ function proofWithNonce(nonce: string): string {
 }
 
 describe('XKOVAMemberBffClient', () => {
+  it.each(['localhost', '127.0.0.1'])(
+    'supports local Hosted and Account Center callbacks on %s',
+    async (host) => {
+      const origin = `http://${host}:3004`;
+      const sessions = new MemorySessionStore();
+      const transactions = new MemoryTransactionStore();
+      const reference = 'm'.repeat(43);
+      await sessions.put(reference, {
+        sessionId: SESSION_ID,
+        refreshToken: 'r'.repeat(43),
+        accountHolderId: ACCOUNT_HOLDER_ID,
+        providerSubject: 'local-member',
+        expiresAt: Date.now() + 3_600_000,
+        applicationExpiresAt: Date.now() + 86_400_000,
+        applicationData: { email: 'member@example.test' },
+      });
+      const fetchImpl = vi.fn(async () =>
+        json({
+          authorization_url: 'http://localhost:3008/authorize?transaction=local-test',
+          handoff_url: 'http://localhost:3008/account?handoff=local-test',
+          expires_at: new Date(Date.now() + 240_000).toISOString(),
+        }),
+      );
+      const client = new XKOVAMemberBffClient({
+        baseUrl: `http://${host}:4000`,
+        apiKey: 'xkv_test_server-secret',
+        publishableKey: PUBLISHABLE_KEY,
+        fetchImpl,
+      });
+      await client.beginHostedAuthorization({
+        browserOrigin: origin,
+        redirectUri: `${origin}/auth/callback`,
+        transactionStore: transactions,
+      });
+      await client.beginAccountCenterHandoff({
+        intent: 'security',
+        browserOrigin: origin,
+        returnUri: `${origin}/account/callback`,
+        applicationReturnUri: `${origin}/send`,
+        sessionReference: reference,
+        sessionStore: sessions,
+        transactionStore: transactions,
+      });
+      expect(fetchImpl).toHaveBeenCalledTimes(2);
+    },
+  );
+
+  it.each([
+    'http://127.0.0.1.example.test',
+    'http://127x0x0x1',
+    'http://localhost.example.test',
+    'http://192.168.1.1',
+    'http://127.0.0.1@evil.example',
+  ])(
+    'rejects HTTP origin and callback lookalikes before sending credentials: %s',
+    async (origin) => {
+      const fetchImpl = vi.fn();
+      const client = new XKOVAMemberBffClient({
+        baseUrl: 'http://localhost:4000',
+        apiKey: 'xkv_test_server-secret',
+        publishableKey: PUBLISHABLE_KEY,
+        fetchImpl,
+      });
+      for (const input of [
+        { browserOrigin: origin, redirectUri: 'http://localhost:3004/callback' },
+        { browserOrigin: 'http://localhost:3004', redirectUri: `${origin}/callback` },
+      ]) {
+        await expect(
+          client.beginHostedAuthorization({
+            ...input,
+            transactionStore: new MemoryTransactionStore(),
+          }),
+        ).rejects.toThrow();
+      }
+      expect(fetchImpl).not.toHaveBeenCalled();
+    },
+  );
+
   it('publishes a Hosted launch projection without PKCE verifier or credential fields', () => {
     type HostedStart = Awaited<ReturnType<XKOVAMemberBffClient['beginHostedAuthorization']>>;
     expectTypeOf<HostedStart>().toEqualTypeOf<{
@@ -570,7 +507,7 @@ describe('XKOVAMemberBffClient', () => {
             apiKey: 'xkv_test_server-secret',
             publishableKey: PUBLISHABLE_KEY,
           }),
-      ).toThrow('must use HTTPS or localhost HTTP');
+      ).toThrow('must use HTTPS or loopback HTTP');
     }
     expect(
       () =>
@@ -1160,6 +1097,9 @@ describe('XKOVAMemberBffClient', () => {
           });
         }
         if (path.endsWith('/account-center/handoffs/exchange')) {
+          expect(calls.at(-1)!.body.attempt_id).toMatch(
+            /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
+          );
           return json({
             status: 'completed',
             intent: 'action',

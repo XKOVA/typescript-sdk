@@ -42,6 +42,13 @@ describe('reviewed member business BFF operations', () => {
     vi.restoreAllMocks();
   });
   const operations: Array<[string, string, unknown, (client: MemberClient) => Promise<unknown>]> = [
+    ['GET', '/enrollment', undefined, (c) => c.getEnrollment()],
+    [
+      'POST',
+      '/enrollment',
+      { terms_version: 'account-terms-v1' },
+      (c) => c.acceptEnrollment({ terms_version: 'account-terms-v1' }),
+    ],
     ['GET', '/actions/readiness', undefined, (c) => c.getActionReadiness()],
     ['GET', '/recipient-context', undefined, (c) => c.getRecipientContext()],
     ['GET', '/contacts', undefined, (c) => c.listContacts()],
@@ -70,6 +77,9 @@ describe('reviewed member business BFF operations', () => {
         }),
     ],
     ['GET', '/payments/pay_1', undefined, (c) => c.getPayment('pay_1')],
+    ['GET', '/payments/pay_1/recovery', undefined, (c) => c.getPaymentRecovery('pay_1')],
+    ['POST', '/payments/pay_1/continue', undefined, (c) => c.continuePayment('pay_1')],
+    ['POST', '/payments/pay_1/cancel', undefined, (c) => c.cancelPayment('pay_1')],
     [
       'POST',
       '/member-actions/drafts',
@@ -136,7 +146,6 @@ describe('reviewed member business BFF operations', () => {
       (c) => c.finalizeWithdrawal({ payment_id: 'pay_1' }),
     ],
     ['GET', '/withdrawals/ofr_1', undefined, (c) => c.getWithdrawal('ofr_1')],
-    ['POST', '/onboarding/fund', undefined, (c) => c.requestWelcomeFunding()],
     ['GET', '/bank/savings', undefined, (c) => c.getSavingsBalance()],
     ['GET', '/bank/checking', undefined, (c) => c.getCheckingBalance()],
     ['GET', '/bank/transfers', undefined, (c) => c.listBankTransfers()],
