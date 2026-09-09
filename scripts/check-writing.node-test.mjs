@@ -231,6 +231,24 @@ test('rejects missing refs and symlinks and handles deletion', (t) => {
   assert.throws(() => checkTree(f.dir), /regular file/);
 });
 
+test('public commit messages reject disclosures even when package prose is clean', (t) => {
+  const f = fixture(t);
+  for (const message of [
+    `sdk: update the client\n\nSee ${['ADR', '123'].join('-')} for the decision.`,
+    'sdk: update the guide\n\nThe owner chose the package names.',
+    'sdk: update the guide\n\nCo-Authored-By: Example <example@example.test>',
+  ]) {
+    const tip = f.commit({ 'README.md': 'Read the installed types.\n' }, message);
+    assert.ok(
+      checkPush(f.dir, refs(tip, f.base), 'origin').findings.some(
+        (finding) => finding.path === `commit ${tip.slice(0, 12)}`,
+      ),
+      message,
+    );
+    f.commit({ 'README.md': 'Call the API.\n' });
+  }
+});
+
 test('the installed hook rejects bad committed prose before running checks', (t) => {
   const f = fixture(t);
   const sourceRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');

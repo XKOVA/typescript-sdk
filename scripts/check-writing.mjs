@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import ts from 'typescript';
 
+const PUBLIC_COMMIT_MESSAGES = true;
 const CODE = /\.(?:[cm]?[jt]sx?)$/;
 const PROSE = /\.(?:md|mdx|txt|rst|html)$/i;
 const PHRASES = [
@@ -192,7 +193,7 @@ function proseRanges(path, text) {
   return [...ranges.values()];
 }
 
-export function checkText(path, text, providers = implementationProviders) {
+export function checkText(path, text, providers = implementationProviders, publicContent = true) {
   const findings = new Map();
   function add(rule, position) {
     const line = text.slice(0, position).split('\n').length;
@@ -204,7 +205,8 @@ export function checkText(path, text, providers = implementationProviders) {
     }
   }
   scan(SYMBOLS, 'Use plain punctuation and remove emoji.', { start: 0, text });
-  scan(INTERNAL, 'Remove the internal name, path, or tracker reference.', { start: 0, text });
+  if (publicContent)
+    scan(INTERNAL, 'Remove the internal name, path, or tracker reference.', { start: 0, text });
   scan(LOCAL_PATH, 'Remove the local filesystem path.', { start: 0, text });
   for (const range of proseRanges(path, text)) {
     for (const entity of range.text.matchAll(/&#(x[\da-f]+|\d+);/giu)) {
@@ -215,10 +217,12 @@ export function checkText(path, text, providers = implementationProviders) {
       }
     }
     scan(SYMBOLS, 'Use plain punctuation and remove emoji.', range);
-    scan(INTERNAL, 'Remove the internal name, path, or tracker reference.', range);
+    if (publicContent)
+      scan(INTERNAL, 'Remove the internal name, path, or tracker reference.', range);
     scan(LOCAL_PATH, 'Remove the local filesystem path.', range);
     scan(VOCABULARY, 'Replace stock wording with a concrete statement.', range);
     scan(ATTRIBUTION, 'Remove attribution and co-author trailers.', range);
+    if (!publicContent) continue;
     const prose = { ...range, text: range.text.replace(/[`*_]/g, ' ') };
     scan(
       DECISION_NARRATIVE,
@@ -385,7 +389,9 @@ export function checkPush(repo, refs, remote) {
   }
   for (const commit of commits) {
     const message = git(repo, ['show', '-s', '--format=%B', commit]);
-    findings.push(...checkText(`commit ${commit.slice(0, 12)}`, message));
+    findings.push(
+      ...checkText(`commit ${commit.slice(0, 12)}`, message, undefined, PUBLIC_COMMIT_MESSAGES),
+    );
   }
   return { findings, fileCount, commitCount: commits.size, tipCount: tips.size };
 }
