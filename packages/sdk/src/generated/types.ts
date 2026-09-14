@@ -269,7 +269,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["webhookEndpointPathId"];
             };
             cookie?: never;
         };
@@ -290,7 +290,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["webhookEndpointPathId"];
             };
             cookie?: never;
         };
@@ -309,7 +309,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["webhookEndpointPathId"];
             };
             cookie?: never;
         };
@@ -345,7 +345,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["webhookDeliveryPathId"];
             };
             cookie?: never;
         };
@@ -364,7 +364,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["webhookDeliveryPathId"];
             };
             cookie?: never;
         };
@@ -435,7 +435,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["integrationGatewayPathId"];
             };
             cookie?: never;
         };
@@ -455,7 +455,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["integrationGatewayPathId"];
             };
             cookie?: never;
         };
@@ -474,7 +474,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["integrationGatewayPathId"];
             };
             cookie?: never;
         };
@@ -493,7 +493,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["integrationGatewayPathId"];
             };
             cookie?: never;
         };
@@ -512,7 +512,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["integrationGatewayPathId"];
             };
             cookie?: never;
         };
@@ -642,7 +642,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["contactPathId"];
             };
             cookie?: never;
         };
@@ -681,7 +681,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["fundingRequestPathId"];
             };
             cookie?: never;
         };
@@ -718,7 +718,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["offRampRequestPathId"];
             };
             cookie?: never;
         };
@@ -806,7 +806,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["paymentPathId"];
             };
             cookie?: never;
         };
@@ -825,7 +825,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["paymentPathId"];
             };
             cookie?: never;
         };
@@ -844,7 +844,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["paymentPathId"];
             };
             cookie?: never;
         };
@@ -881,7 +881,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["escrowPathId"];
             };
             cookie?: never;
         };
@@ -900,7 +900,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["escrowPathId"];
             };
             cookie?: never;
         };
@@ -919,7 +919,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["escrowPathId"];
             };
             cookie?: never;
         };
@@ -973,7 +973,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["paymentRequestPathId"];
             };
             cookie?: never;
         };
@@ -992,7 +992,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["paymentRequestPathId"];
             };
             cookie?: never;
         };
@@ -1011,7 +1011,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["paymentRequestPathId"];
             };
             cookie?: never;
         };
@@ -1030,7 +1030,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["paymentRequestPathId"];
             };
             cookie?: never;
         };
@@ -1049,7 +1049,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["paymentRequestPathId"];
             };
             cookie?: never;
         };
@@ -1262,7 +1262,7 @@ export interface paths {
                 "X-XKOVA-Publishable-Key": components["parameters"]["xXkovaPublishableKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["paymentPathId"];
             };
             cookie?: never;
         };
@@ -1284,7 +1284,7 @@ export interface paths {
                 "X-XKOVA-Publishable-Key": components["parameters"]["xXkovaPublishableKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["paymentPathId"];
             };
             cookie?: never;
         };
@@ -1389,7 +1389,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["dataExportPathId"];
             };
             cookie?: never;
         };
@@ -1408,7 +1408,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["accountHolderPathId"];
             };
             cookie?: never;
         };
@@ -1428,7 +1428,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["accountHolderPathId"];
             };
             cookie?: never;
         };
@@ -1447,7 +1447,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["accountHolderPathId"];
             };
             cookie?: never;
         };
@@ -1466,7 +1466,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["accountHolderPathId"];
             };
             cookie?: never;
         };
@@ -1485,7 +1485,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["accountHolderPathId"];
             };
             cookie?: never;
         };
@@ -1614,7 +1614,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -1633,7 +1633,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -1658,7 +1658,7 @@ export interface paths {
             };
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -1680,7 +1680,7 @@ export interface paths {
             };
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -1702,7 +1702,7 @@ export interface paths {
             };
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -1724,7 +1724,7 @@ export interface paths {
             };
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -1747,7 +1747,7 @@ export interface paths {
             };
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -1766,7 +1766,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -1785,7 +1785,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -1804,7 +1804,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -1823,7 +1823,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -1844,7 +1844,7 @@ export interface paths {
             };
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
                 docId: string;
             };
             cookie?: never;
@@ -1864,7 +1864,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -1883,7 +1883,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
                 grantee: string;
             };
             cookie?: never;
@@ -1906,7 +1906,7 @@ export interface paths {
             };
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -1928,7 +1928,7 @@ export interface paths {
             };
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
                 tokenId: string;
             };
             cookie?: never;
@@ -1950,7 +1950,7 @@ export interface paths {
             };
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -1971,7 +1971,7 @@ export interface paths {
             };
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -1990,7 +1990,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -2009,7 +2009,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -2028,7 +2028,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -2047,7 +2047,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -2066,7 +2066,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
                 distId: components["schemas"]["RwaDistributionId"];
             };
             cookie?: never;
@@ -2086,7 +2086,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
                 distId: components["schemas"]["RwaDistributionId"];
             };
             cookie?: never;
@@ -2157,7 +2157,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -2176,7 +2176,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -2195,7 +2195,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -2214,7 +2214,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -2233,7 +2233,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -2252,7 +2252,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -2271,7 +2271,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -2290,7 +2290,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -2309,7 +2309,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -2328,7 +2328,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -2347,7 +2347,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -2366,7 +2366,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -2385,7 +2385,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -2404,7 +2404,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -2423,7 +2423,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -2442,7 +2442,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -2461,7 +2461,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -2480,7 +2480,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -2499,8 +2499,8 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
-                opId: string;
+                id: components["parameters"]["customerTokenPathId"];
+                opId: components["schemas"]["TokenizationOperationId"];
             };
             cookie?: never;
         };
@@ -2519,7 +2519,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -2538,7 +2538,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -2557,7 +2557,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -2576,7 +2576,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -2595,7 +2595,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -2614,8 +2614,8 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
-                opId: string;
+                id: components["parameters"]["customerTokenPathId"];
+                opId: components["schemas"]["TokenizationOperationId"];
             };
             cookie?: never;
         };
@@ -2634,8 +2634,8 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
-                opId: string;
+                id: components["parameters"]["customerTokenPathId"];
+                opId: components["schemas"]["TokenizationOperationId"];
             };
             cookie?: never;
         };
@@ -2672,7 +2672,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["feeSchedulePathId"];
             };
             cookie?: never;
         };
@@ -2708,7 +2708,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: string;
+                id: components["schemas"]["AccountHolderId"];
             };
             cookie?: never;
         };
@@ -3248,7 +3248,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["schemaRebindPathId"];
             };
             cookie?: never;
         };
@@ -3267,7 +3267,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["schemaRebindPathId"];
             };
             cookie?: never;
         };
@@ -3286,7 +3286,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["schemaRebindPathId"];
             };
             cookie?: never;
         };
@@ -3305,7 +3305,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["schemaRebindPathId"];
             };
             cookie?: never;
         };
@@ -3324,7 +3324,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -3344,8 +3344,8 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
-                attesterId: string;
+                id: components["parameters"]["customerTokenPathId"];
+                attesterId: components["schemas"]["RwaAttesterId"];
             };
             cookie?: never;
         };
@@ -3364,7 +3364,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
                 fieldPath: string;
             };
             cookie?: never;
@@ -3384,7 +3384,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -3403,7 +3403,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
                 fieldPath: string;
             };
             cookie?: never;
@@ -3423,7 +3423,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -3443,7 +3443,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
                 holderRef: string;
             };
             cookie?: never;
@@ -3463,7 +3463,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
                 holderRef: string;
             };
             cookie?: never;
@@ -3502,7 +3502,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -3521,8 +3521,8 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
-                caId: string;
+                id: components["parameters"]["customerTokenPathId"];
+                caId: components["schemas"]["CorporateActionId"];
             };
             cookie?: never;
         };
@@ -3541,8 +3541,8 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
-                caId: string;
+                id: components["parameters"]["customerTokenPathId"];
+                caId: components["schemas"]["CorporateActionId"];
             };
             cookie?: never;
         };
@@ -3561,7 +3561,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -3580,7 +3580,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -3599,7 +3599,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -3846,6 +3846,8 @@ export interface components {
             duration_ms: number;
             error: string | null;
         };
+        /** @example whe_1A2b3C4d5E6f7G8h9I0jK1 */
+        WebhookEndpointId: string;
         WebhookDeliveryList: components["schemas"]["CursorPage"] & {
             data?: components["schemas"]["WebhookDelivery"][];
         };
@@ -3866,7 +3868,7 @@ export interface components {
             updated_at?: components["schemas"]["TimestampUtc"];
         };
         BulkReplayWebhookDeliveries: {
-            delivery_ids: string[];
+            delivery_ids: components["schemas"]["WebhookDeliveryId"][];
         };
         WebhookBulkReplayResult: {
             data: components["schemas"]["WebhookDelivery"][];
@@ -3961,6 +3963,8 @@ export interface components {
             last_updated_block: string;
             last_updated_tx: string;
         };
+        /** @example ah_1A2b3C4d5E6f7G8h9I0jK1 */
+        AccountHolderId: string;
         ContactList: {
             data: components["schemas"]["Contact"][];
             next_cursor?: string | null;
@@ -3994,39 +3998,40 @@ export interface components {
             details?: Record<string, never>;
             correlation_id: components["schemas"]["CorrelationId"];
         };
-        /** @example ah_1A2b3C4d5E6f7G8h9I0jK1 */
-        AccountHolderId: string;
         FundingRequest: {
-            id?: components["schemas"]["FundingRequestId"];
+            id: components["schemas"]["FundingRequestId"];
             /** Format: uuid */
-            tenant_id?: string;
+            tenant_id: string;
             /** Format: uuid */
-            workspace_id?: string;
+            workspace_id: string;
             chain: components["schemas"]["ChainDescriptor"];
-            account_holder_id?: components["schemas"]["AccountHolderId"];
-            amount?: components["schemas"]["Money"];
-            currency?: string;
+            account_holder_id: components["schemas"]["AccountHolderId"];
+            amount: components["schemas"]["Money"];
+            currency: string;
             /** @enum {string} */
-            state?: "pending_compliance" | "pending_issuance" | "settled" | "failed";
-            failure_reason_code?: string | null;
-            x_partner_reference?: string | null;
-            quote_id?: string | null;
-            bank_debit_transfer_id?: string | null;
-            partner_status?: string | null;
-            last_event_at?: components["schemas"]["TimestampUtc"] | null;
-            metadata?: {
+            state: "pending_compliance" | "pending_issuance" | "settled" | "failed";
+            failure_reason_code: string | null;
+            x_partner_reference: string | null;
+            quote_id: string | null;
+            quote_rate: string | null;
+            quote_stablecoin_amount: components["schemas"]["Money"] | null;
+            quote_partner_fee_fiat: components["schemas"]["Money"] | null;
+            bank_debit_transfer_id: string | null;
+            partner_status: string | null;
+            last_event_at: components["schemas"]["TimestampUtc"] | null;
+            metadata: {
                 [key: string]: unknown;
             } | null;
             /** @enum {string|null} */
             settlement_order: "hold_first" | "debit_first" | null;
-            idempotency_key?: string;
-            correlation_id?: string;
+            idempotency_key: string;
+            correlation_id: string;
             /** @enum {string} */
-            ramp_profile?: "mock" | "sandbox" | "coinbase";
-            hosted_redirect_url?: string | null;
-            created_at?: components["schemas"]["TimestampUtc"];
-            updated_at?: components["schemas"]["TimestampUtc"];
-            settled_at?: components["schemas"]["TimestampUtc"] | null;
+            ramp_profile: "mock" | "sandbox" | "coinbase";
+            hosted_redirect_url: string | null;
+            created_at: components["schemas"]["TimestampUtc"];
+            updated_at: components["schemas"]["TimestampUtc"];
+            settled_at: components["schemas"]["TimestampUtc"] | null;
         };
         FundingRequestCreate: {
             account_holder_id: components["schemas"]["AccountHolderId"];
@@ -4037,6 +4042,8 @@ export interface components {
             stablecoin: "USDC" | "dUSDC" | "USDT" | "RLUSD";
             chain: components["schemas"]["ChainRef"];
             source_bank_account_id: string;
+            /** @enum {string} */
+            source_bank_account_type?: "savings" | "checking";
             pool_bank_account_id: string;
             destination_address: string;
             memo?: string;
@@ -4083,6 +4090,8 @@ export interface components {
             source_address: string;
             settlement_bank_account_id: string;
             savings_bank_account_id: string;
+            /** @enum {string} */
+            destination_bank_account_type?: "savings" | "checking";
             destination_account: components["schemas"]["CuPayoutAccountRef"];
             memo?: string;
             return_url?: string;
@@ -4303,6 +4312,8 @@ export interface components {
             created_at?: components["schemas"]["TimestampUtc"];
             updated_at?: components["schemas"]["TimestampUtc"];
         };
+        /** @example wlt_1A2b3C4d5E6f7G8h9I0jK1 */
+        WalletId: string;
         ReceiveQrRequest: {
             /** Format: uuid */
             token_deployment_id?: string;
@@ -4869,6 +4880,8 @@ export interface components {
             module_typed_data: components["schemas"]["ModuleTxEip712TypedData"];
             status: components["schemas"]["TokenizationOperationStatus"];
         };
+        /** @example tkop_1A2b3C4d5E6f7G8h9I0jK1 */
+        TokenizationOperationId: string;
         SubmitModuleSignatureRequest: {
             signature: string;
         };
@@ -5283,8 +5296,10 @@ export interface components {
         };
         /** @example ctk_1A2b3C4d5E6f7G8h9I0jK1 */
         CustomerTokenId: string;
+        /** @example rbd_1A2b3C4d5E6f7G8h9I0jK1 */
+        SchemaRebindId: string;
         RwaAttesterView: {
-            id: string;
+            id: components["schemas"]["RwaAttesterId"];
             customer_token_id: string | null;
             display_name: string;
             attester_address: string;
@@ -5295,6 +5310,8 @@ export interface components {
             /** Format: date-time */
             created_at: string;
         };
+        /** @example att_1A2b3C4d5E6f7G8h9I0jK1 */
+        RwaAttesterId: string;
         RwaFieldDescriptor: {
             field_path: string;
             title: string | null;
@@ -5320,7 +5337,7 @@ export interface components {
             bound_at: string;
         };
         CorporateActionResponse: {
-            id: string;
+            id: components["schemas"]["CorporateActionId"];
             customer_token_id: string;
             /** @enum {string} */
             kind: "redemption" | "split" | "consolidation" | "additional_issuance" | "capital_call" | "mandatory_conversion";
@@ -5340,6 +5357,8 @@ export interface components {
             /** Format: date-time */
             created_at: string;
         };
+        /** @example cact_1A2b3C4d5E6f7G8h9I0jK1 */
+        CorporateActionId: string;
         TenantBrandingTheme: {
             brand_name: string | null;
             legal_name: string | null;
@@ -5417,8 +5436,6 @@ export interface components {
             next_cursor: string | null;
             has_more: boolean;
         };
-        /** @example whe_1A2b3C4d5E6f7G8h9I0jK1 */
-        WebhookEndpointId: string;
         /** @example whd_1A2b3C4d5E6f7G8h9I0jK1 */
         WebhookDeliveryId: string;
         WebhookEventEnvelope: {
@@ -5468,8 +5485,6 @@ export interface components {
             idempotency_key?: string | null;
             created_at?: components["schemas"]["TimestampUtc"];
         };
-        /** @example wlt_1A2b3C4d5E6f7G8h9I0jK1 */
-        WalletId: string;
         ChainDescriptor: {
             ref: string;
             /** @enum {string} */
@@ -5566,8 +5581,7 @@ export interface components {
             detail?: Record<string, never> | null;
         };
         Transaction: {
-            /** Format: uuid */
-            id: string;
+            id: components["schemas"]["PaymentId"] | components["schemas"]["EscrowId"];
             chain: components["schemas"]["ChainDescriptor"];
             /** @enum {string} */
             kind: "direct" | "escrow";
@@ -5694,8 +5708,6 @@ export interface components {
             /** @enum {integer|null} */
             on_chain_tx_status: 0 | 1 | null;
         };
-        /** @example tkop_1A2b3C4d5E6f7G8h9I0jK1 */
-        TokenizationOperationId: string;
         SafeEip712TypedData: {
             types: {
                 EIP712Domain?: {
@@ -5923,14 +5935,28 @@ export interface components {
         pathId: string;
         cursor: string | null;
         limit: number;
+        webhookEndpointPathId: components["schemas"]["WebhookEndpointId"];
+        webhookDeliveryPathId: components["schemas"]["WebhookDeliveryId"];
+        integrationGatewayPathId: components["schemas"]["IntegrationGatewayId"];
         walletPathId: components["schemas"]["WalletId"];
+        contactPathId: components["schemas"]["ContactId"];
         xSandboxScenario: "success" | "scenario-a-pre-issuance-fail" | "scenario-b-awaiting-institution-credit" | "x-partner-outage";
+        fundingRequestPathId: components["schemas"]["FundingRequestId"];
+        offRampRequestPathId: components["schemas"]["OffRampRequestId"];
         fields: string[];
         xOptionalMemberSessionId: string;
         xOptionalXkovaPublishableKey: string;
+        paymentPathId: components["schemas"]["PaymentId"];
+        escrowPathId: components["schemas"]["EscrowId"];
+        paymentRequestPathId: components["schemas"]["PaymentRequestId"];
         xMemberSessionId: string;
         xXkovaPublishableKey: string;
+        dataExportPathId: components["schemas"]["DataExportId"];
+        accountHolderPathId: components["schemas"]["AccountHolderId"];
+        customerTokenPathId: components["schemas"]["CustomerTokenId"];
+        feeSchedulePathId: components["schemas"]["FeeScheduleId"];
         memberAuthApplicationId: string;
+        schemaRebindPathId: components["schemas"]["SchemaRebindId"];
     };
     requestBodies: never;
     headers: never;
@@ -6431,7 +6457,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["webhookEndpointPathId"];
             };
             cookie?: never;
         };
@@ -6453,7 +6479,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["webhookEndpointPathId"];
             };
             cookie?: never;
         };
@@ -6477,7 +6503,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["webhookEndpointPathId"];
             };
             cookie?: never;
         };
@@ -6507,7 +6533,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["webhookEndpointPathId"];
             };
             cookie?: never;
         };
@@ -6542,7 +6568,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["webhookEndpointPathId"];
             };
             cookie?: never;
         };
@@ -6565,7 +6591,7 @@ export interface operations {
     listWebhookDeliveries: {
         parameters: {
             query?: {
-                endpoint_id?: string;
+                endpoint_id?: components["schemas"]["WebhookEndpointId"];
                 status?: "pending" | "delivered" | "failed" | "dlq";
                 cursor?: components["parameters"]["cursor"];
                 limit?: components["parameters"]["limit"];
@@ -6594,7 +6620,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["webhookDeliveryPathId"];
             };
             cookie?: never;
         };
@@ -6616,7 +6642,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["webhookDeliveryPathId"];
             };
             cookie?: never;
         };
@@ -6733,7 +6759,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["integrationGatewayPathId"];
             };
             cookie?: never;
         };
@@ -6757,7 +6783,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["integrationGatewayPathId"];
             };
             cookie?: never;
         };
@@ -6787,7 +6813,7 @@ export interface operations {
             };
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["integrationGatewayPathId"];
             };
             cookie?: never;
         };
@@ -6811,7 +6837,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["integrationGatewayPathId"];
             };
             cookie?: never;
         };
@@ -6841,7 +6867,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["integrationGatewayPathId"];
             };
             cookie?: never;
         };
@@ -6871,7 +6897,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["integrationGatewayPathId"];
             };
             cookie?: never;
         };
@@ -7006,7 +7032,7 @@ export interface operations {
     listContacts: {
         parameters: {
             query: {
-                account_holder_id: string;
+                account_holder_id: components["schemas"]["AccountHolderId"];
                 cursor?: components["parameters"]["cursor"];
                 limit?: components["parameters"]["limit"];
             };
@@ -7032,7 +7058,7 @@ export interface operations {
     createContact: {
         parameters: {
             query: {
-                account_holder_id: string;
+                account_holder_id: components["schemas"]["AccountHolderId"];
             };
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
@@ -7108,11 +7134,11 @@ export interface operations {
     getContact: {
         parameters: {
             query: {
-                account_holder_id: string;
+                account_holder_id: components["schemas"]["AccountHolderId"];
             };
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["contactPathId"];
             };
             cookie?: never;
         };
@@ -7134,13 +7160,13 @@ export interface operations {
     deleteContact: {
         parameters: {
             query: {
-                account_holder_id: string;
+                account_holder_id: components["schemas"]["AccountHolderId"];
             };
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["contactPathId"];
             };
             cookie?: never;
         };
@@ -7160,13 +7186,13 @@ export interface operations {
     updateContact: {
         parameters: {
             query: {
-                account_holder_id: string;
+                account_holder_id: components["schemas"]["AccountHolderId"];
             };
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["contactPathId"];
             };
             cookie?: never;
         };
@@ -7197,7 +7223,7 @@ export interface operations {
                 cursor?: components["parameters"]["cursor"];
                 limit?: components["parameters"]["limit"];
                 state?: string;
-                account_holder_id?: string;
+                account_holder_id?: components["schemas"]["AccountHolderId"];
                 ramp_profile?: "mock" | "sandbox" | "coinbase";
             };
             header?: never;
@@ -7259,7 +7285,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["fundingRequestPathId"];
             };
             cookie?: never;
         };
@@ -7284,7 +7310,7 @@ export interface operations {
                 cursor?: components["parameters"]["cursor"];
                 limit?: components["parameters"]["limit"];
                 state?: string;
-                account_holder_id?: string;
+                account_holder_id?: components["schemas"]["AccountHolderId"];
                 ramp_profile?: "mock" | "sandbox" | "coinbase";
             };
             header?: never;
@@ -7346,7 +7372,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["offRampRequestPathId"];
             };
             cookie?: never;
         };
@@ -7562,7 +7588,7 @@ export interface operations {
             };
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["paymentPathId"];
             };
             cookie?: never;
         };
@@ -7588,7 +7614,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["paymentPathId"];
             };
             cookie?: never;
         };
@@ -7626,7 +7652,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["paymentPathId"];
             };
             cookie?: never;
         };
@@ -7725,7 +7751,7 @@ export interface operations {
             };
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["escrowPathId"];
             };
             cookie?: never;
         };
@@ -7747,7 +7773,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["escrowPathId"];
             };
             cookie?: never;
         };
@@ -7771,7 +7797,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["escrowPathId"];
             };
             cookie?: never;
         };
@@ -7890,7 +7916,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["paymentRequestPathId"];
             };
             cookie?: never;
         };
@@ -7916,7 +7942,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["paymentRequestPathId"];
             };
             cookie?: never;
         };
@@ -7941,11 +7967,11 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
-                "X-Sender-Wallet-Id": string;
-                "X-Account-Holder-Id": string;
+                "X-Sender-Wallet-Id": components["schemas"]["WalletId"];
+                "X-Account-Holder-Id": components["schemas"]["AccountHolderId"];
             };
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["paymentRequestPathId"];
             };
             cookie?: never;
         };
@@ -7973,7 +7999,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["paymentRequestPathId"];
             };
             cookie?: never;
         };
@@ -8007,7 +8033,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["paymentRequestPathId"];
             };
             cookie?: never;
         };
@@ -8419,7 +8445,7 @@ export interface operations {
                 "X-XKOVA-Publishable-Key": components["parameters"]["xXkovaPublishableKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["paymentPathId"];
             };
             cookie?: never;
         };
@@ -8446,7 +8472,7 @@ export interface operations {
                 "X-XKOVA-Publishable-Key": components["parameters"]["xXkovaPublishableKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["paymentPathId"];
             };
             cookie?: never;
         };
@@ -8685,7 +8711,7 @@ export interface operations {
                 "X-XKOVA-Publishable-Key": components["parameters"]["xXkovaPublishableKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["dataExportPathId"];
             };
             cookie?: never;
         };
@@ -8711,7 +8737,7 @@ export interface operations {
             };
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["accountHolderPathId"];
             };
             cookie?: never;
         };
@@ -8737,7 +8763,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["accountHolderPathId"];
             };
             cookie?: never;
         };
@@ -8777,7 +8803,7 @@ export interface operations {
             };
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["accountHolderPathId"];
             };
             cookie?: never;
         };
@@ -8803,7 +8829,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["accountHolderPathId"];
             };
             cookie?: never;
         };
@@ -8835,7 +8861,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["accountHolderPathId"];
             };
             cookie?: never;
         };
@@ -8865,7 +8891,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["accountHolderPathId"];
             };
             cookie?: never;
         };
@@ -8891,7 +8917,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["accountHolderPathId"];
             };
             cookie?: never;
         };
@@ -9184,7 +9210,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -9208,7 +9234,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -9238,7 +9264,7 @@ export interface operations {
             };
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -9281,7 +9307,7 @@ export interface operations {
             };
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -9308,7 +9334,7 @@ export interface operations {
             };
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -9333,7 +9359,7 @@ export interface operations {
             };
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -9367,7 +9393,7 @@ export interface operations {
             };
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -9399,7 +9425,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -9445,7 +9471,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -9491,7 +9517,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -9533,7 +9559,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -9578,7 +9604,7 @@ export interface operations {
             };
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
                 docId: string;
             };
             cookie?: never;
@@ -9612,7 +9638,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -9648,7 +9674,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
                 grantee: string;
             };
             cookie?: never;
@@ -9678,7 +9704,7 @@ export interface operations {
             };
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -9703,7 +9729,7 @@ export interface operations {
             };
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
                 tokenId: string;
             };
             cookie?: never;
@@ -9728,7 +9754,7 @@ export interface operations {
             };
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -9752,7 +9778,7 @@ export interface operations {
             };
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -9774,7 +9800,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -9801,7 +9827,7 @@ export interface operations {
             };
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -9828,7 +9854,7 @@ export interface operations {
             };
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -9855,7 +9881,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -9884,7 +9910,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
                 distId: components["schemas"]["RwaDistributionId"];
             };
             cookie?: never;
@@ -9911,7 +9937,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
                 distId: components["schemas"]["RwaDistributionId"];
             };
             cookie?: never;
@@ -10121,7 +10147,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -10183,7 +10209,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -10245,7 +10271,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -10307,7 +10333,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -10369,7 +10395,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -10431,7 +10457,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -10493,7 +10519,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -10562,7 +10588,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -10631,7 +10657,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -10698,7 +10724,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -10722,7 +10748,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -10766,7 +10792,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -10807,7 +10833,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -10869,7 +10895,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -10931,7 +10957,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -10985,7 +11011,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -11054,7 +11080,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -11123,7 +11149,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -11190,8 +11216,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
-                opId: string;
+                id: components["parameters"]["customerTokenPathId"];
+                opId: components["schemas"]["TokenizationOperationId"];
             };
             cookie?: never;
         };
@@ -11253,7 +11279,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -11315,7 +11341,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -11375,7 +11401,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -11416,7 +11442,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -11463,7 +11489,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -11487,8 +11513,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
-                opId: string;
+                id: components["parameters"]["customerTokenPathId"];
+                opId: components["schemas"]["TokenizationOperationId"];
             };
             cookie?: never;
         };
@@ -11514,8 +11540,8 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
-                opId: string;
+                id: components["parameters"]["customerTokenPathId"];
+                opId: components["schemas"]["TokenizationOperationId"];
             };
             cookie?: never;
         };
@@ -11639,7 +11665,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["feeSchedulePathId"];
             };
             cookie?: never;
         };
@@ -11687,7 +11713,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: string;
+                id: components["schemas"]["AccountHolderId"];
             };
             cookie?: never;
         };
@@ -12624,8 +12650,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @example rbd_1A2b3C4d5E6f7G8h9I0jK1 */
-                        ceremony_id: string;
+                        ceremony_id: components["schemas"]["SchemaRebindId"];
                     };
                 };
             };
@@ -12647,7 +12672,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["schemaRebindPathId"];
             };
             cookie?: never;
         };
@@ -12659,8 +12684,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @example rbd_1A2b3C4d5E6f7G8h9I0jK1 */
-                        id: string;
+                        id: components["schemas"]["SchemaRebindId"];
                         /** @enum {string} */
                         status: "proposed" | "dry_run_passed" | "dry_run_failed" | "attested" | "committed" | "failed";
                         /** Format: uuid */
@@ -12690,7 +12714,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["schemaRebindPathId"];
             };
             cookie?: never;
         };
@@ -12732,7 +12756,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["schemaRebindPathId"];
             };
             cookie?: never;
         };
@@ -12777,7 +12801,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["schemaRebindPathId"];
             };
             cookie?: never;
         };
@@ -12821,7 +12845,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -12847,7 +12871,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -12890,8 +12914,8 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
-                attesterId: string;
+                id: components["parameters"]["customerTokenPathId"];
+                attesterId: components["schemas"]["RwaAttesterId"];
             };
             cookie?: never;
         };
@@ -12925,7 +12949,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
                 fieldPath: string;
             };
             cookie?: never;
@@ -12933,7 +12957,7 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    attester_id: string;
+                    attester_id: components["schemas"]["RwaAttesterId"];
                     signature: string;
                     payload: {
                         [key: string]: unknown;
@@ -12951,7 +12975,7 @@ export interface operations {
                     "application/json": {
                         committed: boolean;
                         deduped: boolean;
-                        attester_id: string;
+                        attester_id: components["schemas"]["RwaAttesterId"];
                         attester_address: string;
                         attested_digest: string;
                     };
@@ -12977,7 +13001,7 @@ export interface operations {
             };
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -13005,7 +13029,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
                 fieldPath: string;
             };
             cookie?: never;
@@ -13052,7 +13076,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -13078,7 +13102,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -13133,7 +13157,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
                 holderRef: string;
             };
             cookie?: never;
@@ -13167,7 +13191,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
                 holderRef: string;
             };
             cookie?: never;
@@ -13273,7 +13297,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -13320,8 +13344,8 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
-                caId: string;
+                id: components["parameters"]["customerTokenPathId"];
+                caId: components["schemas"]["CorporateActionId"];
             };
             cookie?: never;
         };
@@ -13347,8 +13371,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
-                caId: string;
+                id: components["parameters"]["customerTokenPathId"];
+                caId: components["schemas"]["CorporateActionId"];
             };
             cookie?: never;
         };
@@ -13374,7 +13398,7 @@ export interface operations {
             };
             header?: never;
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -13416,7 +13440,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };
@@ -13490,7 +13514,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
             };
             path: {
-                id: components["parameters"]["pathId"];
+                id: components["parameters"]["customerTokenPathId"];
             };
             cookie?: never;
         };

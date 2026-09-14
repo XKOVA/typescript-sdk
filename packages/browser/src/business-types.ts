@@ -28,10 +28,12 @@ export interface MemberPaymentInput {
   recipient_address: string;
   amount: string;
 }
+/** The member's own bank accounts at the institution that fiat moves through. */
+export type MemberBankAccountType = 'checking' | 'savings';
 export type MemberActionDraftInput =
   | { kind: 'send'; amount: string; recipient_address: string }
   | { kind: 'escrow'; amount: string; recipient_ref: string }
-  | { kind: 'withdraw'; amount: string }
+  | { kind: 'withdraw'; amount: string; destination: MemberBankAccountType }
   | { kind: 'request'; request_id: string };
 export interface MemberActionDraft {
   reference: string;
@@ -94,7 +96,12 @@ export type MemberSandboxDepositScenario =
 export interface MemberFundingRequest {
   id: string;
   state: 'pending_compliance' | 'pending_issuance' | 'settled' | 'failed';
+  /** Fiat debited from the member's bank account. */
   amount: string;
+  /** Partner fee in fiat units from the conversion quote; null until the request is quoted. */
+  fee: string | null;
+  /** Stablecoin the partner delivers for `amount`; null until the request is quoted. */
+  stablecoin_amount: string | null;
   failure_reason_code: string | null;
 }
 export interface MemberWithdrawalSettlement {

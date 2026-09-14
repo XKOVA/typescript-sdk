@@ -4,7 +4,17 @@ Changes to `@xkova/sdk` and `@xkova/browser`.
 
 ## Unreleased
 
-Updated installation commands to use the `alpha` distribution tag.
+## 0.1.0-alpha.4 (2026-09-14)
+
+Installation commands use the `alpha` distribution tag everywhere, including
+the published documentation portal, which still showed a bare install that
+resolved to the oldest published alpha.
+
+Carries the SDK and browser-companion changes made since 0.1.0-alpha.3:
+regenerated customer types from the repaired contract, bank-account selection
+for conversions carried into the browser companion, loopback member callbacks
+and shared loopback validation, Hosted action exchange attempt identifiers, and
+product enrollment acceptance contract alignment.
 
 ## 0.1.0-alpha.3 (2026-09-09)
 

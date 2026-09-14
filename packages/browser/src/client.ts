@@ -336,6 +336,8 @@ export class MemberClient {
   }
   createDeposit(input: {
     amount: string;
+    /** Bank account the fiat leaves; the application decides its default. */
+    source?: Business.MemberBankAccountType;
     scenario?: Business.MemberSandboxDepositScenario;
   }): Promise<Business.MemberFundingRequest> {
     return this.json('POST', this.endpoints.deposits, input);
@@ -344,7 +346,7 @@ export class MemberClient {
     return this.json('GET', `${this.endpoints.deposits}/${resourceId(id)}`, undefined, options);
   }
   finalizeWithdrawal(
-    input: { payment_id: string },
+    input: { payment_id: string; destination?: Business.MemberBankAccountType },
     options?: MemberRequestOptions,
   ): Promise<Business.MemberWithdrawalSettlement> {
     return this.json('POST', this.endpoints.withdrawalFinalize, input, options);
@@ -397,7 +399,11 @@ export class MemberClient {
   /** Confirm the signed transfer before requesting settlement once, then read the exact off-ramp. */
   async completeWithdrawal(
     paymentId: string,
-    options: MemberRequestOptions & { onPhase?: (phase: 'confirming' | 'crediting') => void } = {},
+    options: MemberRequestOptions & {
+      /** Bank account the fiat lands in; the application decides its default. */
+      destination?: Business.MemberBankAccountType;
+      onPhase?: (phase: 'confirming' | 'crediting') => void;
+    } = {},
   ): Promise<Business.MemberWithdrawalSettlement> {
     options.onPhase?.('confirming');
     const payment = await this.waitForPayment(paymentId, options);
@@ -409,7 +415,13 @@ export class MemberClient {
       });
     options.signal?.throwIfAborted();
     options.onPhase?.('crediting');
-    const operation = await this.finalizeWithdrawal({ payment_id: paymentId }, options);
+    const operation = await this.finalizeWithdrawal(
+      {
+        payment_id: paymentId,
+        ...(options.destination !== undefined && { destination: options.destination }),
+      },
+      options,
+    );
     const result =
       operation.state === 'settled' || operation.state === 'failed'
         ? operation

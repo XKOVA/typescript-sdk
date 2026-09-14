@@ -1,6 +1,6 @@
 {
   "name": "@xkova/browser",
-  "version": "0.1.0-alpha.3",
+  "version": "0.1.0-alpha.4",
   "description": "Browser companion for customer BFF-backed XKOVA member self-service.",
   "homepage": "https://docs.xkova.com",
   "repository": {

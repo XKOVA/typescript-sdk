@@ -136,8 +136,13 @@ describe('reviewed member business BFF operations', () => {
     [
       'POST',
       '/member-actions/drafts',
-      { kind: 'withdraw', amount: '1.00', reference: 'r'.repeat(43) },
-      (c) => c.saveActionDraft('r'.repeat(43), { kind: 'withdraw', amount: '1.00' }),
+      { kind: 'withdraw', amount: '1.00', destination: 'savings', reference: 'r'.repeat(43) },
+      (c) =>
+        c.saveActionDraft('r'.repeat(43), {
+          kind: 'withdraw',
+          amount: '1.00',
+          destination: 'savings',
+        }),
     ],
     [
       'POST',

@@ -744,7 +744,7 @@
     "/webhook-endpoints/{id}": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/webhookEndpointPathId"
         }
       ],
       "get": {
@@ -839,7 +839,7 @@
     "/webhook-endpoints/{id}/rotate": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/webhookEndpointPathId"
         }
       ],
       "post": {
@@ -896,7 +896,7 @@
     "/webhook-endpoints/{id}/test": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/webhookEndpointPathId"
         }
       ],
       "post": {
@@ -947,8 +947,7 @@
             "name": "endpoint_id",
             "in": "query",
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "$ref": "#/components/schemas/WebhookEndpointId"
             }
           },
           {
@@ -996,7 +995,7 @@
     "/webhook-deliveries/{id}": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/webhookDeliveryPathId"
         }
       ],
       "get": {
@@ -1024,7 +1023,7 @@
     "/webhook-deliveries/{id}/replay": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/webhookDeliveryPathId"
         }
       ],
       "post": {
@@ -1182,7 +1181,7 @@
     "/integration-gateways/{id}": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/integrationGatewayPathId"
         }
       ],
       "get": {
@@ -1249,7 +1248,7 @@
     "/integration-gateways/{id}/events": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/integrationGatewayPathId"
         }
       ],
       "get": {
@@ -1285,7 +1284,7 @@
     "/integration-gateways/{id}/pin-cert": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/integrationGatewayPathId"
         }
       ],
       "post": {
@@ -1334,7 +1333,7 @@
     "/integration-gateways/{id}/status": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/integrationGatewayPathId"
         }
       ],
       "post": {
@@ -1383,7 +1382,7 @@
     "/integration-gateways/{id}/conformance": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/integrationGatewayPathId"
         }
       ],
       "post": {
@@ -1655,8 +1654,7 @@
             "in": "query",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "$ref": "#/components/schemas/AccountHolderId"
             }
           },
           {
@@ -1699,8 +1697,7 @@
             "in": "query",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "$ref": "#/components/schemas/AccountHolderId"
             }
           },
           {
@@ -1828,7 +1825,7 @@
     "/contacts/{id}": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/contactPathId"
         }
       ],
       "get": {
@@ -1843,8 +1840,7 @@
             "in": "query",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "$ref": "#/components/schemas/AccountHolderId"
             }
           }
         ],
@@ -1884,8 +1880,7 @@
             "in": "query",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "$ref": "#/components/schemas/AccountHolderId"
             }
           }
         ],
@@ -1941,8 +1936,7 @@
             "in": "query",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "$ref": "#/components/schemas/AccountHolderId"
             }
           }
         ],
@@ -1985,8 +1979,7 @@
             "name": "account_holder_id",
             "in": "query",
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "$ref": "#/components/schemas/AccountHolderId"
             }
           },
           {
@@ -2100,7 +2093,7 @@
     "/funding-requests/{id}": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/fundingRequestPathId"
         }
       ],
       "get": {
@@ -2156,8 +2149,7 @@
             "name": "account_holder_id",
             "in": "query",
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "$ref": "#/components/schemas/AccountHolderId"
             }
           },
           {
@@ -2271,7 +2263,7 @@
     "/off-ramp-requests/{id}": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/offRampRequestPathId"
         }
       ],
       "get": {
@@ -2690,7 +2682,7 @@
     "/payments/{id}": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/paymentPathId"
         }
       ],
       "get": {
@@ -2729,7 +2721,7 @@
     "/payments/{id}/cancel": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/paymentPathId"
         }
       ],
       "post": {
@@ -2780,7 +2772,7 @@
     "/payments/{id}/events": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/paymentPathId"
         }
       ],
       "get": {
@@ -2963,7 +2955,7 @@
     "/escrows/{id}": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/escrowPathId"
         }
       ],
       "get": {
@@ -2996,7 +2988,7 @@
     "/escrows/{id}/events": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/escrowPathId"
         }
       ],
       "get": {
@@ -3024,7 +3016,7 @@
     "/escrows/{id}/cancel": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/escrowPathId"
         }
       ],
       "post": {
@@ -3231,7 +3223,7 @@
     "/payment-requests/{id}": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/paymentRequestPathId"
         }
       ],
       "get": {
@@ -3265,7 +3257,7 @@
     "/payment-requests/{id}/cancel": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/paymentRequestPathId"
         }
       ],
       "post": {
@@ -3307,7 +3299,7 @@
     "/payment-requests/{id}/approve": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/paymentRequestPathId"
         }
       ],
       "post": {
@@ -3325,7 +3317,7 @@
             "in": "header",
             "required": true,
             "schema": {
-              "type": "string"
+              "$ref": "#/components/schemas/WalletId"
             }
           },
           {
@@ -3333,7 +3325,7 @@
             "in": "header",
             "required": true,
             "schema": {
-              "type": "string"
+              "$ref": "#/components/schemas/AccountHolderId"
             }
           }
         ],
@@ -3368,7 +3360,7 @@
     "/payment-requests/{id}/decline": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/paymentRequestPathId"
         }
       ],
       "post": {
@@ -3427,7 +3419,7 @@
     "/payment-requests/{id}/remind": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/paymentRequestPathId"
         }
       ],
       "post": {
@@ -4177,7 +4169,7 @@
     "/account-holders/self/payments/{id}/recovery": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/paymentPathId"
         },
         {
           "$ref": "#/components/parameters/xMemberSessionId"
@@ -4222,7 +4214,7 @@
     "/account-holders/self/payments/{id}/cancel": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/paymentPathId"
         },
         {
           "$ref": "#/components/parameters/xMemberSessionId"
@@ -4700,7 +4692,7 @@
     "/account-holders/self/data-exports/{id}": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/dataExportPathId"
         }
       ],
       "get": {
@@ -4742,7 +4734,7 @@
     "/account-holders/{id}": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/accountHolderPathId"
         }
       ],
       "get": {
@@ -4855,7 +4847,7 @@
     "/account-holders/{id}/history": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/accountHolderPathId"
         }
       ],
       "get": {
@@ -4897,7 +4889,7 @@
     "/account-holders/{id}/avatar/upload-url": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/accountHolderPathId"
         }
       ],
       "post": {
@@ -4952,7 +4944,7 @@
     "/account-holders/{id}/avatar/confirm": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/accountHolderPathId"
         }
       ],
       "post": {
@@ -5007,7 +4999,7 @@
     "/account-holders/{id}/avatar": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/accountHolderPathId"
         }
       ],
       "get": {
@@ -5430,7 +5422,7 @@
     "/tokenization/tokens/{id}": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         }
       ],
       "get": {
@@ -5464,7 +5456,7 @@
     "/tokenization/tokens/{id}/contracts": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         }
       ],
       "get": {
@@ -5498,7 +5490,7 @@
     "/tokenization/tokens/{id}/read": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         },
         {
           "name": "contract",
@@ -5582,7 +5574,7 @@
     "/rwa/tokens/{id}/provenance/verify": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         },
         {
           "name": "on_chain_token_id",
@@ -5626,7 +5618,7 @@
     "/rwa/tokens/{id}/log/sth": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         },
         {
           "name": "on_chain_token_id",
@@ -5673,7 +5665,7 @@
     "/rwa/tokens/{id}/log/proof/inclusion": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         },
         {
           "name": "version_seq",
@@ -5729,7 +5721,7 @@
     "/rwa/tokens/{id}/log/proof/consistency": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         },
         {
           "name": "from",
@@ -5794,7 +5786,7 @@
     "/rwa/tokens/{id}/witnesses": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         }
       ],
       "post": {
@@ -5881,7 +5873,7 @@
     "/rwa/tokens/{id}/log/witness": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         }
       ],
       "post": {
@@ -5968,7 +5960,7 @@
     "/rwa/tokens/{id}/documents/upload-url": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         }
       ],
       "post": {
@@ -6044,7 +6036,7 @@
     "/rwa/tokens/{id}/documents/confirm": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         }
       ],
       "post": {
@@ -6130,7 +6122,7 @@
     "/rwa/tokens/{id}/documents/{docId}": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         },
         {
           "name": "docId",
@@ -6187,7 +6179,7 @@
     "/rwa/tokens/{id}/document-entitlements": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         }
       ],
       "post": {
@@ -6257,7 +6249,7 @@
     "/rwa/tokens/{id}/document-entitlements/{grantee}": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         },
         {
           "name": "grantee",
@@ -6312,7 +6304,7 @@
     "/rwa/tokens/{id}/metadata": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         },
         {
           "name": "version",
@@ -6359,7 +6351,7 @@
     "/rwa/tokens/{id}/metadata/{tokenId}": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         },
         {
           "name": "tokenId",
@@ -6414,7 +6406,7 @@
     "/rwa/tokens/{id}/placeholder": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         },
         {
           "name": "token_id",
@@ -6451,7 +6443,7 @@
     "/rwa/contracts/{id}/contract-metadata": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         },
         {
           "name": "version",
@@ -6489,7 +6481,7 @@
     "/rwa/tokens/{id}/cap-table": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         }
       ],
       "get": {
@@ -6523,7 +6515,7 @@
     "/rwa/tokens/{id}/holders": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         }
       ],
       "get": {
@@ -6565,7 +6557,7 @@
     "/rwa/tokens/{id}/instances": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         }
       ],
       "get": {
@@ -6610,7 +6602,7 @@
     "/rwa/tokens/{id}/distributions": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         }
       ],
       "post": {
@@ -6662,7 +6654,7 @@
     "/rwa/tokens/{id}/distributions/{distId}": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         },
         {
           "name": "distId",
@@ -6704,7 +6696,7 @@
     "/rwa/tokens/{id}/distributions/{distId}/execute": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         },
         {
           "name": "distId",
@@ -6998,7 +6990,7 @@
     "/tokenization/tokens/{id}/mint": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         }
       ],
       "post": {
@@ -7083,7 +7075,7 @@
     "/tokenization/tokens/{id}/burn": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         }
       ],
       "post": {
@@ -7168,7 +7160,7 @@
     "/tokenization/tokens/{id}/recover": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         }
       ],
       "post": {
@@ -7253,7 +7245,7 @@
     "/tokenization/tokens/{id}/roles/grant": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         }
       ],
       "post": {
@@ -7338,7 +7330,7 @@
     "/tokenization/tokens/{id}/roles/revoke": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         }
       ],
       "post": {
@@ -7423,7 +7415,7 @@
     "/tokenization/tokens/{id}/access-registry": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         }
       ],
       "post": {
@@ -7508,7 +7500,7 @@
     "/tokenization/tokens/{id}/access-registry/disable": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         }
       ],
       "post": {
@@ -7599,7 +7591,7 @@
     "/tokenization/tokens/{id}/access-list/add": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         }
       ],
       "post": {
@@ -7690,7 +7682,7 @@
     "/tokenization/tokens/{id}/access-list/remove": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         }
       ],
       "post": {
@@ -7781,7 +7773,7 @@
     "/tokenization/tokens/{id}/treasury-status": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         }
       ],
       "get": {
@@ -7815,7 +7807,7 @@
     "/tokenization/tokens/{id}/treasury-enable": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         }
       ],
       "post": {
@@ -7877,7 +7869,7 @@
     "/tokenization/tokens/{id}/treasury-disable": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         }
       ],
       "post": {
@@ -7926,7 +7918,7 @@
     "/tokenization/tokens/{id}/pause": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         }
       ],
       "post": {
@@ -8011,7 +8003,7 @@
     "/tokenization/tokens/{id}/unpause": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         }
       ],
       "post": {
@@ -8096,7 +8088,7 @@
     "/tokenization/tokens/{id}/raw-safe-tx": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         }
       ],
       "post": {
@@ -8172,7 +8164,7 @@
     "/tokenization/tokens/{id}/policies": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         }
       ],
       "post": {
@@ -8263,7 +8255,7 @@
     "/tokenization/tokens/{id}/policies/revoke": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         }
       ],
       "post": {
@@ -8354,7 +8346,7 @@
     "/tokenization/tokens/{id}/policy-mint": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         }
       ],
       "post": {
@@ -8445,14 +8437,14 @@
     "/tokenization/tokens/{id}/operations/{opId}/module-signature": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         },
         {
           "name": "opId",
           "in": "path",
           "required": true,
           "schema": {
-            "type": "string"
+            "$ref": "#/components/schemas/TokenizationOperationId"
           }
         }
       ],
@@ -8533,7 +8525,7 @@
     "/tokenization/tokens/{id}/gasless/transfer-request": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         }
       ],
       "post": {
@@ -8618,7 +8610,7 @@
     "/tokenization/tokens/{id}/gasless/relay": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         }
       ],
       "post": {
@@ -8703,7 +8695,7 @@
     "/tokenization/tokens/{id}/deprecate": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         }
       ],
       "post": {
@@ -8752,7 +8744,7 @@
     "/tokenization/tokens/{id}/deploy/resume": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         }
       ],
       "post": {
@@ -8815,7 +8807,7 @@
     "/tokenization/tokens/{id}/operations": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         }
       ],
       "get": {
@@ -8849,14 +8841,14 @@
     "/tokenization/tokens/{id}/operations/{opId}": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         },
         {
           "name": "opId",
           "in": "path",
           "required": true,
           "schema": {
-            "type": "string"
+            "$ref": "#/components/schemas/TokenizationOperationId"
           }
         }
       ],
@@ -8891,14 +8883,14 @@
     "/tokenization/tokens/{id}/operations/{opId}/signatures": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         },
         {
           "name": "opId",
           "in": "path",
           "required": true,
           "schema": {
-            "type": "string"
+            "$ref": "#/components/schemas/TokenizationOperationId"
           }
         }
       ],
@@ -9090,7 +9082,7 @@
     "/fee-schedules/{id}": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/feeSchedulePathId"
         }
       ],
       "get": {
@@ -9172,8 +9164,7 @@
           "in": "path",
           "required": true,
           "schema": {
-            "type": "string",
-            "format": "uuid"
+            "$ref": "#/components/schemas/AccountHolderId"
           }
         }
       ],
@@ -10783,9 +10774,7 @@
                   ],
                   "properties": {
                     "ceremony_id": {
-                      "type": "string",
-                      "pattern": "^rbd_[0-9A-Za-z]{22}$",
-                      "example": "rbd_1A2b3C4d5E6f7G8h9I0jK1"
+                      "$ref": "#/components/schemas/SchemaRebindId"
                     }
                   }
                 }
@@ -10816,7 +10805,7 @@
     "/rwa/schema-rebinds/{id}": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/schemaRebindPathId"
         }
       ],
       "get": {
@@ -10846,9 +10835,7 @@
                   ],
                   "properties": {
                     "id": {
-                      "type": "string",
-                      "pattern": "^rbd_[0-9A-Za-z]{22}$",
-                      "example": "rbd_1A2b3C4d5E6f7G8h9I0jK1"
+                      "$ref": "#/components/schemas/SchemaRebindId"
                     },
                     "status": {
                       "type": "string",
@@ -10923,7 +10910,7 @@
     "/rwa/schema-rebinds/{id}/dry-run": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/schemaRebindPathId"
         }
       ],
       "post": {
@@ -11005,7 +10992,7 @@
     "/rwa/schema-rebinds/{id}/attest": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/schemaRebindPathId"
         }
       ],
       "post": {
@@ -11074,7 +11061,7 @@
     "/rwa/schema-rebinds/{id}/commit": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/schemaRebindPathId"
         }
       ],
       "post": {
@@ -11144,7 +11131,7 @@
     "/rwa/tokens/{id}/attesters": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         }
       ],
       "get": {
@@ -11260,15 +11247,14 @@
     "/rwa/tokens/{id}/attesters/{attesterId}": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         },
         {
           "name": "attesterId",
           "in": "path",
           "required": true,
           "schema": {
-            "type": "string",
-            "pattern": "^att_[0-9A-Za-z]{22}$"
+            "$ref": "#/components/schemas/RwaAttesterId"
           }
         }
       ],
@@ -11317,7 +11303,7 @@
     "/rwa/tokens/{id}/fields/{fieldPath}/attested-entry": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         },
         {
           "name": "fieldPath",
@@ -11352,8 +11338,7 @@
                 ],
                 "properties": {
                   "attester_id": {
-                    "type": "string",
-                    "pattern": "^att_[0-9A-Za-z]{22}$"
+                    "$ref": "#/components/schemas/RwaAttesterId"
                   },
                   "signature": {
                     "type": "string",
@@ -11393,8 +11378,7 @@
                       "type": "boolean"
                     },
                     "attester_id": {
-                      "type": "string",
-                      "pattern": "^att_[0-9A-Za-z]{22}$"
+                      "$ref": "#/components/schemas/RwaAttesterId"
                     },
                     "attester_address": {
                       "type": "string",
@@ -11433,7 +11417,7 @@
     "/rwa/tokens/{id}/fields": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         }
       ],
       "get": {
@@ -11489,7 +11473,7 @@
     "/rwa/tokens/{id}/fields/{fieldPath}": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         },
         {
           "name": "fieldPath",
@@ -11597,7 +11581,7 @@
     "/rwa/tokens/{id}/schema-binding": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         }
       ],
       "get": {
@@ -11711,7 +11695,7 @@
     "/rwa/tokens/{id}/eligibility/{holderRef}": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         },
         {
           "name": "holderRef",
@@ -11786,7 +11770,7 @@
     "/rwa/tokens/{id}/lockups/{holderRef}": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         },
         {
           "name": "holderRef",
@@ -12030,7 +12014,7 @@
     "/rwa/tokens/{id}/corporate-actions": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         }
       ],
       "post": {
@@ -12152,16 +12136,14 @@
     "/rwa/tokens/{id}/corporate-actions/{caId}/advance": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         },
         {
           "name": "caId",
           "in": "path",
           "required": true,
           "schema": {
-            "type": "string",
-            "pattern": "^cact_[0-9A-Za-z]{22}$",
-            "example": "cact_1A2b3C4d5E6f7G8h9I0jK1"
+            "$ref": "#/components/schemas/CorporateActionId"
           }
         }
       ],
@@ -12207,16 +12189,14 @@
     "/rwa/tokens/{id}/corporate-actions/{caId}": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         },
         {
           "name": "caId",
           "in": "path",
           "required": true,
           "schema": {
-            "type": "string",
-            "pattern": "^cact_[0-9A-Za-z]{22}$",
-            "example": "cact_1A2b3C4d5E6f7G8h9I0jK1"
+            "$ref": "#/components/schemas/CorporateActionId"
           }
         }
       ],
@@ -12251,7 +12231,7 @@
     "/rwa/tokens/{id}/relationships": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         }
       ],
       "get": {
@@ -12367,7 +12347,7 @@
     "/tokenization/tokens/{id}/nft-transfers/build": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         }
       ],
       "post": {
@@ -12490,7 +12470,7 @@
     "/tokenization/tokens/{id}/nft-transfers": {
       "parameters": [
         {
-          "$ref": "#/components/parameters/pathId"
+          "$ref": "#/components/parameters/customerTokenPathId"
         }
       ],
       "post": {
@@ -13606,6 +13586,11 @@
           }
         }
       },
+      "WebhookEndpointId": {
+        "type": "string",
+        "pattern": "^whe_[0-9A-Za-z]{22}$",
+        "example": "whe_1A2b3C4d5E6f7G8h9I0jK1"
+      },
       "WebhookDeliveryList": {
         "allOf": [
           {
@@ -13705,7 +13690,7 @@
             "minItems": 1,
             "maxItems": 100,
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/WebhookDeliveryId"
             }
           }
         }
@@ -14093,6 +14078,11 @@
           }
         }
       },
+      "AccountHolderId": {
+        "type": "string",
+        "pattern": "^ah_[0-9A-Za-z]{22}$",
+        "example": "ah_1A2b3C4d5E6f7G8h9I0jK1"
+      },
       "ContactList": {
         "type": "object",
         "required": [
@@ -14233,16 +14223,35 @@
           }
         }
       },
-      "AccountHolderId": {
-        "type": "string",
-        "pattern": "^ah_[0-9A-Za-z]{22}$",
-        "example": "ah_1A2b3C4d5E6f7G8h9I0jK1"
-      },
       "FundingRequest": {
         "type": "object",
         "required": [
+          "id",
+          "tenant_id",
+          "workspace_id",
           "chain",
-          "settlement_order"
+          "account_holder_id",
+          "amount",
+          "currency",
+          "state",
+          "failure_reason_code",
+          "x_partner_reference",
+          "quote_id",
+          "quote_rate",
+          "quote_stablecoin_amount",
+          "quote_partner_fee_fiat",
+          "bank_debit_transfer_id",
+          "partner_status",
+          "last_event_at",
+          "metadata",
+          "settlement_order",
+          "idempotency_key",
+          "correlation_id",
+          "ramp_profile",
+          "hosted_redirect_url",
+          "created_at",
+          "updated_at",
+          "settled_at"
         ],
         "properties": {
           "id": {
@@ -14293,6 +14302,32 @@
             "type": [
               "string",
               "null"
+            ]
+          },
+          "quote_rate": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "quote_stablecoin_amount": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "quote_partner_fee_fiat": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "bank_debit_transfer_id": {
@@ -14412,6 +14447,13 @@
           },
           "source_bank_account_id": {
             "type": "string"
+          },
+          "source_bank_account_type": {
+            "type": "string",
+            "enum": [
+              "savings",
+              "checking"
+            ]
           },
           "pool_bank_account_id": {
             "type": "string"
@@ -14595,6 +14637,13 @@
           },
           "savings_bank_account_id": {
             "type": "string"
+          },
+          "destination_bank_account_type": {
+            "type": "string",
+            "enum": [
+              "savings",
+              "checking"
+            ]
           },
           "destination_account": {
             "$ref": "#/components/schemas/CuPayoutAccountRef"
@@ -15559,6 +15608,11 @@
             "$ref": "#/components/schemas/TimestampUtc"
           }
         }
+      },
+      "WalletId": {
+        "type": "string",
+        "pattern": "^wlt_[0-9A-Za-z]{22}$",
+        "example": "wlt_1A2b3C4d5E6f7G8h9I0jK1"
       },
       "ReceiveQrRequest": {
         "type": "object",
@@ -17704,6 +17758,11 @@
           }
         }
       },
+      "TokenizationOperationId": {
+        "type": "string",
+        "pattern": "^tkop_[0-9A-Za-z]{22}$",
+        "example": "tkop_1A2b3C4d5E6f7G8h9I0jK1"
+      },
       "SubmitModuleSignatureRequest": {
         "type": "object",
         "required": [
@@ -19508,6 +19567,11 @@
         "pattern": "^ctk_[0-9A-Za-z]{22}$",
         "example": "ctk_1A2b3C4d5E6f7G8h9I0jK1"
       },
+      "SchemaRebindId": {
+        "type": "string",
+        "pattern": "^rbd_[0-9A-Za-z]{22}$",
+        "example": "rbd_1A2b3C4d5E6f7G8h9I0jK1"
+      },
       "RwaAttesterView": {
         "type": "object",
         "required": [
@@ -19521,8 +19585,7 @@
         ],
         "properties": {
           "id": {
-            "type": "string",
-            "pattern": "^att_[0-9A-Za-z]{22}$"
+            "$ref": "#/components/schemas/RwaAttesterId"
           },
           "customer_token_id": {
             "type": [
@@ -19562,6 +19625,11 @@
             "format": "date-time"
           }
         }
+      },
+      "RwaAttesterId": {
+        "type": "string",
+        "pattern": "^att_[0-9A-Za-z]{22}$",
+        "example": "att_1A2b3C4d5E6f7G8h9I0jK1"
       },
       "RwaFieldDescriptor": {
         "type": "object",
@@ -19678,8 +19746,7 @@
         ],
         "properties": {
           "id": {
-            "type": "string",
-            "pattern": "^cact_[0-9A-Za-z]{22}$"
+            "$ref": "#/components/schemas/CorporateActionId"
           },
           "customer_token_id": {
             "type": "string",
@@ -19754,6 +19821,11 @@
             "format": "date-time"
           }
         }
+      },
+      "CorporateActionId": {
+        "type": "string",
+        "pattern": "^cact_[0-9A-Za-z]{22}$",
+        "example": "cact_1A2b3C4d5E6f7G8h9I0jK1"
       },
       "TenantBrandingTheme": {
         "type": "object",
@@ -20173,11 +20245,6 @@
           }
         }
       },
-      "WebhookEndpointId": {
-        "type": "string",
-        "pattern": "^whe_[0-9A-Za-z]{22}$",
-        "example": "whe_1A2b3C4d5E6f7G8h9I0jK1"
-      },
       "WebhookDeliveryId": {
         "type": "string",
         "pattern": "^whd_[0-9A-Za-z]{22}$",
@@ -20333,11 +20400,6 @@
             "$ref": "#/components/schemas/TimestampUtc"
           }
         }
-      },
-      "WalletId": {
-        "type": "string",
-        "pattern": "^wlt_[0-9A-Za-z]{22}$",
-        "example": "wlt_1A2b3C4d5E6f7G8h9I0jK1"
       },
       "ChainDescriptor": {
         "type": "object",
@@ -20751,8 +20813,14 @@
         ],
         "properties": {
           "id": {
-            "type": "string",
-            "format": "uuid"
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PaymentId"
+              },
+              {
+                "$ref": "#/components/schemas/EscrowId"
+              }
+            ]
           },
           "chain": {
             "$ref": "#/components/schemas/ChainDescriptor"
@@ -21289,11 +21357,6 @@
             ]
           }
         }
-      },
-      "TokenizationOperationId": {
-        "type": "string",
-        "pattern": "^tkop_[0-9A-Za-z]{22}$",
-        "example": "tkop_1A2b3C4d5E6f7G8h9I0jK1"
       },
       "SafeEip712TypedData": {
         "type": "object",
@@ -21996,12 +22059,44 @@
           "default": 25
         }
       },
+      "webhookEndpointPathId": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/WebhookEndpointId"
+        }
+      },
+      "webhookDeliveryPathId": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/WebhookDeliveryId"
+        }
+      },
+      "integrationGatewayPathId": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/IntegrationGatewayId"
+        }
+      },
       "walletPathId": {
         "name": "id",
         "in": "path",
         "required": true,
         "schema": {
           "$ref": "#/components/schemas/WalletId"
+        }
+      },
+      "contactPathId": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/ContactId"
         }
       },
       "xSandboxScenario": {
@@ -22015,6 +22110,22 @@
             "scenario-b-awaiting-institution-credit",
             "x-partner-outage"
           ]
+        }
+      },
+      "fundingRequestPathId": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/FundingRequestId"
+        }
+      },
+      "offRampRequestPathId": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/OffRampRequestId"
         }
       },
       "fields": {
@@ -22047,6 +22158,30 @@
           "pattern": "^xkova_pk_(sandbox|production)_[A-Za-z0-9_-]{22,64}$"
         }
       },
+      "paymentPathId": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/PaymentId"
+        }
+      },
+      "escrowPathId": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/EscrowId"
+        }
+      },
+      "paymentRequestPathId": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/PaymentRequestId"
+        }
+      },
       "xMemberSessionId": {
         "name": "X-Member-Session-Id",
         "in": "header",
@@ -22065,6 +22200,38 @@
           "pattern": "^xkova_pk_(sandbox|production)_[A-Za-z0-9_-]{22,64}$"
         }
       },
+      "dataExportPathId": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/DataExportId"
+        }
+      },
+      "accountHolderPathId": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/AccountHolderId"
+        }
+      },
+      "customerTokenPathId": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/CustomerTokenId"
+        }
+      },
+      "feeSchedulePathId": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/FeeScheduleId"
+        }
+      },
       "memberAuthApplicationId": {
         "name": "application_id",
         "in": "query",
@@ -22072,6 +22239,14 @@
         "schema": {
           "type": "string",
           "format": "uuid"
+        }
+      },
+      "schemaRebindPathId": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/SchemaRebindId"
         }
       }
     },
