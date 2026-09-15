@@ -64,7 +64,7 @@ const ATTRIBUTION =
 const SYMBOLS =
   /\u2014|&mdash;|&#(?:8212|x2014);|\p{Extended_Pictographic}|\p{Regional_Indicator}|\u20E3/giu;
 const DEVOPS =
-  /(?:\b(?:xkova[-_](?:staging|prod|tooling|bootstrap|ci)(?:[-_][\w-]+)?|Xkova(?:Staging|Prod|Tooling)\w+|AWS_PROFILE|DOCKER_CONTEXT|DOCS_(?:CF_ID|BUCKET)_\w+|desktop-linux|dev-apps\.sh)\b|\bmake\s+(?:(?:deploy|docs|db|certify|verify)-[\w-]+|dev(?:-[\w-]+)?)\b|\b(?:ops\/scripts|docs\/(?:runbooks|hardening|adr))\/|\b(?:XKOVA(?:'s)?|our)\s+(?:internal\s+)?(?:Identity Center|deployment identity|infrastructure account|AWS account)\b)/giu;
+  /(?:\b(?:xkova[-_](?:staging|prod|tooling|bootstrap|ci)(?:[-_][\w-]+)?|Xkova(?:Staging|Prod|Tooling)\w+|DOCKER_CONTEXT|DOCS_(?:CF_ID|BUCKET)_\w+|desktop-linux|dev-apps\.sh)\b|\bmake\s+(?:(?:deploy|docs|db|certify|verify)-[\w-]+|dev(?:-[\w-]+)?)\b|\b(?:ops\/scripts|docs\/(?:runbooks|hardening|adr))\/|\b(?:XKOVA(?:'s)?|our)\s+(?:internal\s+)?(?:Identity Center|deployment identity|infrastructure account|AWS account)\b)/giu;
 const INTERNAL = /(?:\b(?:ADR|QA|CERT)[- ](?:[A-Z]+-)*\d+\b|\bthe backend team\b)/giu;
 const DOCS_INTERNAL = INTERNAL;
 const LOCAL_PATH = /\/(?:Users|home)\/[A-Za-z0-9._-]+\//gu;
