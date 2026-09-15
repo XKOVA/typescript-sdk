@@ -2,7 +2,7 @@
 
 Changes to `@xkova/sdk` and `@xkova/browser`.
 
-## Unreleased
+## 0.1.0-alpha.5 (2026-09-15)
 
 Content checks now cover public repository text, outgoing history secrets,
 prepared descriptions, staged files, and actual release archives. Link checks
