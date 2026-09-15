@@ -63,6 +63,8 @@ const ATTRIBUTION =
   /(?:^[\t ]*(?:co-authored-by|generated-by|assisted-by)[\t ]*:.*|\b(?:generated|written|authored|created|assisted|powered)\s+(?:by|with|using)\s+(?:(?:an?|the)\s+)?(?:AI|LLM|ChatGPT|Claude|Codex|GPT(?:-\w+)?|Copilot|Gemini|OpenAI|Anthropic)\b)/gimu;
 const SYMBOLS =
   /\u2014|&mdash;|&#(?:8212|x2014);|\p{Extended_Pictographic}|\p{Regional_Indicator}|\u20E3/giu;
+const DEVOPS =
+  /(?:\b(?:xkova[-_](?:staging|prod|tooling|bootstrap|ci)(?:[-_][\w-]+)?|Xkova(?:Staging|Prod|Tooling)\w+|AWS_PROFILE|DOCKER_CONTEXT|DOCS_(?:CF_ID|BUCKET)_\w+|desktop-linux|dev-apps\.sh)\b|\bmake\s+(?:(?:deploy|docs|db|certify|verify)-[\w-]+|dev(?:-[\w-]+)?)\b|\b(?:ops\/scripts|docs\/(?:runbooks|hardening|adr))\/|\b(?:XKOVA(?:'s)?|our)\s+(?:internal\s+)?(?:Identity Center|deployment identity|infrastructure account|AWS account)\b)/giu;
 const INTERNAL = /(?:\b(?:ADR|QA|CERT)[- ](?:[A-Z]+-)*\d+\b|\bthe backend team\b)/giu;
 const DOCS_INTERNAL = INTERNAL;
 const LOCAL_PATH = /\/(?:Users|home)\/[A-Za-z0-9._-]+\//gu;
@@ -189,6 +191,8 @@ export function checkText(
     const ruleId = {
       'Use plain punctuation and remove emoji.': 'writing.punctuation',
       'Remove the internal name, path, or tracker reference.': 'public.internal-reference',
+      'Remove internal deployment identities, configuration, and operations commands.':
+        'public.devops-disclosure',
       'Remove the local filesystem path.': 'writing.local-path',
       'Replace stock wording with a concrete statement.': 'writing.stock-wording',
       'Remove attribution and co-author trailers.': 'writing.attribution',
@@ -204,6 +208,12 @@ export function checkText(
       add(rule, range.start + (range.offsets?.[match.index] ?? match.index));
     }
   }
+  if (publicContent && policy.internalPattern !== null && policy.operations !== false)
+    scan(DEVOPS, 'Remove internal deployment identities, configuration, and operations commands.', {
+      start: 0,
+      ...normalizeProse(text),
+    });
+  if (policy.operationsOnly) return [...findings.values()];
   scan(SYMBOLS, 'Use plain punctuation and remove emoji.', { start: 0, text });
   scan(SYMBOLS, 'Use plain punctuation and remove emoji.', { start: 0, ...normalizeProse(text) });
   const internalPattern = policy.internalPattern === undefined ? INTERNAL : policy.internalPattern;
@@ -245,7 +255,8 @@ export function checkText(
 }
 
 function checkFile(path, text, providers, policy = {}) {
-  if (/^(?:LICENSE|NOTICE|COPYING)(?:\.|$)/i.test(posix.basename(path))) return [];
+  const operations = checkText(path, text, providers, true, { ...policy, operationsOnly: true });
+  if (/^(?:LICENSE|NOTICE|COPYING)(?:\.|$)/i.test(posix.basename(path))) return operations;
   if (path.endsWith('.json') && !path.endsWith('package.json')) {
     const source = ts.parseJsonText(path, text);
     if (source.parseDiagnostics.length) throw new Error(`${path}: invalid JSON`);
@@ -269,10 +280,12 @@ function checkFile(path, text, providers, policy = {}) {
           if (ts.isStringLiteral(value)) {
             const lineOffset = text.slice(0, value.getStart(source)).split('\n').length - 1;
             findings.push(
-              ...checkText(path, value.text, providers, true, policy).map((finding) => ({
-                ...finding,
-                line: finding.line + lineOffset,
-              })),
+              ...checkText(path, value.text, providers, true, { ...policy, operations: false }).map(
+                (finding) => ({
+                  ...finding,
+                  line: finding.line + lineOffset,
+                }),
+              ),
             );
           } else if (ts.isArrayLiteralExpression(value)) value.elements.forEach(descriptive);
         }
@@ -281,7 +294,7 @@ function checkFile(path, text, providers, policy = {}) {
       ts.forEachChild(node, visit);
     }
     visit(source);
-    return findings;
+    return [...operations, ...findings];
   }
   if (!path.endsWith('package.json')) return checkText(path, text, providers, true, policy);
   const metadata = JSON.parse(text);
@@ -301,10 +314,12 @@ function checkFile(path, text, providers, policy = {}) {
     function visit(value) {
       if (typeof value === 'string')
         findings.push(
-          ...checkText(path, value, providers, true, policy).map((finding) => ({
-            ...finding,
-            line: finding.line + lineOffset,
-          })),
+          ...checkText(path, value, providers, true, { ...policy, operations: false }).map(
+            (finding) => ({
+              ...finding,
+              line: finding.line + lineOffset,
+            }),
+          ),
         );
       else if (value && typeof value === 'object') Object.values(value).forEach(visit);
     }
@@ -312,7 +327,7 @@ function checkFile(path, text, providers, policy = {}) {
       visit(metadata[field].url);
     } else visit(metadata[field]);
   }
-  return findings;
+  return [...operations, ...findings];
 }
 
 export function checkPackageDirectory(directory, options = {}) {

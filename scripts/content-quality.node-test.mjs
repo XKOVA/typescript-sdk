@@ -258,3 +258,42 @@ test('push inspection finds a credential removed before the tip and identifies i
   assert.ok(result.stderr.includes(bad.slice(0, 12)));
   assert.ok(!result.stderr.includes(key));
 });
+
+test('public documentation rejects internal operations without rejecting customer signing contracts', (t) => {
+  const dir = fixture(t);
+  const profile = ['xkova', 'staging', 'deploy'].join('-');
+  const role = ['Xkova', 'Prod', 'Deploy'].join('');
+  const command = 'make ' + ['docs', 'deploy', 'prod'].join('-');
+  for (const text of [
+    `Use Identity Center role ${role}.`,
+    `Run \`${command}\` before publication.`,
+    `<pre><code>AWS_PROFILE=${profile}</code></pre>`,
+    `AWS_PROFILE=${profile.replace(/-/g, '&#45;')}`,
+  ])
+    assert.ok(
+      checkText('guide.html', text, new Set(), true, { decisions: false }).some(
+        (f) => f.ruleId === 'public.devops-disclosure',
+      ),
+      text,
+    );
+  writeFileSync(
+    join(dir, 'metadata.json'),
+    JSON.stringify({ configuration: { AWS_PROFILE: profile } }),
+  );
+  assert.ok(
+    checkPackageDirectory(dir, { docs: true }).findings.some(
+      (f) => f.ruleId === 'public.devops-disclosure',
+    ),
+  );
+  assert.equal(
+    checkText(
+      'guide.md',
+      'Use your own KMS or HSM through the asynchronous request signer.',
+      new Set(),
+      true,
+      { decisions: false },
+    ).length,
+    0,
+  );
+  assert.equal(checkText('types.ts', 'type Tag = "xkova-production-mutation-v1";').length, 0);
+});

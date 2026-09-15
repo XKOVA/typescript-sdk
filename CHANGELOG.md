@@ -9,6 +9,8 @@ prepared descriptions, staged files, and actual release archives. Link checks
 run locally and before packing. LLM notes use the public source schema and
 installed declaration filenames. The customer schema includes the current
 managed Safe lifecycle state.
+Public output also rejects internal deployment configuration and operations
+instructions, including content inside code snippets and JSON metadata.
 
 ## 0.1.0-alpha.4 (2026-09-14)
 
