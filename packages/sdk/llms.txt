@@ -5,12 +5,12 @@ Use this package on a Node.js 22+ server. Read the installed declarations before
 ## Read first
 
 - [Package guide](README.md): installation, production signing, Hosted Auth, member sessions, durable stores, cancellation, errors, webhooks, and proof verification.
-- [Client declarations](dist/client.d.ts): exact resource properties and client options for this installed release.
-- [Customer API types](dist/generated/types.d.ts): exact request bodies, responses, parameters, and operation IDs. Import types through @xkova/sdk/types.
-- [Member BFF declarations](dist/member-bff.d.ts): authorization, session persistence, refresh, logout, action reviews, and human authorization.
-- [Member resources](dist/member-resources.d.ts): typed resources bound to the exact authenticated member.
+- `dist/client.d.ts`: exact resource properties and client options for this installed release.
+- `dist/generated/types.d.ts`: exact request bodies, responses, parameters, and operation IDs. Import types through @xkova/sdk/types.
+- `dist/member-bff.d.ts`: authorization, session persistence, refresh, logout, action reviews, and human authorization.
+- `dist/member-resources.d.ts`: typed resources bound to the exact authenticated member.
 - [Quickstart](https://docs.xkova.com/getting-started.html): sandbox access and first authenticated call.
-- [Customer OpenAPI](https://docs.xkova.com/data/openapi-customer.json): machine-readable customer contract for the current published documentation.
+- [Customer OpenAPI](https://github.com/XKOVA/typescript-sdk/blob/main/schema/customer-api.json): customer contract in this source repository. Installed declarations determine your release’s exact request and response types.
 - [SDK guide](https://docs.xkova.com/sdk-overview.html): client and resource examples.
 - [Workflow guide](https://docs.xkova.com/sdk-workflows.html): supported workflow helpers.
 - [Member integration](https://docs.xkova.com/embedded-member.html): browser, BFF, identity, and signing boundaries.

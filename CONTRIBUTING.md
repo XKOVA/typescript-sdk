@@ -35,26 +35,40 @@ failures such as denied access, expired sessions, uncertain writes, or malformed
 responses. Keep private implementation names, local paths, credentials, and
 ticket references out of public files. Use plain punctuation and no emoji.
 
-The pre-push hook checks the committed files at every pushed branch or tag tip
-and each outgoing commit message. It then runs `pnpm check` from a clean tracked
-checkout. Uncommitted edits cannot hide a violation in a pushed commit.
-For an earlier check, run `pnpm writing:check`. Use `pnpm writing:test` after
-changing the writing rules or hook.
+The pre-push hook checks committed content at every pushed branch or tag tip and
+outgoing commit messages. It scans public files and messages at every outgoing
+revision for secrets, including content removed before the tip, then runs `pnpm check`
+from a clean tracked checkout. Uncommitted edits cannot hide a committed violation.
 
-The writing check covers guides, source comments and strings, examples, and
-descriptive package metadata. It rejects decision narratives and provider
-commentary; API enum values remain part of the type contract. Package builds
-and packing run the gate again and inspect the staged package files.
-Standard license text, generated data, rule
-definitions, and negative test fixtures are excluded from prose checks.
-Review those files separately. The gate catches wording and formatting rules;
-sentence rhythm, useful comments, and test quality need human review. Review PR
-descriptions separately, too.
+Run `pnpm writing:check` early and `pnpm writing:test` after changing the parser,
+policy, or hook. The check includes guides, ordinary test source, comments, descriptive
+strings, metadata, and generated declarations. Imports, identifiers, required protocol
+literals, and enum values retain their meaning. Only standard legal notices and the
+exact policy-definition and synthetic regression files are exempt from prose rules.
+The separate secret scanner covers those files too, with no README, test, data, or
+compiled-directory exclusions. Install `gitleaks` and Python 3.9 or newer on PATH;
+a missing scanner fails the check.
 
-Git hooks are local and can be bypassed. A passing hook is not a secret scan or
-a review of historical file contents. Before a release or first push, review
-every outgoing file and commit and run a secret scanner against the proposed
-history. Do not publish service configuration or credentials in a bug report.
+Check PR descriptions, release notes, and other prepared text with the same rules:
+
+```sh
+node scripts/check-writing.mjs --text-input description.md --secrets
+node scripts/check-writing.mjs --text-input - --format md --secrets
+node scripts/check-writing.mjs --directory packages/sdk/publish --secrets
+node scripts/check-writing.mjs --artifact candidate.tgz --artifact-kind npm
+pnpm links:check
+pnpm links:live
+```
+
+The live link check uses GET, follows bounded redirects, and fails on missing resources,
+timeouts, and redirect errors. Run it before release. Package builds check staged files;
+packing also inspects actual archive contents and secrets before consumer validation.
+Archive inspection rejects traversal, links, special files, and unexpected npm contents.
+
+Review sentence rhythm, examples, factual accuracy, comments, setup requirements, and
+failure cases manually. Deterministic rules cannot establish those qualities or judge
+who wrote a sentence. Git hooks are local and can be bypassed; keep release checks in
+the supported packaging command and review the exact bytes before publication.
 
 ## Release
 

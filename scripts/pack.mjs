@@ -5,11 +5,11 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { assertPackageWriting } from './check-writing.mjs';
+import { assertPackageWriting, checkArchive } from './check-writing.mjs';
 import { parsePackRecord } from './read-pack-record.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-execFileSync(process.execPath, [resolve(root, 'scripts/check-writing.mjs')], {
+execFileSync(process.execPath, [resolve(root, 'scripts/check-writing.mjs'), '--secrets'], {
   cwd: root,
   stdio: 'inherit',
 });
@@ -33,6 +33,12 @@ for (const name of ['sdk', 'browser']) {
       cwd: pkg,
       encoding: 'utf8',
     }),
+  );
+  const inspected = checkArchive(resolve(out, record.filename), { kind: 'npm' });
+  assert.equal(
+    inspected.findings.length,
+    0,
+    inspected.findings.map((f) => `${f.path}:${f.line}: ${f.ruleId}`).join('\n'),
   );
   const manifest = JSON.parse(readFileSync(resolve(pkg, 'publish/package.json'), 'utf8'));
   assert.equal(record.name, manifest.name);

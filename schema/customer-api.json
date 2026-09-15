@@ -16304,6 +16304,7 @@
           "kind",
           "purpose",
           "safe_purpose",
+          "managed_safe_state",
           "address",
           "label",
           "managed_safe_id",
@@ -16337,6 +16338,21 @@
                   "fund_vault",
                   "token_control",
                   "multi_purpose"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "managed_safe_state": {
+            "oneOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "deploying",
+                  "active",
+                  "decommissioned"
                 ]
               },
               {

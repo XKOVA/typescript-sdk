@@ -10,16 +10,18 @@
   },
   "scripts": {
     "prepare": "node scripts/install-hooks.mjs",
-    "check": "pnpm writing:check && pnpm codegen:check && pnpm contract:check && pnpm typecheck && pnpm test",
+    "check": "pnpm writing:check && pnpm links:check && pnpm codegen:check && pnpm contract:check && pnpm typecheck && pnpm test",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test && node --test scripts/*.node-test.mjs",
-    "writing:check": "node scripts/check-writing.mjs",
+    "writing:check": "node scripts/check-writing.mjs --secrets",
+    "links:check": "node scripts/check-links.mjs --directory .",
+    "links:live": "node scripts/check-links.mjs --directory . --live",
     "writing:test": "node --test scripts/check-writing.node-test.mjs",
     "codegen": "node scripts/codegen.mjs",
     "codegen:check": "node scripts/codegen.mjs --check",
     "contract:check": "node scripts/check-contract.mjs",
     "build": "pnpm codegen:check && pnpm contract:check && pnpm -r build",
-    "pack:release": "pnpm writing:check && pnpm build && node scripts/pack.mjs"
+    "pack:release": "pnpm writing:check && pnpm links:live && pnpm build && node scripts/pack.mjs"
   },
   "devDependencies": {
     "@types/node": "22.19.17",

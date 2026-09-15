@@ -6,10 +6,10 @@ implement that backend, a session store, or an identity provider. Pair it with
 
 ## Start from the installed version
 
-Read [README.md](README.md) and [client.d.ts](dist/client.d.ts) before choosing
-methods. [business-types.d.ts](dist/business-types.d.ts) defines business inputs
-and results; [types.d.ts](dist/types.d.ts) defines browser-safe session and profile
-data. Cookie helpers are in [server.d.ts](dist/server.d.ts), exported through
+Read [README.md](README.md) and `dist/client.d.ts` before choosing
+methods. `dist/business-types.d.ts` defines business inputs
+and results; `dist/types.d.ts` defines browser-safe session and profile
+data. Cookie helpers are in `dist/server.d.ts`, exported through
 @xkova/browser/server. Use public entry points in imports, never dist paths.
 
 Online references may describe a newer version:

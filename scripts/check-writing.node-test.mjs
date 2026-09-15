@@ -249,6 +249,19 @@ test('public commit messages reject disclosures even when package prose is clean
   }
 });
 
+test('annotated tag messages are inspected along with their exact target', (t) => {
+  const f = fixture(t);
+  f.git('tag', '-a', 'candidate', '-m', 'A seamless release', f.base);
+  const tag = f.git('rev-parse', 'refs/tags/candidate');
+  const result = checkPush(
+    f.dir,
+    `refs/tags/candidate ${tag} refs/tags/candidate ${zero}\n`,
+    'origin',
+  );
+  assert.ok(result.findings.some((finding) => finding.path === `tag ${tag.slice(0, 12)}`));
+  assert.equal(result.annotations.length, 1);
+});
+
 test('the installed hook rejects bad committed prose before running checks', (t) => {
   const f = fixture(t);
   const sourceRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');

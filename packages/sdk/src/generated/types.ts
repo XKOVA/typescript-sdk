@@ -4480,6 +4480,7 @@ export interface components {
             /** @enum {string} */
             purpose: "operator" | "service_account";
             safe_purpose: ("fund_vault" | "token_control" | "multi_purpose") | null;
+            managed_safe_state: ("deploying" | "active" | "decommissioned") | null;
             address: string;
             label: string | null;
             managed_safe_id: components["schemas"]["ManagedSafeId"] | null;

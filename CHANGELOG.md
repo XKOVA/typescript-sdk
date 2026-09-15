@@ -4,6 +4,12 @@ Changes to `@xkova/sdk` and `@xkova/browser`.
 
 ## Unreleased
 
+Content checks now cover public repository text, outgoing history secrets,
+prepared descriptions, staged files, and actual release archives. Link checks
+run locally and before packing. LLM notes use the public source schema and
+installed declaration filenames. The customer schema includes the current
+managed Safe lifecycle state.
+
 ## 0.1.0-alpha.4 (2026-09-14)
 
 Installation commands use the `alpha` distribution tag everywhere, including
