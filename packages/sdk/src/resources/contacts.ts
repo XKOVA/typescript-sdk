@@ -44,8 +44,12 @@ export class ContactsResource extends Resource {
       query as Record<string, string>,
     );
   }
-  /** Look up a contact by email or phone hash. */
-  search(body: ReqBody<'searchContacts'>, opts?: XKOVAMutationOptions) {
-    return this.postJson<'searchContacts'>('/contacts/search', body, opts);
+  /** Look up contacts with optional cursor pagination. */
+  search(
+    body: ReqBody<'searchContacts'>,
+    opts?: XKOVAMutationOptions,
+    query: Query<'searchContacts'> = {},
+  ) {
+    return this.postJson<'searchContacts'>('/contacts/search', body, opts, query);
   }
 }

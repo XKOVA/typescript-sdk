@@ -446,6 +446,16 @@ export const erc20XGaslessAbi = [
       },
       {
         "name": "",
+        "type": "uint8",
+        "internalType": "uint8"
+      },
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
+        "name": "",
         "type": "address",
         "internalType": "address"
       },
@@ -478,12 +488,22 @@ export const erc20XGaslessAbi = [
         "internalType": "string"
       },
       {
+        "name": "decimals_",
+        "type": "uint8",
+        "internalType": "uint8"
+      },
+      {
         "name": "defaultAdmin",
         "type": "address",
         "internalType": "address"
       },
       {
         "name": "minter",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
+        "name": "burner",
         "type": "address",
         "internalType": "address"
       },
@@ -1375,6 +1395,11 @@ export const erc20XGaslessAbi = [
   {
     "type": "error",
     "name": "InvalidAddress",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "InvalidDecimals",
     "inputs": []
   },
   {

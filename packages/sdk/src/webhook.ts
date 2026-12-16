@@ -7,11 +7,12 @@
 
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
+/** Typed webhook bodies: parse the raw body only after verifyWebhookSignature returns valid. */
+export type * from './generated/webhook-events';
+
 const REPLAY_WINDOW_SEC = 300;
 
-export type VerifyWebhookSignatureResult =
-  | { valid: true }
-  | { valid: false; reason: string };
+export type VerifyWebhookSignatureResult = { valid: true } | { valid: false; reason: string };
 
 export function verifyWebhookSignature(opts: {
   /** The raw request body as XKOVA sent it. Byte-for-byte sensitive. */
@@ -64,7 +65,7 @@ function parseHeader(header: string): {
       if (!Number.isFinite(n) || n <= 0) return null;
       t = n;
     } else if (key === 'v1') {
-      if (!/^[0-9a-f]+$/.test(val)) return null;
+      if (!/^[0-9a-f]{64}$/.test(val)) return null;
       v1s.push(val);
     }
   }

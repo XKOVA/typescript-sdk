@@ -3,6 +3,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { filterReviewedFidoFindings } from '../packages/browser/scripts/public-fido-identifiers.mjs';
 
 /** Public artifacts use a separate config with no directory or test exclusions. */
 export function scanDirectorySecrets(
@@ -32,8 +33,9 @@ export function scanDirectorySecrets(
       throw new Error('secrets.tool: gitleaks is required and could not be executed');
     if (result.status !== 0 && result.status !== 1)
       throw new Error(`secrets.scanner: gitleaks failed with status ${result.status}`);
-    const findings = JSON.parse(readFileSync(report, 'utf8'));
-    if (!Array.isArray(findings)) throw new Error('secrets.report: invalid scanner report');
+    const rawFindings = JSON.parse(readFileSync(report, 'utf8'));
+    if (!Array.isArray(rawFindings)) throw new Error('secrets.report: invalid scanner report');
+    const findings = filterReviewedFidoFindings(directory, rawFindings);
     return findings.map(({ File, StartLine, RuleID }) => ({
       path: File,
       line: StartLine,

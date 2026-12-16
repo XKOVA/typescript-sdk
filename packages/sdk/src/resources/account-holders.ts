@@ -51,6 +51,12 @@ export class AccountHoldersResource extends Resource {
     );
   }
 
+  selfProfile(context: XKOVAMemberSessionContext, control?: XKOVARequestControl) {
+    return this.getJson<'getAccountHolderSelf'>(
+      '/account-holders/self', undefined, control, memberSessionHeaders(context),
+    );
+  }
+
   selfVerification(context: XKOVAMemberSessionContext, control?: XKOVARequestControl) {
     return this.getJson<'getAccountHolderSelfVerification'>(
       '/account-holders/self/verification',
@@ -103,6 +109,19 @@ export class AccountHoldersResource extends Resource {
       undefined,
       control,
       memberSessionHeaders(context),
+    );
+  }
+
+  beginHostedTokenTransfer(context: XKOVAMemberSessionContext, id: string, origin: string, control?: XKOVARequestControl) {
+    return this.postJson<'beginAccountHolderHostedTokenTransfer'>(
+      `/account-holders/self/token-transfers/${this.enc(id)}/hosted`, { origin }, control, undefined, memberSessionHeaders(context),
+    );
+  }
+
+  hostedTokenTransferStatus(context: XKOVAMemberSessionContext, id: string, origin: string, control?: XKOVARequestControl) {
+    const query: Query<'getAccountHolderHostedTokenTransfer'> = { origin };
+    return this.getJson<'getAccountHolderHostedTokenTransfer'>(
+      `/account-holders/self/token-transfers/${this.enc(id)}/hosted`, query, control, memberSessionHeaders(context),
     );
   }
 
@@ -163,7 +182,9 @@ export class AccountHoldersResource extends Resource {
     const readiness = status.action_readiness;
     if (
       !readiness ||
-      !['hosted_passkey', 'external_oidc'].includes(readiness.authorization_method) ||
+      !['hosted_passkey', 'external_oidc', 'xkova_webauthn'].includes(
+        readiness.authorization_method,
+      ) ||
       ![
         'passkey_required',
         'recovery_acknowledgement_required',
@@ -277,6 +298,26 @@ export class AccountHoldersResource extends Resource {
    * member context and cookies never follow the presigned URL or a redirect.
    */
   async uploadAvatar(id: string, image: Blob, control: XKOVARequestControl = {}) {
+    return this.uploadAvatarImage(image, control, {
+      presign: (body) => this.presignAvatarUpload(id, body, control),
+      confirm: (object_key) => this.confirmAvatar(id, { object_key }, control),
+      read: () => this.avatarUrl(id),
+    });
+  }
+
+  async uploadSelfAvatar(context: XKOVAMemberSessionContext, image: Blob, control: XKOVARequestControl = {}) {
+    return this.uploadAvatarImage(image, control, {
+      presign: (body) => this.presignSelfAvatarUpload(context, body, control),
+      confirm: (object_key) => this.confirmSelfAvatar(context, { object_key }, control),
+      read: () => this.selfAvatarUrl(context),
+    });
+  }
+
+  private async uploadAvatarImage(image: Blob, control: XKOVARequestControl, operations: {
+    presign: (body: { content_type: string; content_length: number }) => Promise<{ upload_url: string; object_key: string; expires_at: string }>;
+    confirm: (objectKey: string) => Promise<unknown>;
+    read: () => Promise<{ url: string | null }>;
+  }) {
     if (
       !['image/png', 'image/jpeg', 'image/webp', 'image/gif'].includes(image.type) ||
       image.size === 0 ||
@@ -284,14 +325,7 @@ export class AccountHoldersResource extends Resource {
     ) {
       throw new TypeError('Avatar must be a PNG, JPEG, WebP, or GIF image of at most 5 MiB');
     }
-    const upload = await this.presignAvatarUpload(
-      id,
-      {
-        content_type: image.type,
-        content_length: image.size,
-      },
-      control,
-    );
+    const upload = await operations.presign({ content_type: image.type, content_length: image.size });
     const target = new URL(upload.upload_url);
     if (
       target.username ||
@@ -326,8 +360,24 @@ export class AccountHoldersResource extends Resource {
     }
     if (!response.ok)
       throw new XKOVAUploadError('Object storage rejected the avatar upload', response.status);
-    await this.confirmAvatar(id, { object_key: upload.object_key }, control);
-    return this.avatarUrl(id);
+    await operations.confirm(upload.object_key);
+    return operations.read();
+  }
+
+  selfAvatarUrl(context: XKOVAMemberSessionContext) {
+    return this.getJson<'getAccountHolderSelfAvatarUrl'>('/account-holders/self/avatar', undefined, {}, memberSessionHeaders(context));
+  }
+
+  deleteSelfAvatar(context: XKOVAMemberSessionContext, opts?: XKOVAMutationOptions) {
+    return this.deleteJson<'deleteAccountHolderSelfAvatar'>('/account-holders/self/avatar', opts, undefined, memberSessionHeaders(context));
+  }
+
+  confirmSelfAvatar(context: XKOVAMemberSessionContext, body: ReqBody<'confirmAccountHolderSelfAvatar'>, opts?: XKOVAMutationOptions) {
+    return this.postJson<'confirmAccountHolderSelfAvatar'>('/account-holders/self/avatar/confirm', body, opts, undefined, memberSessionHeaders(context));
+  }
+
+  presignSelfAvatarUpload(context: XKOVAMemberSessionContext, body: ReqBody<'presignAccountHolderSelfAvatarUpload'>, opts?: XKOVAMutationOptions) {
+    return this.postJson<'presignAccountHolderSelfAvatarUpload'>('/account-holders/self/avatar/upload-url', body, opts, undefined, memberSessionHeaders(context));
   }
 
   avatarUrl(id: string) {

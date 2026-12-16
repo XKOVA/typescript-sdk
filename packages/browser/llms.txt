@@ -10,8 +10,9 @@ Read [README.md](README.md) and `dist/client.d.ts` before choosing
 methods. `dist/business-types.d.ts` defines business inputs
 and results; `dist/types.d.ts` defines browser-safe session and profile
 data. Cookie helpers are in `dist/server.d.ts`, exported through
-@xkova/browser/server. Use public entry points in imports, never dist paths.
-
+@xkova/browser/server. `dist/drawer.d.ts` (@xkova/browser/drawer) has the
+opt-in member panel, openXKOVAMemberAction; see below. Use public entry points
+in imports, never dist paths.
 Online references may describe a newer version:
 
 - [Member integration](https://docs.xkova.com/embedded-member.html)
@@ -55,6 +56,87 @@ authorization. If a review is missing or expired, ask the person to check
 activity before starting another. Cancelling authorization does not cancel a
 payment or end the session.
 
+## Member panel on your own page (opt-in)
+
+openXKOVAMemberAction({ target, title }) from @xkova/browser/drawer shows a
+member action in an XKOVA panel on your page instead of a redirect. Turn it on
+in the Console (member application: Embedded Presentation, plus your page origin
+as an Embedding Origin), allow both XKOVA frame origins in your page's CSP
+frame-src, and call beginMemberAction({ ..., presentation: 'embedded' }) in your
+BFF. When the result has presentation 'embedded', return its drawer target to the
+page unchanged; otherwise redirect to authorizationUrl as today.
+
+The passkey tap happens in a small XKOVA window the panel opens itself; the
+signing step runs in the panel. Your page never holds that window and receives
+only progress (onStep, onWindow) and one outcome: complete (your resource type
+and id), cancelled, failed (reason) or redirect_required (reason: begin again
+with presentation 'redirect'). Never a code, session, passkey result, signature
+or token. Fallback order: panel, then an XKOVA window from the panel's continue
+control when the panel never loads, then redirect_required. A declared or
+detected embedded web view returns redirect_required at once. Always read the
+result through your server; complete means the signature was submitted, not
+that a payment settled. Institution-login members always use the redirect.
+
+A member with an XKOVA approval passkey taps it inside the panel only on
+browsers that report whether the panel is covered (Chrome, Edge and other
+Chromium browsers), and only while the whole review and the Confirm control are
+fully shown and uncovered: XKOVA sets approvalTap 'frame' on the target for that
+action, and the panel delegates publickey-credentials-get to the approval origin
+only. Firefox, Safari, iPhone and iPad browsers, and any covered, cropped or
+scrolled review, use the small window, which repeats the review at top level.
+Pass the target through unchanged; setting approvalTap yourself grants nothing
+else.
+Companion: authorizeActionDraft(reference, { presentation }) and
+continuePayment(id, { presentation }) send { presentation } and may return
+{ presentation: 'embedded', drawer, return_path, resource }; without options,
+unchanged.
+
+openXKOVADrawer is the generic drawer underneath (also used by the XKOVA
+Workspace Console). It accepts messages only from its frame window, at the
+target's exact origins, with the nonce, and posts only to the frame's current
+origin.
+
+## Confirm in your own page (@xkova/browser/in-page)
+
+For an application set to the developer or bank experience: one review, one
+click, one passkey tap, no extra window. The passkey belongs to the registered
+site address (a host name; sandbox allows http://localhost:<port>, never
+127.0.0.1). Signing runs in a hidden XKOVA frame; allow the signing origin in
+frame-src and the branding logo origin in img-src, and pass that same origin as
+the required signingOrigin option (for example https://sign.xkova.com): a
+signing target whose frame is not exactly <signingOrigin>/embedded/in-page/<frameId>
+is refused before a frame is added.
+
+Developer experience: mountXKOVAConfirmation(container, { branding, signingOrigin, begin,
+enrolOptions, enrolVerify, confirmationOptions, confirm, cancel, onOutcome,
+onSignInAgain, signIn, recoverPasskey }) shows the XKOVA box in the
+application's branding. mountXKOVASignIn(container, { branding, sendCode,
+verifyCode, setupVerify, passkeyOptions, passkeyVerify, rememberedEmail,
+onSignedIn }) shows XKOVA hosted sign-in (email code, then one passkey).
+Bank experience: draw the review from reviewDisplay yourself and call
+confirmXKOVAAction({ ...functions, signingOrigin, prepared }) from your Confirm click; it
+shows nothing. The begin view carries signingFrame; the frame is added before
+the tap: prepareXKOVAHiddenSigning(signingFrame, { signingOrigin, signal })
+resolves with { frameKeyThumbprint, run(target, { onStep, signal }), destroy() }.
+confirmationOptions(frameKeyThumbprint) sends the thumbprint to your server,
+which passes it to XKOVA; the confirmation commits to that frame's key.
+
+createXKOVAInPageTransport({ basePath, csrf, csrfHeader }).request(path, { method,
+body, query }) is the page's call to its own same-origin in-page routes: same
+origin only, session cookie, request marker and CSRF token, JSON in and out,
+MemberBffError { status, code } on refusal, and it refuses every BFF-only value
+(ceremony token, ceremony id, flow token, PKCE code verifier, signing exchange
+code, signing session, member session id, ID, access, refresh, proof or session
+token; either casing, any depth) in either direction, and in query keys and
+query values.
+
+Every function calls your BFF. Ceremony and flow tokens and the step-up code
+verifier stay on the server; build answers from the SDK's projectXKOVA* views;
+the functions return display data and passkey JSON only. Outcomes: complete
+(a hint; read the result through your server), cancelled, expired, failed
+(wallet_stalled, passkey_not_found, signed_out, error). The box never says
+nothing was sent once signing reached the submit step.
+
 ## Recover a payment from activity
 
 getPaymentRecovery(paymentId) returns payment, state, can_continue, and
@@ -75,6 +157,18 @@ Cancelling an authorization ceremony does not cancel its payment.
 Bounded wait methods poll an existing operation without repeating its create.
 Pass an AbortSignal and abort when the page unmounts. This stops polling, not
 the transaction. operation_pending means the outcome remains unresolved.
+operation_halted means the operation needs an outside action; do not resubmit.
+operation_halted and operation_pending are client-side MemberBffError codes with status 0.
+waitForWalletReadiness rejects with operation_halted when a wallet monitoring
+status on any chain is halted or terminal without success. Before an action on
+one chain use waitForChainWalletReadiness(chainRef): other chains never delay or
+reject it, and a halt on the requested chain keeps it reading until the window ends.
+available_actions on a relayed resource lists staff operator actions, not
+member actions; ignore it in member interfaces.
+A payment success is provisional because a chain reorganization can move it to
+failed. Use waitForPaymentOutcome() with finalityWindowMs to observe that, and
+use the exported lifecycle helpers instead of hardcoded status sets. An unknown
+status is never success and never terminal.
 
 Handle MemberBffError using status, code, correlationId, and retryAfterSeconds.
 Preserve wait guidance without automatically retrying an uncertain write.

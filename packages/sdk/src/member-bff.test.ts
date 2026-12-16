@@ -3,6 +3,8 @@ import { describe, expect, expectTypeOf, it, vi } from 'vitest';
 
 import {
   XKOVAMemberBffClient,
+  XKOVAMemberSessionEndedError,
+  isXKOVAMemberSessionTerminalError,
   assertXKOVAMemberRequestOrigin,
   createXKOVAMemberCsrfToken,
   generateXKOVAMemberOperationAttemptId,
@@ -224,7 +226,7 @@ describe('member-bound business resources', () => {
     const fetchImpl = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const path = new URL(String(input)).pathname;
       if (path.endsWith('/refresh')) {
-        currentId = NEXT_SESSION_ID;
+        currentId = SESSION_ID;
         return json(sessionResponse(currentId));
       }
       if (path.endsWith('/session')) {
@@ -261,7 +263,7 @@ describe('member-bound business resources', () => {
     return { store, reference, fetchImpl, client };
   }
 
-  it('uses only the rotated server-held session and exact application on all business calls', async () => {
+  it('uses the refreshed server-held session and exact application on all business calls', async () => {
     const { client, store, reference, fetchImpl } = await fixture({ expired: true });
     const bound = await client.resolveResources({ reference, sessionStore: store });
     expect(bound).not.toBeNull();
@@ -282,6 +284,11 @@ describe('member-bound business resources', () => {
     );
     await bound!.resources.self.avatar();
     await bound!.resources.self.profile();
+    expect(
+      fetchImpl.mock.calls.some(
+        ([input]) => new URL(String(input)).pathname === '/v1/account-holders/self',
+      ),
+    ).toBe(true);
     await bound!.resources.payments.recovery('pay_1111111111111111111111');
     await bound!.resources.payments.cancelForMember('pay_1111111111111111111111');
     await bound!.resources.ramps.listFunding({
@@ -292,11 +299,12 @@ describe('member-bound business resources', () => {
     )) {
       const headers = new Headers(init?.headers);
       expect(headers.get('authorization')).toBe('Bearer xkv_test_server-secret');
-      expect(headers.get('x-member-session-id')).toBe(NEXT_SESSION_ID);
+      expect(headers.get('x-member-session-id')).toBe(SESSION_ID);
       expect(headers.get('x-xkova-publishable-key')).toBe(PUBLISHABLE_KEY);
       expect(headers.get('x-account-holder-id')).toBe(ACCOUNT_HOLDER_ID);
       expect(init).toMatchObject({ cache: 'no-store', redirect: 'error' });
-      if (String(input).endsWith('/avatar')) expect(String(input)).toContain(ACCOUNT_HOLDER_ID);
+      if (String(input).endsWith('/avatar'))
+        expect(new URL(String(input)).pathname).toBe('/v1/account-holders/self/avatar');
     }
     expectTypeOf(bound!.resources).not.toHaveProperty('requestJson');
     expectTypeOf(bound!.resources).not.toHaveProperty('requestText');
@@ -377,6 +385,24 @@ describe('member-bound business resources', () => {
     },
   );
 
+  it('can bind resources without a duplicate status read before an immediate API request', async () => {
+    const { client, store, reference, fetchImpl } = await fixture();
+    const bound = await client.resolveResources({
+      reference,
+      sessionStore: store,
+      validateWithXkova: false,
+    });
+    expect(bound).not.toBeNull();
+    expect(fetchImpl).not.toHaveBeenCalled();
+
+    await bound!.resources.self.walletReadiness();
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    expect(String(fetchImpl.mock.calls[0]![0])).not.toContain('/member-auth/session');
+    expect(new Headers(fetchImpl.mock.calls[0]![1]?.headers).get('x-member-session-id')).toBe(
+      SESSION_ID,
+    );
+  });
+
   it('does not produce business authority for a revoked or missing session', async () => {
     const { client, store, reference, fetchImpl } = await fixture({
       failureCode: 'member_auth_session_revoked',
@@ -404,6 +430,187 @@ function proofWithNonce(nonce: string): string {
 }
 
 describe('XKOVAMemberBffClient', () => {
+  it('enrolls the exact opaque external subject with a stable selector-bound request after response loss', async () => {
+    const calls: Array<{ body: unknown; key: string | null; selector: string | null }> = [];
+    const client = new XKOVAMemberBffClient({
+      baseUrl: 'https://sandbox-api.xkova.com',
+      apiKey: 'xkv_test_server-secret',
+      publishableKey: PUBLISHABLE_KEY,
+      fetchImpl: async (url, init) => {
+        expect(new URL(String(url)).pathname).toBe('/v1/member-auth/enrollments');
+        const headers = new Headers(init?.headers);
+        calls.push({
+          body: JSON.parse(String(init?.body)),
+          key: headers.get('idempotency-key'),
+          selector: headers.get('x-xkova-publishable-key'),
+        });
+        if (calls.length === 1) throw new TypeError('simulated lost response');
+        return json({
+          account_holder_id: ACCOUNT_HOLDER_ID,
+          application_id: SESSION_ID,
+          publishable_key: PUBLISHABLE_KEY,
+          application_config_version: 4,
+          provider_namespace: 'oidc:https://issuer.example/',
+          created: true,
+        });
+      },
+    });
+    const result = await client.enrollExternalMember({
+      externalSub: ' Opaque-Subject ',
+      applicationConfigVersion: 4,
+      idempotencyKey: 'retained-enrollment-key',
+    });
+    expect(calls).toHaveLength(2);
+    expect(calls[0]).toEqual(calls[1]);
+    expect(calls[0]).toMatchObject({
+      key: 'retained-enrollment-key',
+      selector: PUBLISHABLE_KEY,
+      body: {
+        external_sub: ' Opaque-Subject ',
+        application_config_version: 4,
+        publishable_key: PUBLISHABLE_KEY,
+      },
+    });
+    expect(result).toMatchObject({
+      accountHolderId: ACCOUNT_HOLDER_ID,
+      applicationConfigVersion: 4,
+      publishableKey: PUBLISHABLE_KEY,
+      created: true,
+    });
+  });
+
+  it('sends an optional verified sign-in email with enrollment and refuses a malformed one', async () => {
+    const bodies: unknown[] = [];
+    const client = new XKOVAMemberBffClient({
+      baseUrl: 'https://sandbox-api.xkova.com',
+      apiKey: 'xkv_test_server-secret',
+      publishableKey: PUBLISHABLE_KEY,
+      fetchImpl: async (_url, init) => {
+        bodies.push(JSON.parse(String(init?.body)));
+        return json({
+          account_holder_id: ACCOUNT_HOLDER_ID,
+          application_id: SESSION_ID,
+          publishable_key: PUBLISHABLE_KEY,
+          application_config_version: 4,
+          provider_namespace: 'oidc:https://issuer.example/',
+          created: true,
+        });
+      },
+    });
+    await client.enrollExternalMember({
+      externalSub: 'subject',
+      applicationConfigVersion: 4,
+      idempotencyKey: 'retained-enrollment-key',
+      email: 'member@bank.example',
+    });
+    expect(bodies[0]).toMatchObject({ external_sub: 'subject', email: 'member@bank.example' });
+    await expect(
+      client.enrollExternalMember({
+        externalSub: 'subject',
+        applicationConfigVersion: 4,
+        idempotencyKey: 'retained-enrollment-key',
+        email: 'two words@bank.example',
+      }),
+    ).rejects.toThrow('email must be');
+    expect(bodies).toHaveLength(1);
+  });
+
+  it('does not retry enrollment after a known application-version conflict', async () => {
+    const fetchImpl = vi.fn(async () =>
+      json(
+        { code: 'conflict_state', message: 'Changed configuration', correlation_id: 'test' },
+        409,
+      ),
+    );
+    const client = new XKOVAMemberBffClient({
+      baseUrl: 'https://sandbox-api.xkova.com',
+      apiKey: 'xkv_test_server-secret',
+      publishableKey: PUBLISHABLE_KEY,
+      fetchImpl,
+    });
+    await expect(
+      client.enrollExternalMember({
+        externalSub: 'subject',
+        applicationConfigVersion: 1,
+        idempotencyKey: 'retained',
+      }),
+    ).rejects.toBeInstanceOf(XKOVAApiError);
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    await expect(
+      client.enrollExternalMember({
+        externalSub: '\u0000',
+        applicationConfigVersion: 1,
+        idempotencyKey: 'retained',
+      }),
+    ).rejects.toThrow('provider subject');
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+
+  it('stages a one-time provider proof before enrollment and reuses it and the enrollment identity after failure', async () => {
+    const transactions = new MemoryTransactionStore();
+    const sessions = new MemorySessionStore();
+    const client = new XKOVAMemberBffClient({
+      baseUrl: 'https://sandbox-api.xkova.com',
+      apiKey: 'xkv_test_server-secret',
+      publishableKey: PUBLISHABLE_KEY,
+      fetchImpl: async (url) =>
+        new URL(String(url)).pathname.endsWith('/proof/challenges')
+          ? json({
+              nonce: 'n'.repeat(43),
+              expires_at: new Date(Date.now() + 300_000).toISOString(),
+            })
+          : json(sessionResponse()),
+    });
+    const started = await client.beginAuthorization({
+      proofKind: 'oidc',
+      browserOrigin: 'https://app.example',
+      redirectUri: 'https://app.example/callback',
+      transactionStore: transactions,
+    });
+    const exchangeProviderCode = vi.fn(async () => ({ proofToken: proofWithNonce(started.nonce) }));
+    const keys: string[] = [];
+    const ensureMemberEnrollment = vi.fn(
+      async ({ idempotencyKey }: { proofToken: string; idempotencyKey: string }) => {
+        expect(
+          [...transactions.records.values()].some(
+            (record) =>
+              record.status === 'pending' &&
+              record.completionMode === 'provider_proof' &&
+              !!record.stagedProviderExchange,
+          ),
+        ).toBe(true);
+        keys.push(idempotencyKey);
+        if (keys.length === 1)
+          throw new Error('simulated enrollment interruption after provider exchange');
+        return {
+          accountHolderId: ACCOUNT_HOLDER_ID,
+          applicationId: SESSION_ID,
+          publishableKey: PUBLISHABLE_KEY,
+          applicationConfigVersion: 4,
+          providerNamespace: 'oidc:https://issuer.example',
+          created: true,
+        };
+      },
+    );
+    const input = {
+      callbackUrl: `https://app.example/callback?state=${started.state}&code=one-time`,
+      expectedState: started.state,
+      transactionStore: transactions,
+      sessionStore: sessions,
+      exchangeProviderCode,
+      ensureMemberEnrollment,
+      applicationData: { email: 'member@example.test' },
+    };
+    await expect(client.completeAuthorizationCallback(input)).rejects.toThrow(
+      'enrollment interruption',
+    );
+    const recovered = await client.completeAuthorizationCallback(input);
+    expect(exchangeProviderCode).toHaveBeenCalledTimes(1);
+    expect(ensureMemberEnrollment).toHaveBeenCalledTimes(2);
+    expect(new Set(keys).size).toBe(1);
+    expect(recovered.session.accountHolderId).toBe(ACCOUNT_HOLDER_ID);
+  });
+
   it.each(['localhost', '127.0.0.1'])(
     'supports local Hosted and Account Center callbacks on %s',
     async (host) => {
@@ -941,6 +1148,35 @@ describe('XKOVAMemberBffClient', () => {
     },
   );
 
+  it('rejects direct action Account Center starts before state or network mutation', async () => {
+    const fetchImpl = vi.fn(async () => {
+      throw new Error('No HTTP expected');
+    });
+    const client = new XKOVAMemberBffClient({
+      baseUrl: 'https://sandbox-api.xkova.com',
+      apiKey: 'xkv_test_server-secret',
+      publishableKey: PUBLISHABLE_KEY,
+      fetchImpl,
+    });
+    const transactions = new MemoryTransactionStore();
+    type StartInput = Parameters<XKOVAMemberBffClient['beginAccountCenterHandoff']>[0];
+    expectTypeOf<StartInput['intent']>().toEqualTypeOf<
+      'security' | 'sessions' | 'wallet_readiness'
+    >();
+    await expect(
+      client.beginAccountCenterHandoff({
+        intent: 'action' as StartInput['intent'],
+        browserOrigin: 'https://app.example',
+        returnUri: 'https://app.example/callback',
+        sessionReference: 's'.repeat(43),
+        sessionStore: new MemorySessionStore(),
+        transactionStore: transactions,
+      }),
+    ).rejects.toThrow('Account Center intent is unsupported');
+    expect(fetchImpl).not.toHaveBeenCalled();
+    expect(transactions.records.size).toBe(0);
+  });
+
   it('launches and completes Account Center through the exact existing member session', async () => {
     const sessions = new MemorySessionStore();
     const transactions = new MemoryTransactionStore();
@@ -1148,6 +1384,140 @@ describe('XKOVAMemberBffClient', () => {
     });
     expect(JSON.stringify(started)).not.toContain(SESSION_ID);
     expect(JSON.stringify(started)).not.toContain('refresh_');
+  });
+
+  describe('embedded presentation', () => {
+    const HOSTED = 'https://member-login.xkova.com';
+    const SIGNING = 'https://sign.xkova.com';
+    const FRAME = `xfr_${'f'.repeat(32)}`;
+
+    async function embeddedFixture(response: Record<string, unknown>) {
+      const sessions = new MemorySessionStore();
+      const transactions = new MemoryTransactionStore();
+      const sessionReference = 'e'.repeat(43);
+      await sessions.put(sessionReference, {
+        sessionId: SESSION_ID,
+        refreshToken: `refresh_${'r'.repeat(40)}`,
+        accountHolderId: ACCOUNT_HOLDER_ID,
+        providerSubject: 'provider-subject-301',
+        expiresAt: Date.now() + 3_600_000,
+        applicationExpiresAt: Date.now() + 86_400_000,
+        applicationData: { email: 'member@example.test' },
+      });
+      const bodies: Record<string, unknown>[] = [];
+      const client = new XKOVAMemberBffClient({
+        baseUrl: 'https://sandbox-api.xkova.com',
+        apiKey: 'xkv_test_server-secret',
+        publishableKey: PUBLISHABLE_KEY,
+        fetchImpl: async (_input, init) => {
+          bodies.push(JSON.parse(String(init?.body)) as Record<string, unknown>);
+          return json({ expires_at: new Date(Date.now() + 240_000).toISOString(), ...response });
+        },
+      });
+      const begin = (extra: { presentation?: 'redirect' | 'embedded'; includeStepPlan?: boolean }) =>
+        client.beginMemberAction({
+          resourceType: 'payment',
+          resourceId: 'pay_301',
+          action: 'sign',
+          browserOrigin: 'https://app.example',
+          returnUri: 'https://app.example/member-actions/callback',
+          sessionReference,
+          sessionStore: sessions,
+          transactionStore: transactions,
+          ...extra,
+        });
+      return { begin, bodies, transactions };
+    }
+
+    const EMBEDDED = {
+      authorization_method: 'hosted_passkey',
+      presentation: 'embedded',
+      authorization_url: `${HOSTED}/embedded/action/${FRAME}`,
+      frame_origins: [HOSTED, SIGNING],
+      frame_nonce: 'n'.repeat(43),
+      resource: { type: 'payment', id: 'pay_301' },
+    };
+
+    it('sends nothing new and returns nothing new when presentation is not passed', async () => {
+      const f = await embeddedFixture({
+        authorization_method: 'hosted_passkey',
+        authorization_url: `${HOSTED}/action?handoff=${'h'.repeat(43)}`,
+      });
+      const started = await f.begin({});
+      expect(f.bodies[0]).not.toHaveProperty('presentation');
+      expect(f.bodies[0]).not.toHaveProperty('include');
+      expect(Object.keys(started).sort()).toEqual([
+        'authorizationMethod',
+        'authorizationUrl',
+        'expiresAt',
+        'state',
+      ]);
+    });
+
+    it('returns the panel target and removes the callback transaction when embedding is granted', async () => {
+      const f = await embeddedFixture({
+        ...EMBEDDED,
+        step_plan: { version: 1, steps: [], total_steps: 2 },
+      });
+      const started = await f.begin({ presentation: 'embedded', includeStepPlan: true });
+      expect(f.bodies[0]).toMatchObject({ presentation: 'embedded', include: ['step_plan'] });
+      if (!('presentation' in started) || started.presentation !== 'embedded') throw new Error('not embedded');
+      expect(started.drawer).toEqual({
+        url: `${HOSTED}/embedded/action/${FRAME}`,
+        nonce: 'n'.repeat(43),
+        origins: [HOSTED, SIGNING],
+        resource: { type: 'payment', id: 'pay_301' },
+        expiresAt: started.expiresAt,
+      });
+      expect(started.stepPlan).toMatchObject({ version: 1, total_steps: 2 });
+      expect(f.transactions.records.size).toBe(0);
+      const text = JSON.stringify(started);
+      for (const secret of [SESSION_ID, 'refresh_', 'state', 'code_challenge']) expect(text).not.toContain(secret);
+    });
+
+    it('reads the in-panel tap permission only when the API states it', async () => {
+      const f = await embeddedFixture({ ...EMBEDDED, approval_tap: 'frame' });
+      const started = await f.begin({ presentation: 'embedded' });
+      if (!('drawer' in started)) throw new Error('not embedded');
+      expect(started.drawer.approvalTap).toBe('frame');
+      const g = await embeddedFixture({ ...EMBEDDED, approval_tap: 'anything' });
+      const plain = await g.begin({ presentation: 'embedded' });
+      if (!('drawer' in plain)) throw new Error('not embedded');
+      expect(plain.drawer).not.toHaveProperty('approvalTap');
+    });
+
+    it('types the redirect downgrade with its reason and keeps the callback transaction', async () => {
+      const f = await embeddedFixture({
+        authorization_method: 'hosted_passkey',
+        authorization_url: `${HOSTED}/action?handoff=${'h'.repeat(43)}`,
+        presentation: 'redirect',
+        presentation_reason: 'origin_not_embeddable',
+      });
+      const started = await f.begin({ presentation: 'embedded' });
+      expect(started).toMatchObject({
+        authorizationMethod: 'hosted_passkey',
+        presentation: 'redirect',
+        presentationReason: 'origin_not_embeddable',
+      });
+      expect(f.transactions.records.size).toBe(1);
+    });
+
+    it('refuses an embedded start that was not requested or does not match its frame origins', async () => {
+      await expect((await embeddedFixture(EMBEDDED)).begin({})).rejects.toThrow(/not requested/);
+      for (const broken of [
+        { ...EMBEDDED, frame_origins: [SIGNING, HOSTED] },
+        { ...EMBEDDED, frame_origins: [HOSTED] },
+        { ...EMBEDDED, frame_origins: [HOSTED, `${SIGNING}/x`] },
+        { ...EMBEDDED, frame_nonce: 'short' },
+        { ...EMBEDDED, resource: { type: 'escrow', id: 'esc_1' } },
+        { ...EMBEDDED, resource: { type: 'payment', id: 'pay_other' } },
+        { ...EMBEDDED, authorization_url: `${HOSTED}/embedded/action/${FRAME}#x` },
+      ]) {
+        const f = await embeddedFixture(broken);
+        await expect(f.begin({ presentation: 'embedded' })).rejects.toThrow();
+        expect(f.transactions.records.size).toBe(0);
+      }
+    });
   });
 
   it('retires a cancelled Hosted action without exchanging or exposing signing authority', async () => {
@@ -2089,6 +2459,69 @@ describe('XKOVAMemberBffClient', () => {
     });
   });
 
+  it.each(
+    ['sessionId', 'accountHolderId', 'providerSubject'].flatMap((field) =>
+      [true, false].map((validateWithXkova) => ({ field, validateWithXkova })),
+    ),
+  )(
+    'rejects refresh replacement of $field before persistence (validation=$validateWithXkova)',
+    async ({ field, validateWithXkova }) => {
+      const store = new MemorySessionStore();
+      const attempts: string[] = [];
+      let sessionReads = 0;
+      const client = new XKOVAMemberBffClient({
+        baseUrl: 'https://sandbox-api.xkova.com',
+        apiKey: 'xkv_test_server-secret',
+        publishableKey: PUBLISHABLE_KEY,
+        fetchImpl: async (input, init) => {
+          const path = new URL(String(input)).pathname;
+          if (path.endsWith('/proof/exchange')) return json(sessionResponse(SESSION_ID, 1));
+          if (path.endsWith('/refresh')) {
+            const body = JSON.parse(String(init?.body));
+            attempts.push(body.attempt_id as string);
+            expect(body.refresh_token).toBe(`refresh_${'r'.repeat(40)}`);
+            return json({
+              ...sessionResponse(field === 'sessionId' ? NEXT_SESSION_ID : SESSION_ID),
+              refresh_token: `refresh_${'n'.repeat(40)}`,
+              member: {
+                account_holder_id:
+                  field === 'accountHolderId' ? 'ah_other_member' : ACCOUNT_HOLDER_ID,
+                provider_subject:
+                  field === 'providerSubject' ? 'other-provider-subject' : 'provider-subject-301',
+              },
+            });
+          }
+          if (path.endsWith('/session')) sessionReads += 1;
+          throw new Error(`unexpected path ${path}`);
+        },
+      });
+      const established = await client.establishSession({
+        exchangeId: generateXKOVAMemberOperationAttemptId(),
+        proofToken: PROOF,
+        exchangeStore: new MemoryProofExchangeStore(),
+        sessionStore: store,
+        applicationData: { email: 'original@example.test' },
+      });
+      const original = await store.get(established.reference);
+      for (let retry = 0; retry < 2; retry += 1) {
+        await expect(
+          client.resolveSession({
+            reference: established.reference,
+            sessionStore: store,
+            validateWithXkova,
+          }),
+        ).rejects.toThrow('XKOVA member context changed during refresh');
+        expect(await store.get(established.reference)).toEqual({
+          ...original,
+          pendingRefreshAttemptId: attempts[0],
+        });
+      }
+      expect(attempts).toHaveLength(2);
+      expect(new Set(attempts).size).toBe(1);
+      expect(sessionReads).toBe(0);
+    },
+  );
+
   it('serializes refresh rotation and deletes only after exact-session logout', async () => {
     const store = new MemorySessionStore();
     let refreshes = 0;
@@ -2102,7 +2535,7 @@ describe('XKOVAMemberBffClient', () => {
         if (path.endsWith('/proof/exchange')) return json(sessionResponse(SESSION_ID, 1));
         if (path.endsWith('/refresh')) {
           refreshes += 1;
-          return json(sessionResponse(NEXT_SESSION_ID, 3600));
+          return json(sessionResponse(SESSION_ID, 3600));
         }
         if (path.endsWith('/sign-out')) {
           loggedOutSession = new Headers(init?.headers).get('x-member-session-id');
@@ -2132,14 +2565,14 @@ describe('XKOVAMemberBffClient', () => {
       }),
     ]);
     expect(refreshes).toBe(1);
-    expect(first?.sessionId).toBe(NEXT_SESSION_ID);
-    expect(second?.sessionId).toBe(NEXT_SESSION_ID);
+    expect(first?.sessionId).toBe(SESSION_ID);
+    expect(second?.sessionId).toBe(SESSION_ID);
 
     await client.logoutSession({
       reference: established.reference,
       sessionStore: store,
     });
-    expect(loggedOutSession).toBe(NEXT_SESSION_ID);
+    expect(loggedOutSession).toBe(SESSION_ID);
     expect(await store.get(established.reference)).toBeNull();
   });
 
@@ -2366,7 +2799,7 @@ describe('member BFF browser-boundary helpers', () => {
 });
 
 describe('member ceremony continuation', () => {
-  async function fixture() {
+  async function fixture(method = 'hosted_passkey') {
     const sessions = new MemorySessionStore();
     const transactions = new MemoryTransactionStore();
     const sessionReference = 'j'.repeat(43);
@@ -2388,7 +2821,7 @@ describe('member ceremony continuation', () => {
         });
       if (path.endsWith('/member-actions'))
         return json({
-          authorization_method: 'hosted_passkey',
+          authorization_method: method,
           authorization_url: 'https://member-login.xkova.com/account?handoff=' + 'a'.repeat(43),
           expires_at: new Date(Date.now() + 240_000).toISOString(),
         });
@@ -2411,6 +2844,21 @@ describe('member ceremony continuation', () => {
     };
     return { client, common, sessions, transactions, fetchImpl };
   }
+
+  it('retains explicit FI confirmation in the same protected result-code transport', async () => {
+    const f = await fixture('xkova_webauthn');
+    const started = await f.client.beginMemberAction({
+      ...f.common,
+      resourceType: 'payment',
+      resourceId: 'pay_test',
+      action: 'sign',
+    });
+    expect(started.authorizationMethod).toBe('xkova_webauthn');
+    expect([...f.transactions.records.values()][0]).toMatchObject({
+      completionMode: 'account_center_result_code',
+      actionAuthorization: { method: 'xkova_webauthn' },
+    });
+  });
 
   it('restores the stored Account Center screen on both initial and recovered completion', async () => {
     const f = await fixture();
@@ -2564,5 +3012,392 @@ describe('member ceremony continuation', () => {
     expect(read('%0d%0a')).toBeNull();
     const serialized = serializeXKOVAMemberFlowCookie({ cookieName: nameA, reference: a });
     expect(serialized).toContain('HttpOnly; Secure; SameSite=Lax');
+  });
+});
+
+describe('member session end and session-store contention', () => {
+  /** Counts exclusive sections and records whether one is held at a given moment. */
+  class CountingStore extends MemorySessionStore {
+    held = 0;
+    override async runExclusive<T>(reference: string, work: () => Promise<T>): Promise<T> {
+      return super.runExclusive(reference, async () => {
+        this.held += 1;
+        try {
+          return await work();
+        } finally {
+          this.held -= 1;
+        }
+      });
+    }
+  }
+
+  async function establishedWith(
+    store: MemorySessionStore,
+    onPath: (path: string) => Response | Promise<Response>,
+    exchangeExpiresIn = 3600,
+  ) {
+    const client = new XKOVAMemberBffClient({
+      baseUrl: 'https://sandbox-api.xkova.com',
+      apiKey: 'xkv_test_server-secret',
+      publishableKey: PUBLISHABLE_KEY,
+      fetchImpl: async (input) => {
+        const path = new URL(String(input)).pathname;
+        if (path.endsWith('/proof/exchange'))
+          return json(sessionResponse(SESSION_ID, exchangeExpiresIn));
+        return onPath(path);
+      },
+    });
+    const established = await client.establishSession({
+      exchangeId: generateXKOVAMemberOperationAttemptId(),
+      proofToken: PROOF,
+      exchangeStore: new MemoryProofExchangeStore(),
+      sessionStore: store,
+      applicationData: { email: 'member@example.test' },
+    });
+    return { client, reference: established.reference };
+  }
+
+  it('raises the typed ended-session error, not a generic Error, for expires_in 0', async () => {
+    const store = new MemorySessionStore();
+    const { client } = await establishedWith(store, (path) => {
+      if (path.endsWith('/refresh')) return json(sessionResponse(SESSION_ID, 0));
+      throw new Error(`unexpected path ${path}`);
+    });
+    const failure = await client
+      .refresh(`refresh_${'r'.repeat(40)}`, { attemptId: generateXKOVAMemberOperationAttemptId() })
+      .catch((error: unknown) => error);
+    expect(failure).toBeInstanceOf(XKOVAMemberSessionEndedError);
+    expect(failure).toMatchObject({ code: 'member_auth_session_revoked' });
+    expect(isXKOVAMemberSessionTerminalError(failure)).toBe(true);
+  });
+
+  it('ends the stored session instead of failing the request when refresh reports no time left', async () => {
+    const store = new MemorySessionStore();
+    const { client, reference } = await establishedWith(
+      store,
+      (path) => {
+        if (path.endsWith('/refresh')) return json(sessionResponse(SESSION_ID, 0));
+        throw new Error(`unexpected path ${path}`);
+      },
+      1,
+    );
+    await expect(client.resolveResources({ reference, sessionStore: store })).resolves.toBeNull();
+    expect(await store.get(reference)).toBeNull();
+  });
+
+  it('identifies terminal session errors without matching error text', () => {
+    const api = (code: string, status = 401) =>
+      new XKOVAApiError({ status, code, message: 'session expired', correlationId: 'corr' });
+    expect(isXKOVAMemberSessionTerminalError(api('member_auth_session_revoked'))).toBe(true);
+    expect(isXKOVAMemberSessionTerminalError(api('member_auth_refresh_replay_detected'))).toBe(
+      true,
+    );
+    expect(isXKOVAMemberSessionTerminalError(new XKOVAMemberSessionEndedError('ended'))).toBe(true);
+    expect(isXKOVAMemberSessionTerminalError(api('unauthorized'))).toBe(false);
+    expect(isXKOVAMemberSessionTerminalError(api('internal_error', 500))).toBe(false);
+    expect(isXKOVAMemberSessionTerminalError(new Error('session expired'))).toBe(false);
+  });
+
+  it('validates concurrent requests once, without holding the store section', async () => {
+    const store = new CountingStore();
+    let validations = 0;
+    let heldDuringValidation = false;
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const { client, reference } = await establishedWith(store, async (path) => {
+      if (!path.endsWith('/session')) throw new Error(`unexpected path ${path}`);
+      validations += 1;
+      if (store.held > 0) heldDuringValidation = true;
+      await gate;
+      return json({
+        session_id: SESSION_ID,
+        account_holder_id: ACCOUNT_HOLDER_ID,
+        provider_subject: 'provider-subject-301',
+        expires_at: new Date(Date.now() + 3_600_000).toISOString(),
+      });
+    });
+    const pending = Array.from({ length: 8 }, () =>
+      client.resolveResources({ reference, sessionStore: store }),
+    );
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    expect(store.held).toBe(0);
+    release();
+    const resolved = await Promise.all(pending);
+    expect(resolved.every((entry) => entry?.session.sessionId === SESSION_ID)).toBe(true);
+    expect(validations).toBe(1);
+    expect(heldDuringValidation).toBe(false);
+  });
+
+  it('keeps the earlier serialized validation when exclusiveValidation is true', async () => {
+    const store = new CountingStore();
+    let validations = 0;
+    let heldDuringValidation = true;
+    const { client, reference } = await establishedWith(store, (path) => {
+      if (!path.endsWith('/session')) throw new Error(`unexpected path ${path}`);
+      validations += 1;
+      if (store.held === 0) heldDuringValidation = false;
+      return json({
+        session_id: SESSION_ID,
+        account_holder_id: ACCOUNT_HOLDER_ID,
+        provider_subject: 'provider-subject-301',
+        expires_at: new Date(Date.now() + 3_600_000).toISOString(),
+      });
+    });
+    await Promise.all(
+      Array.from({ length: 3 }, () =>
+        client.resolveSession({ reference, sessionStore: store, exclusiveValidation: true }),
+      ),
+    );
+    expect(validations).toBe(3);
+    expect(heldDuringValidation).toBe(true);
+  });
+
+  it('does not delete a newer session when a stale validation reports the old one ended', async () => {
+    const store = new MemorySessionStore();
+    const { client, reference } = await establishedWith(store, async (path) => {
+      if (!path.endsWith('/session')) throw new Error(`unexpected path ${path}`);
+      // A concurrent sign-in replaced the stored session while this read was in flight.
+      const stored = (await store.get(reference))!;
+      await store.replace(reference, { ...stored, sessionId: NEXT_SESSION_ID });
+      return json(
+        { code: 'member_auth_session_revoked', message: 'ended', correlation_id: 'corr-ended' },
+        401,
+      );
+    });
+    await expect(client.resolveSession({ reference, sessionStore: store })).resolves.toBeNull();
+    expect((await store.get(reference))?.sessionId).toBe(NEXT_SESSION_ID);
+  });
+
+  it('refreshes once, not on every request, when refresh cannot pass the provider ID token', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      const startedAt = new Date('2026-11-22T15:00:00.000Z').getTime();
+      vi.setSystemTime(startedAt);
+      // The provider ID token ends 45 seconds from now: inside the 60-second window.
+      const sessionEnd = startedAt + 45_000;
+      const remaining = () => Math.max(0, Math.floor((sessionEnd - Date.now()) / 1000));
+      const ended = () =>
+        json(
+          { code: 'member_auth_session_revoked', message: 'ended', correlation_id: 'corr-end' },
+          401,
+        );
+      let refreshes = 0;
+      let validations = 0;
+      const store = new MemorySessionStore();
+      const { client, reference } = await establishedWith(
+        store,
+        (path) => {
+          if (path.endsWith('/refresh')) {
+            refreshes += 1;
+            return remaining() > 0 ? json(sessionResponse(SESSION_ID, remaining())) : ended();
+          }
+          if (path.endsWith('/session')) {
+            validations += 1;
+            if (Date.now() >= sessionEnd) return ended();
+            return json({
+              session_id: SESSION_ID,
+              account_holder_id: ACCOUNT_HOLDER_ID,
+              provider_subject: 'provider-subject-301',
+              expires_at: new Date(sessionEnd).toISOString(),
+            });
+          }
+          throw new Error(`unexpected path ${path}`);
+        },
+        45,
+      );
+
+      for (let request = 0; request < 10; request += 1) {
+        vi.setSystemTime(startedAt + 500 + request * 3_700);
+        const resolved = await client.resolveResources({ reference, sessionStore: store });
+        expect(resolved?.session.sessionId).toBe(SESSION_ID);
+      }
+      expect(refreshes).toBe(1);
+      expect(validations).toBe(10);
+      expect((await store.get(reference))?.refreshCeilingExpiresAt).toBeDefined();
+
+      // Without per-request validation the stored expiry is the refreshed one; still no storm.
+      for (let request = 0; request < 3; request += 1) {
+        vi.setSystemTime(startedAt + 38_000 + request * 1_500);
+        await client.resolveSession({ reference, sessionStore: store, validateWithXkova: false });
+      }
+      expect(refreshes).toBe(1);
+
+      // At the end of the ID token the session ends through the terminal path.
+      vi.setSystemTime(sessionEnd + 1);
+      await expect(client.resolveResources({ reference, sessionStore: store })).resolves.toBeNull();
+      expect(refreshes).toBe(2);
+      expect(await store.get(reference)).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  /**
+   * A customer-OIDC session whose XKOVA expiry is an absolute server time.
+   * `serverOffsetMs` is how far the XKOVA clock is behind the BFF clock, so a
+   * refresh reports the floored seconds the server sees as remaining.
+   */
+  async function cappedOidcSession(sessionEnd: number, serverOffsetMs: number) {
+    let refreshes = 0;
+    const store = new MemorySessionStore();
+    const serverRemaining = () =>
+      Math.max(0, Math.floor((sessionEnd - (Date.now() - serverOffsetMs)) / 1000));
+    const { client, reference } = await establishedWith(
+      store,
+      (path) => {
+        if (path.endsWith('/refresh')) {
+          refreshes += 1;
+          return json(sessionResponse(SESSION_ID, serverRemaining()));
+        }
+        if (path.endsWith('/session')) {
+          return json({
+            session_id: SESSION_ID,
+            account_holder_id: ACCOUNT_HOLDER_ID,
+            provider_subject: 'provider-subject-301',
+            expires_at: new Date(sessionEnd).toISOString(),
+          });
+        }
+        throw new Error(`unexpected path ${path}`);
+      },
+      serverRemaining(),
+    );
+    return { client, reference, store, refreshes: () => refreshes };
+  }
+
+  it('records the refresh ceiling at the validated expiry when refresh reports floored seconds', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      const startedAt = new Date('2026-12-02T17:00:00.000Z').getTime();
+      vi.setSystemTime(startedAt);
+      // The ID token ends on a fractional second, as a real provider exp plus clock does.
+      const sessionEnd = startedAt + 3_595_400;
+      const { client, reference, store, refreshes } = await cappedOidcSession(sessionEnd, 0);
+
+      // Keep-active reads: validation pins the stored expiry to the XKOVA timestamp.
+      await client.resolveResources({ reference, sessionStore: store });
+      vi.setSystemTime(startedAt + 240_000);
+      const kept = await client.resolveResources({ reference, sessionStore: store });
+      expect(kept?.session.expiresAt).toBe(sessionEnd);
+      expect(kept?.session.refreshCeilingExpiresAt).toBeUndefined();
+
+      // The lane reads 30 s before the end; the refresh reaches XKOVA a little later,
+      // so the floored seconds it reports land short of the XKOVA expiry.
+      vi.setSystemTime(sessionEnd - 29_700);
+      const near = await client.resolveResources({ reference, sessionStore: store });
+      expect(refreshes()).toBe(1);
+      expect(near?.session.expiresAt).toBe(sessionEnd);
+      expect(near?.session.refreshCeilingExpiresAt).toBe(sessionEnd);
+      expect((await store.get(reference))?.refreshCeilingExpiresAt).toBe(sessionEnd);
+
+      // No refresh storm in the final window.
+      vi.setSystemTime(sessionEnd - 10_000);
+      await client.resolveResources({ reference, sessionStore: store });
+      expect(refreshes()).toBe(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('records the refresh ceiling when a clock offset makes a capped refresh look like an extension', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      const startedAt = new Date('2026-12-02T17:00:00.000Z').getTime();
+      vi.setSystemTime(startedAt);
+      const sessionEnd = startedAt + 3_595_000;
+      // The BFF clock runs three seconds ahead of XKOVA.
+      const { client, reference, store, refreshes } = await cappedOidcSession(sessionEnd, 3_000);
+      await client.resolveResources({ reference, sessionStore: store });
+
+      vi.setSystemTime(sessionEnd - 30_000);
+      const near = await client.resolveResources({ reference, sessionStore: store });
+      expect(refreshes()).toBe(1);
+      expect(near?.session.expiresAt).toBe(sessionEnd);
+      expect(near?.session.refreshCeilingExpiresAt).toBe(sessionEnd);
+
+      for (let request = 0; request < 3; request += 1) {
+        vi.setSystemTime(sessionEnd - 25_000 + request * 5_000);
+        await client.resolveResources({ reference, sessionStore: store });
+      }
+      expect(refreshes()).toBe(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('moves a ceiling recorded without validation to the validated expiry', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      const startedAt = new Date('2026-12-02T17:00:00.000Z').getTime();
+      vi.setSystemTime(startedAt);
+      const sessionEnd = startedAt + 45_600;
+      const { client, reference, store, refreshes } = await cappedOidcSession(sessionEnd, 0);
+      vi.setSystemTime(startedAt + 500);
+      await client.resolveSession({ reference, sessionStore: store, validateWithXkova: false });
+      expect(refreshes()).toBe(1);
+      expect((await store.get(reference))?.refreshCeilingExpiresAt).not.toBe(sessionEnd);
+
+      const validated = await client.resolveResources({ reference, sessionStore: store });
+      expect(refreshes()).toBe(1);
+      expect(validated?.session.expiresAt).toBe(sessionEnd);
+      expect(validated?.session.refreshCeilingExpiresAt).toBe(sessionEnd);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('keeps refreshing normally when a refresh extends the session', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      const startedAt = new Date('2026-11-22T15:00:00.000Z').getTime();
+      vi.setSystemTime(startedAt);
+      let refreshes = 0;
+      const store = new MemorySessionStore();
+      const { client, reference } = await establishedWith(
+        store,
+        (path) => {
+          if (path.endsWith('/refresh')) {
+            refreshes += 1;
+            return json(sessionResponse(SESSION_ID, 90));
+          }
+          throw new Error(`unexpected path ${path}`);
+        },
+        30,
+      );
+      await client.resolveSession({ reference, sessionStore: store, validateWithXkova: false });
+      expect(refreshes).toBe(1);
+      expect((await store.get(reference))?.refreshCeilingExpiresAt).toBeUndefined();
+      vi.setSystemTime(startedAt + 40_000);
+      await client.resolveSession({ reference, sessionStore: store, validateWithXkova: false });
+      expect(refreshes).toBe(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('accepts a typed refresh window on resolveResources', async () => {
+    const store = new MemorySessionStore();
+    let refreshes = 0;
+    const { client, reference } = await establishedWith(
+      store,
+      (path) => {
+        if (path.endsWith('/refresh')) {
+          refreshes += 1;
+          return json(sessionResponse(SESSION_ID, 3600));
+        }
+        throw new Error(`unexpected path ${path}`);
+      },
+      120,
+    );
+    await client.resolveResources({ reference, sessionStore: store, validateWithXkova: false });
+    expect(refreshes).toBe(0);
+    await client.resolveResources({
+      reference,
+      sessionStore: store,
+      validateWithXkova: false,
+      refreshSkewSeconds: 300,
+    });
+    expect(refreshes).toBe(1);
   });
 });

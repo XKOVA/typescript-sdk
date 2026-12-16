@@ -1,6 +1,6 @@
 {
   "name": "@xkova/sdk",
-  "version": "0.1.0-alpha.5",
+  "version": "0.1.0-alpha.24",
   "description": "TypeScript SDK for the XKOVA API.",
   "homepage": "https://docs.xkova.com",
   "repository": {
@@ -14,6 +14,31 @@
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "typesVersions": {
+    "*": {
+      "types": [
+        "./dist/generated/types.d.ts"
+      ],
+      "errors": [
+        "./dist/errors.d.ts"
+      ],
+      "member-bff": [
+        "./dist/member-bff.d.ts"
+      ],
+      "workforce-bff": [
+        "./dist/workforce-bff.d.ts"
+      ],
+      "webhook": [
+        "./dist/webhook.d.ts"
+      ],
+      "rwa-verify": [
+        "./dist/rwa-verify.d.ts"
+      ],
+      "abi": [
+        "./dist/abi.d.ts"
+      ]
+    }
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -31,6 +56,10 @@
       "types": "./dist/member-bff.d.ts",
       "default": "./dist/member-bff.js"
     },
+    "./workforce-bff": {
+      "types": "./dist/workforce-bff.d.ts",
+      "default": "./dist/workforce-bff.js"
+    },
     "./webhook": {
       "types": "./dist/webhook.d.ts",
       "default": "./dist/webhook.js"
@@ -46,7 +75,8 @@
   },
   "files": [
     "dist",
-    "llms.txt"
+    "llms.txt",
+    "examples"
   ],
   "dependencies": {
     "viem": "^2.21.0"

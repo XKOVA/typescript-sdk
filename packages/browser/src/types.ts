@@ -21,6 +21,15 @@ export interface MemberEnrollmentProjection {
   readonly credit: {
     readonly amount: string;
     readonly token_deployment_id: string;
+    readonly token_address: string;
+    readonly token_symbol: string;
+    readonly chain: {
+      readonly ref: string;
+      readonly kind: 'evm' | 'svm' | 'utxo' | 'xrpl';
+      readonly name: string;
+      readonly is_testnet: boolean;
+      readonly native_symbol: string;
+    };
     readonly status: 'pending' | 'submitted' | 'settled' | 'requires_review';
     readonly transaction_hash: string | null;
   } | null;
@@ -82,16 +91,33 @@ export interface MemberWallet {
   readonly address: string;
   readonly chain: { readonly kind: 'evm' | 'xrpl'; readonly ref: string };
   readonly monitoring_status: string;
+  /** `active` or `decommissioned` when the application forwards it. */
+  readonly state?: string;
 }
 
+/** Readiness of one wallet on its own chain, independent of the member's other chains. */
+export interface MemberWalletChainReadiness {
+  readonly wallet_id: string;
+  readonly chain: { readonly kind: 'evm' | 'xrpl'; readonly ref: string };
+  /** True when the wallet is active and its monitoring is ready. */
+  readonly ready: boolean;
+  readonly monitoring_status: string;
+}
+
+/**
+ * `status` is the aggregate over every wallet: it reads `provisioning` while any one chain's
+ * monitoring lags. Use `chains` (or `MemberClient.waitForChainWalletReadiness`) before an action on
+ * a specific chain. `chains` is present when the application forwards it.
+ */
 export interface MemberWalletReadiness {
   readonly status: 'not_registered' | 'provisioning' | 'ready';
   readonly wallets: readonly MemberWallet[];
+  readonly chains?: readonly MemberWalletChainReadiness[];
 }
 
 /** Setup is advisory. Each action still needs current policy and fresh proof. */
 export interface MemberActionReadiness {
-  readonly authorization_method: 'hosted_passkey' | 'external_oidc';
+  readonly authorization_method: 'hosted_passkey' | 'external_oidc' | 'xkova_webauthn';
   readonly setup_status:
     | 'passkey_required'
     | 'recovery_acknowledgement_required'

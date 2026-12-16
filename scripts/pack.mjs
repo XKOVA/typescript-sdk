@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { assertPackageWriting, checkArchive } from './check-writing.mjs';
 import { parsePackRecord } from './read-pack-record.mjs';
 
@@ -24,9 +24,14 @@ const changes = execFileSync('git', ['status', '--porcelain', '--untracked-files
 assert.equal(changes, '', 'Commit source changes before packing a release');
 const out = resolve(root, 'artifacts');
 mkdirSync(out, { recursive: true });
+const selected = process.argv.slice(2);
+assert.ok(selected.length <= 1 && selected.every(name => ['sdk', 'browser'].includes(name)), 'Pass sdk, browser, or no selector');
+const packageNames = selected.length ? selected : ['sdk', 'browser'];
 const records = [];
-for (const name of ['sdk', 'browser']) {
+for (const name of packageNames) {
   const pkg = resolve(root, 'packages', name);
+  const { assertApiOnlyPackage } = await import(pathToFileURL(resolve(root, 'scripts/assert-api-only-package.mjs')).href);
+  assertApiOnlyPackage(resolve(pkg, 'publish'));
   assertPackageWriting(resolve(pkg, 'publish'));
   const record = parsePackRecord(
     execFileSync('npm', ['pack', './publish', '--json', '--pack-destination', out], {
@@ -52,6 +57,10 @@ for (const name of ['sdk', 'browser']) {
   for (const { path } of record.files) {
     assert.ok(
       ['README.md', 'LICENSE', 'llms.txt', 'package.json'].includes(path) ||
+        (manifest.name === '@xkova/sdk' &&
+          ['examples/postgres-checkpoint-store.mjs', 'examples/postgres-checkpoints.sql'].includes(
+            path,
+          )) ||
         /^dist\/[\w./-]+\.(?:js|d\.ts)$/.test(path),
       `Unexpected package file ${path}`,
     );
@@ -69,7 +78,8 @@ for (const name of ['sdk', 'browser']) {
     exports: manifest.exports,
   });
 }
-assert.equal(records[0].version, records[1].version, 'Coordinate both package versions');
+// Components already have independent canonical versions. A browser-only pack
+// must not rebuild or replace a previously published server artifact.
 
 const consumer = mkdtempSync(resolve(tmpdir(), 'xkova-sdk-consumer-'));
 try {
@@ -129,5 +139,5 @@ writeFileSync(
   JSON.stringify({ revision, packages: records, consumer: 'passed' }, null, 2) + '\n',
 );
 console.log(
-  'Both tarballs passed the separate consumer import and type checks. See artifacts/manifest.json.',
+  'Selected tarballs passed the separate consumer import and type checks. See artifacts/manifest.json.',
 );

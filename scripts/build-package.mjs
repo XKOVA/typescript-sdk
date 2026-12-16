@@ -12,11 +12,12 @@ import {
 } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { assertApiOnlyPackage } from './assert-api-only-package.mjs';
 import { assertPackageWriting } from './check-writing.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const pkg = process.cwd();
-execFileSync(process.execPath, [resolve(root, 'scripts/check-writing.mjs')], {
+execFileSync(process.execPath, [resolve(root, 'scripts/check-writing.mjs'), '--directory', root, '--repository'], {
   cwd: root,
   stdio: 'inherit',
 });
@@ -25,6 +26,10 @@ assert.ok(
   'Run from a package directory',
 );
 const manifest = JSON.parse(readFileSync(resolve(pkg, 'package.json'), 'utf8'));
+if (manifest.name === '@xkova/browser') {
+  const priorBrowserAlpha = /^0\.1\.0-alpha\.(\d+)$/.exec(manifest.version);
+  assert.ok(!priorBrowserAlpha || Number(priorBrowserAlpha[1]) >= 11, 'The API-only browser package requires a new version');
+}
 const out = resolve(pkg, 'publish');
 const dist = resolve(pkg, 'dist');
 rmSync(dist, { recursive: true, force: true });
@@ -64,7 +69,14 @@ for (const file of ['README.md', 'LICENSE', 'llms.txt']) {
   assert.ok(readFileSync(resolve(pkg, file), 'utf8').trim(), `${file} is empty`);
   cpSync(resolve(pkg, file), resolve(out, file));
 }
+if (manifest.name === '@xkova/sdk') {
+  for (const file of ['postgres-checkpoint-store.mjs', 'postgres-checkpoints.sql']) {
+    mkdirSync(resolve(out, 'examples'), { recursive: true });
+    cpSync(resolve(pkg, 'examples', file), resolve(out, 'examples', file));
+  }
+}
 assertPackageWriting(out);
+assertApiOnlyPackage(out);
 const inventory = JSON.parse(readFileSync(resolve(pkg, 'scripts/public-exports.json'), 'utf8'));
 for (const [subpath, target] of Object.entries(published.exports)) {
   const exports = Object.keys(

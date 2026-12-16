@@ -2,6 +2,40 @@
 /* eslint-disable */
 
 export interface paths {
+    "/workforce-auth/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Prepare an immutable workforce request */
+        post: operations["workforceRequestReserve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workforce-auth/requests/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read the current person’s exact request receipt */
+        get: operations["workforceRequestReceipt"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/branding": {
         parameters: {
             query?: never;
@@ -46,7 +80,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Confirm a brand logo upload (magic-byte validated) */
+        /** Confirm this tenant's brand logo upload */
         post: operations["confirmBrandingLogo"];
         /** Remove the brand logo */
         delete: operations["deleteBrandingLogo"];
@@ -480,7 +514,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Pin or rotate the gateway's mTLS cert fingerprint */
+        /** Pin or rotate the gateway's server certificate fingerprint */
         post: operations["pinIntegrationGatewayCert"];
         delete?: never;
         options?: never;
@@ -1152,6 +1186,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/account-holders/self/token-transfers/{id}/hosted": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["schemas"]["TokenizationOperationId"];
+            };
+            cookie?: never;
+        };
+        /** Read the saved holder transfer signing status */
+        get: operations["getAccountHolderHostedTokenTransfer"];
+        put?: never;
+        /** Open a holder transfer on XKOVA's signing page */
+        post: operations["beginAccountHolderHostedTokenTransfer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/account-holders/self/wallet-provision": {
         parameters: {
             query?: never;
@@ -1231,6 +1285,23 @@ export interface paths {
         put?: never;
         /** Move USD between the account holder's own share savings and share draft */
         post: operations["createAccountHolderSelfBankTransfer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/account-holders/self": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the current account holder's profile */
+        get: operations["getAccountHolderSelf"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1437,6 +1508,58 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/account-holders/self/avatar/upload-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create a short-lived avatar upload URL */
+        post: operations["presignAccountHolderSelfAvatarUpload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/account-holders/self/avatar/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm an avatar upload for the account holder */
+        post: operations["confirmAccountHolderSelfAvatar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/account-holders/self/avatar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a short-TTL presigned GET URL for the holder's avatar */
+        get: operations["getAccountHolderSelfAvatarUrl"];
+        put?: never;
+        post?: never;
+        /** Delete the account holder avatar */
+        delete: operations["deleteAccountHolderSelfAvatar"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2152,6 +2275,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/tokenization/safes/{address}/queue": {
+        parameters: {
+            query: {
+                chain_id: string;
+            };
+            header?: never;
+            path: {
+                address: string;
+            };
+            cookie?: never;
+        };
+        /** List everything waiting on a Safe */
+        get: operations["getSafeQueue"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/tokenization/tokens/{id}/mint": {
         parameters: {
             query?: never;
@@ -2533,6 +2677,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/tokenization/tokens/{id}/gasless/hosted-relay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit the existing holder transfer signed on XKOVA */
+        post: operations["relayHostedCustomerTokenTransfer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/tokenization/tokens/{id}/gasless/relay": {
         parameters: {
             query?: never;
@@ -2649,6 +2810,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/tokenization/tokens/{id}/operations/{opId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["customerTokenPathId"];
+                opId: components["schemas"]["TokenizationOperationId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel an unsigned tokenization operation */
+        post: operations["cancelTokenizationOperation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/fee-schedules": {
         parameters: {
             query?: never;
@@ -2695,6 +2876,514 @@ export interface paths {
         };
         /** Read-only XKOVA platform-fee rule for this workspace */
         get: operations["getPlatformFee"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/treasury/revenue-changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List revenue-treasury change (re-link) requests */
+        get: operations["listRevenueTreasuryChanges"];
+        put?: never;
+        /** Initiate a quorum-gated revenue-treasury re-link */
+        post: operations["createRevenueTreasuryChange"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/treasury/revenue-changes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["revenueTreasuryChangePathId"];
+            };
+            cookie?: never;
+        };
+        /** Get a revenue-treasury change request (with signing_context) */
+        get: operations["getRevenueTreasuryChange"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/treasury/revenue-changes/{id}/signatures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["revenueTreasuryChangePathId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit a signer's attestation for a revenue-treasury change */
+        post: operations["signRevenueTreasuryChange"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/treasury/revenue-changes/{id}/apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["revenueTreasuryChangePathId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Apply an approved revenue-treasury change */
+        post: operations["applyRevenueTreasuryChange"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/treasury/revenue-changes/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["revenueTreasuryChangePathId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel a revenue-treasury change request */
+        post: operations["cancelRevenueTreasuryChange"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/treasury/wallets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the tenant's vaults (newest first) */
+        get: operations["listTreasuryWallets"];
+        put?: never;
+        /** Create a treasury vault (deploys a Safe v1.4.1 multisig) */
+        post: operations["createTreasuryWallet"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/treasury/wallets/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["treasuryWalletPathId"];
+            };
+            cookie?: never;
+        };
+        /** Get a vault by id (with signer membership) */
+        get: operations["getTreasuryWallet"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/treasury/wallets/{id}/decommission": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["treasuryWalletPathId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decommission an active vault (state='decommissioned') */
+        post: operations["decommissionTreasuryWallet"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/treasury/wallets/{id}/designate-revenue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["treasuryWalletPathId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Designate this vault as the workspace's revenue treasury */
+        post: operations["designateRevenueTreasuryWallet"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/treasury/wallets/{id}/balance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["treasuryWalletPathId"];
+            };
+            cookie?: never;
+        };
+        /** Read the vault's on-chain balances (native + every registered ERC-20 on its chain) */
+        get: operations["getTreasuryWalletBalance"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/treasury/wallets/{id}/transactions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["treasuryWalletPathId"];
+            };
+            cookie?: never;
+        };
+        /** Confirmed-transfer history for a vault (reconciliation snapshot) */
+        get: operations["getTreasuryWalletTransactions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/treasury/wallets/{id}/signers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["treasuryWalletPathId"];
+            };
+            cookie?: never;
+        };
+        /** List signers on a vault (active + in-flight pending_add/pending_remove) */
+        get: operations["listTreasurySigners"];
+        put?: never;
+        /** Draft an add-signer Safe owner-mgmt transaction */
+        post: operations["addTreasurySigner"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/treasury/wallets/{id}/signers/{staffId}": {
+        parameters: {
+            query?: {
+                acknowledged_unsafe?: boolean;
+            };
+            header?: never;
+            path: {
+                id: components["parameters"]["treasuryWalletPathId"];
+                staffId: components["schemas"]["StaffId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Draft a remove-signer Safe owner-mgmt transaction */
+        delete: operations["removeTreasurySigner"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/treasury/wallets/{id}/threshold": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["treasuryWalletPathId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Draft a Safe threshold-change transaction */
+        post: operations["changeTreasuryThreshold"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/treasury/wallets/{walletId}/transfers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                walletId: components["schemas"]["TreasuryWalletId"];
+            };
+            cookie?: never;
+        };
+        /** List transfers for a vault (newest first) */
+        get: operations["listTreasuryTransfers"];
+        put?: never;
+        /** Draft a transfer (reserves Safe nonce + computes EIP-712 hash) */
+        post: operations["draftTreasuryTransfer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/treasury/transfers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["treasuryTransferPathId"];
+            };
+            cookie?: never;
+        };
+        /** Get a transfer (with signing_context when collectable) */
+        get: operations["getTreasuryTransfer"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/treasury/transfers/{id}/signatures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["treasuryTransferPathId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit a signature for a transfer */
+        post: operations["submitTreasuryTransferSignature"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/treasury/transfers/{id}/execute": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["treasuryTransferPathId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Commit an assembled execTransaction for durable relay (requires state=ready_to_execute) */
+        post: operations["executeTreasuryTransfer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/treasury/transfers/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["treasuryTransferPathId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel a transfer (off-chain only) */
+        post: operations["cancelTreasuryTransfer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/treasury/counterparties": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List counterparties (keyset-paged, ordered by display_name) */
+        get: operations["listTreasuryCounterparties"];
+        put?: never;
+        /** Create a counterparty */
+        post: operations["createTreasuryCounterparty"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/treasury/counterparties/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["treasuryCounterpartyPathId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update a counterparty (any subset of fields) */
+        patch: operations["updateTreasuryCounterparty"];
+        trace?: never;
+    };
+    "/treasury/counterparties/{id}/addresses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["treasuryCounterpartyPathId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Map an address to a counterparty (per-chain unique) */
+        post: operations["addTreasuryCounterpartyAddress"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/treasury/counterparties/{id}/addresses/{addressId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["treasuryCounterpartyPathId"];
+                addressId: components["schemas"]["TreasuryCounterpartyAddressId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Unmap an address from a counterparty */
+        delete: operations["removeTreasuryCounterpartyAddress"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/treasury/tax/1099-summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 1099-MISC year summary (counterparties with USD totals) */
+        get: operations["getTax1099Summary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/treasury/tax/1099-misc.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 1099-MISC CSV export (one row per reportable counterparty) */
+        get: operations["getTax1099Csv"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/treasury/tax/transactions.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Confirmed-transfers CSV for a date range (optionally counterparty-filtered) */
+        get: operations["getTaxTransactionsCsv"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/treasury/assets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List available treasury assets for a chain */
+        get: operations["listTreasuryAssets"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2826,6 +3515,216 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/member-actions/{actionId}/in-page/confirmation-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                actionId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Get the confirmation request for an in-page action, bound to its signing frame */
+        post: operations["getMemberActionInPageConfirmationOptions"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/member-actions/{actionId}/in-page/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                actionId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm an in-page member action with one proof */
+        post: operations["confirmMemberActionInPage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/member-actions/{actionId}/in-page/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                actionId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel an in-page member action before it is confirmed */
+        post: operations["cancelMemberActionInPage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/member-experience/application": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the member experience and branding of your application */
+        get: operations["getMemberExperienceApplication"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/member-experience/passkeys/enrolment-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start creating the member's passkey on your site */
+        post: operations["beginMemberPasskeyEnrolment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/member-experience/passkeys/enrolment-verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Finish creating the member's passkey on your site */
+        post: operations["completeMemberPasskeyEnrolment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/member-experience/passkeys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the member's passkey for your application */
+        get: operations["listMemberExperiencePasskeys"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/member-experience/sign-in/email-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send a sign-in code for XKOVA sign-in on your site */
+        post: operations["startMemberInPageSignIn"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/member-experience/sign-in/email-code/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check a sign-in code and start passkey setup */
+        post: operations["verifyMemberInPageSignInCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/member-experience/sign-in/passkey-setup/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Finish passkey setup and sign the member in */
+        post: operations["completeMemberInPagePasskeySetup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/member-experience/sign-in/passkey/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start passkey sign-in on your site */
+        post: operations["beginMemberPasskeySignIn"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/member-experience/sign-in/passkey/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sign a returning member in with their passkey */
+        post: operations["completeMemberPasskeySignIn"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/account-center/handoffs": {
         parameters: {
             query?: never;
@@ -2945,6 +3844,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/member-auth/enrollments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Enroll an external member for the registered identity provider */
+        post: operations["enrollExternalMember"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/tenant/member-auth/applications": {
         parameters: {
             query?: never;
@@ -3007,7 +3923,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Register or update the calling backend's BYO OIDC application */
+        /** Register or update the calling backend's member identity provider */
         put: operations["configureMemberAuthOidcApplication"];
         post?: never;
         delete?: never;
@@ -3085,6 +4001,25 @@ export interface paths {
         post?: never;
         /** Soft-delete an allowed Origin */
         delete: operations["deleteMemberAuthAllowedOrigin"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tenant/member-auth/applications/{id}/embedding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["pathId"];
+            };
+            cookie?: never;
+        };
+        /** Get the embedded member panel settings of a member application */
+        get: operations["getMemberAuthApplicationEmbedding"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -3311,7 +4246,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Commit a rebind - move bindings + re-commit metadata */
+        /** Commit a rebind; move bindings + re-commit metadata */
         post: operations["commitRwaSchemaRebind"];
         delete?: never;
         options?: never;
@@ -3613,11 +4548,380 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/treasury/wallets/{walletId}/nft-transfers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                walletId: components["schemas"]["TreasuryWalletId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Draft an N-of-M treasury-Safe NFT move */
+        post: operations["draftTreasuryNftTransfer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/treasury/wallets/{walletId}/nft-holdings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                walletId: components["schemas"]["TreasuryWalletId"];
+            };
+            cookie?: never;
+        };
+        /** List the NFTs a treasury Safe custodies */
+        get: operations["listTreasuryNftHoldings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workforce-auth/transactions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Begin a workforce authentication transaction */
+        post: operations["workforceAuthBegin"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workforce-auth/exchange": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Exchange a signed workforce proof */
+        post: operations["workforceAuthExchange"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workforce-auth/session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Inspect the current workforce session */
+        get: operations["workforceAuthInspect"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workforce-auth/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Rotate workforce session credentials */
+        post: operations["workforceAuthRefresh"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workforce-auth/sign-out": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Retire the exact workforce session */
+        post: operations["workforceAuthSignOut"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workforce-auth/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Check the workforce application configuration */
+        get: operations["workforceAuthApplicationStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workforce-auth/actions/{locator}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Inspect an exact workforce action */
+        get: operations["workforceActionInspect"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workforce-auth/actions/{locator}/begin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Begin an exact workforce action proof */
+        post: operations["workforceActionBegin"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workforce-auth/actions/{locator}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Verify fresh signed workforce assurance */
+        post: operations["workforceActionComplete"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workforce-auth/me/wallets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the current workforce wallet */
+        get: operations["workforceWalletList"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workforce-auth/me/wallets/provision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Begin workforce wallet enrollment */
+        post: operations["workforceWalletProvision"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workforce-auth/me/wallets/register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Verify workforce wallet possession */
+        post: operations["workforceWalletRegister"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workforce-auth/me/wallets/signing-bootstrap": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Begin an exact workforce signing ceremony */
+        post: operations["workforceWalletSigningBootstrap"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workforce-auth/me/wallets/hosted/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read the hosted wallet action status */
+        get: operations["workforceWalletHostedStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workforce-auth/me/wallets/hosted/signatures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit a proof from hosted signing */
+        post: operations["workforceWalletHostedSignature"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        WorkforceRequestRequest: {
+            /** @constant */
+            operation: "treasury.wallet.create";
+            request_body: components["schemas"]["CreateTreasuryWalletRequest"];
+        } | {
+            /** @constant */
+            operation: "tokenization.control_safe.create";
+            request_body: components["schemas"]["CreateControlSafeRequest"];
+        } | {
+            /** @constant */
+            operation: "tokenization.erc20.deploy";
+            request_body: components["schemas"]["DeployErc20Request"];
+        } | {
+            /** @constant */
+            operation: "tokenization.erc721.deploy";
+            request_body: components["schemas"]["DeployErc721Request"];
+        } | {
+            /** @constant */
+            operation: "tokenization.erc1155.deploy";
+            request_body: components["schemas"]["DeployErc1155Request"];
+        } | {
+            /** @constant */
+            operation: "treasury.signer.add";
+            resource_id: components["schemas"]["TreasuryWalletId"];
+            request_body: components["schemas"]["AddTreasurySignerRequest"];
+        } | {
+            /** @constant */
+            operation: "treasury.signer.remove";
+            resource_id: components["schemas"]["TreasuryWalletId"];
+            staff_id: components["schemas"]["StaffId"];
+            query?: {
+                acknowledged_unsafe?: boolean;
+            };
+        } | {
+            /** @constant */
+            operation: "treasury.threshold.change";
+            resource_id: components["schemas"]["TreasuryWalletId"];
+            request_body: components["schemas"]["ChangeTreasuryThresholdRequest"];
+        } | {
+            /** @constant */
+            operation: "treasury.revenue.designate";
+            resource_id: components["schemas"]["TreasuryWalletId"];
+        };
+        WorkforceRequestReceipt: {
+            /** Format: uuid */
+            request_id: string;
+            /** @enum {string} */
+            request_kind: "creation" | "mutation";
+            operation: components["schemas"]["WorkforceRequestOperation"];
+            /** Format: uuid */
+            chain_id: string;
+            target_resource_id: components["schemas"]["TreasuryWalletId"] | null;
+            reserved_resource_id: components["schemas"]["TreasuryWalletId"] | components["schemas"]["CustomerTokenId"] | null;
+            operation_id: components["schemas"]["TokenizationOperationId"] | null;
+            state: components["schemas"]["WorkforceRequestState"] | (string & {});
+            /** @enum {string} */
+            outcome: "unresolved" | "no_effect" | "accepted";
+            assignment_required: boolean;
+            approval: {
+                approval_request_id: components["schemas"]["ApprovalRequestId"];
+                fingerprint: string;
+                requirement_version: number;
+                version: number;
+                state: string;
+            } | null;
+            result_reference: {
+                /** @enum {string} */
+                resource_kind: "treasury_wallet" | "customer_token" | "token_authority" | "treasury_transfer";
+                id: components["schemas"]["TreasuryWalletId"] | components["schemas"]["CustomerTokenId"] | components["schemas"]["TokenAuthorityId"] | components["schemas"]["TreasuryTransferId"];
+            } | null;
+            receipt?: {
+                [key: string]: unknown;
+            };
+        };
         TenantBranding: {
+            logo_upload_limits: components["schemas"]["LogoUploadLimits"];
+            has_logo_override: boolean;
             resolved: {
                 brand_name: string;
                 legal_name: string;
@@ -3707,8 +5011,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             domain: string;
-            /** @enum {string} */
-            status: "not_started" | "pending" | "verified" | "failed" | "temporary_failure";
+            status: components["schemas"]["EmailDomainStatus"];
             region: string | null;
             dns_records: components["schemas"]["EmailDnsRecord"][];
             verified_at: string | null;
@@ -3740,8 +5043,7 @@ export interface components {
             name: string;
             /** @enum {string} */
             type: "cu_federal" | "cu_state" | "community_bank" | "fintech" | "other";
-            /** @enum {string} */
-            status: "provisioning" | "active" | "read_only" | "suspended";
+            status: components["schemas"]["TenantStatus"] | (string & {});
             /** @enum {string} */
             regulator_type: "ncua" | "occ" | "fdic" | "fintech" | "other";
             /** @enum {string} */
@@ -3779,8 +5081,7 @@ export interface components {
             workspace_id: string;
             /** @enum {string} */
             workspace_type: "sandbox" | "production";
-            /** @enum {string} */
-            status: "pending_setup" | "active" | "archived";
+            status: components["schemas"]["WorkspaceStatus"] | (string & {});
             setup_complete: boolean;
             intent: components["schemas"]["OnboardingIntent"] | null;
         };
@@ -3798,8 +5099,7 @@ export interface components {
             /** @enum {string} */
             type: "sandbox" | "production";
             name?: string | null;
-            /** @enum {string} */
-            status: "pending_setup" | "active" | "archived";
+            status: components["schemas"]["WorkspaceStatus"] | (string & {});
             created_at: components["schemas"]["TimestampUtc"];
             updated_at: components["schemas"]["TimestampUtc"];
         };
@@ -3818,6 +5118,7 @@ export interface components {
             /** Format: uri */
             url: string;
             events: string[];
+            description?: string | null;
         };
         WebhookEndpointCreated: components["schemas"]["WebhookEndpoint"] & {
             secret?: string;
@@ -3830,6 +5131,7 @@ export interface components {
             hmac_secret_fingerprint?: string;
             previous_hmac_secret_fingerprint?: string | null;
             previous_secret_retired_at?: components["schemas"]["TimestampUtc"] | null;
+            description?: string | null;
             enabled?: boolean;
             created_at?: components["schemas"]["TimestampUtc"];
             updated_at?: components["schemas"]["TimestampUtc"];
@@ -3838,6 +5140,7 @@ export interface components {
             /** Format: uri */
             url?: string;
             events?: string[];
+            description?: string | null;
             enabled?: boolean;
         };
         WebhookTestResult: {
@@ -3848,6 +5151,8 @@ export interface components {
         };
         /** @example whe_1A2b3C4d5E6f7G8h9I0jK1 */
         WebhookEndpointId: string;
+        /** @enum {string} */
+        WebhookDeliveryStatus: "pending" | "delivered" | "failed" | "dlq";
         WebhookDeliveryList: components["schemas"]["CursorPage"] & {
             data?: components["schemas"]["WebhookDelivery"][];
         };
@@ -3857,8 +5162,7 @@ export interface components {
             event?: string;
             payload?: components["schemas"]["WebhookEventEnvelope"];
             attempt_count?: number;
-            /** @enum {string} */
-            status?: "pending" | "delivered" | "failed" | "dlq";
+            status?: components["schemas"]["WebhookDeliveryStatus"] | (string & {});
             last_status_code?: number | null;
             last_response_body?: string | null;
             next_retry_at?: components["schemas"]["TimestampUtc"] | null;
@@ -3895,13 +5199,11 @@ export interface components {
             name?: string;
             /** Format: uri */
             base_url?: string;
-            /** @enum {string} */
-            status?: "registered" | "active" | "disabled";
+            status?: components["schemas"]["IntegrationGatewayStatus"] | (string & {});
             pinned_cert_fingerprint?: string | null;
             previous_cert_fingerprint?: string | null;
             cert_rotated_at?: components["schemas"]["TimestampUtc"] | null;
-            /** @enum {string} */
-            conformance_status?: "unknown" | "passing" | "failing";
+            conformance_status?: components["schemas"]["GatewayConformanceStatus"];
             conformance_checked_at?: components["schemas"]["TimestampUtc"] | null;
             created_by_staff_id?: components["schemas"]["StaffId"] | null;
             created_at?: components["schemas"]["TimestampUtc"];
@@ -3921,12 +5223,10 @@ export interface components {
             fingerprint: string;
         };
         SetGatewayStatusWrite: {
-            /** @enum {string} */
-            status: "registered" | "active" | "disabled";
+            status: components["schemas"]["IntegrationGatewayStatus"];
         };
         GatewayConformanceWrite: {
-            /** @enum {string} */
-            status: "unknown" | "passing" | "failing";
+            status: components["schemas"]["GatewayConformanceStatus"];
         };
         Wallet: {
             id: components["schemas"]["WalletId"];
@@ -3940,10 +5240,8 @@ export interface components {
             /** @enum {string} */
             custody_model: "custodial" | "non_custodial";
             provider: string;
-            /** @enum {string} */
-            state: "active" | "decommissioned";
-            /** @enum {string} */
-            monitoring_status: "pending_live" | "catching_up" | "ready" | "halted";
+            state: components["schemas"]["WalletState"] | (string & {});
+            monitoring_status: components["schemas"]["WalletMonitoringStatus"] | (string & {});
             created_at: components["schemas"]["TimestampUtc"];
             updated_at: components["schemas"]["TimestampUtc"];
         };
@@ -3954,8 +5252,10 @@ export interface components {
         };
         LedgerList: components["schemas"]["CursorPage"] & {
             data?: components["schemas"]["LedgerEntry"][];
+            data_freshness: components["schemas"]["DataFreshness"][];
         };
         WalletBalanceResult: {
+            data_freshness: components["schemas"]["DataFreshness"][];
             chain_id: number;
             wallet: string;
             token: string;
@@ -3982,6 +5282,9 @@ export interface components {
             id?: components["schemas"]["ContactId"];
             account_holder_id?: components["schemas"]["AccountHolderId"];
             display_name?: string;
+            /** Format: email */
+            email?: string | null;
+            email_on_file?: boolean;
             email_hash?: string | null;
             phone_hash?: string | null;
             wallet_address?: string | null;
@@ -3998,6 +5301,14 @@ export interface components {
             details?: Record<string, never>;
             correlation_id: components["schemas"]["CorrelationId"];
         };
+        ContactPatch: {
+            display_name?: string;
+            /** Format: email */
+            email?: string | null;
+            phone?: string | null;
+            wallet_address?: string | null;
+            notes?: string | null;
+        };
         FundingRequest: {
             id: components["schemas"]["FundingRequestId"];
             /** Format: uuid */
@@ -4008,10 +5319,11 @@ export interface components {
             account_holder_id: components["schemas"]["AccountHolderId"];
             amount: components["schemas"]["Money"];
             currency: string;
-            /** @enum {string} */
-            state: "pending_compliance" | "pending_issuance" | "settled" | "failed";
+            state: components["schemas"]["FundingRequestState"] | (string & {});
+            available_actions?: components["schemas"]["AvailableActions"];
             failure_reason_code: string | null;
             x_partner_reference: string | null;
+            transaction_hash: string | null;
             quote_id: string | null;
             quote_rate: string | null;
             quote_stablecoin_amount: components["schemas"]["Money"] | null;
@@ -4061,8 +5373,8 @@ export interface components {
             account_holder_id?: components["schemas"]["AccountHolderId"];
             amount?: components["schemas"]["Money"];
             currency?: string;
-            /** @enum {string} */
-            state?: "pending_compliance" | "pending_burn" | "awaiting_institution_credit" | "settled" | "failed";
+            state?: components["schemas"]["OffRampRequestState"] | (string & {});
+            available_actions?: components["schemas"]["AvailableActions"];
             failure_reason_code?: string | null;
             x_partner_reference?: string | null;
             bank_credit_transfer_id?: string | null;
@@ -4102,7 +5414,8 @@ export interface components {
             to_address: string;
             /** Format: uuid */
             token_deployment_id: string;
-            gross_amount: components["schemas"]["Money"];
+            gross_amount?: components["schemas"]["Money"];
+            net_amount?: components["schemas"]["Money"];
             chain_ref?: string;
             /** @enum {string} */
             channel?: "end_user_mobile" | "end_user_web" | "ecommerce" | "api" | "external_wallet";
@@ -4143,6 +5456,7 @@ export interface components {
                 total_fee_amount: components["schemas"]["Money"];
             };
         };
+        UnprocessableEntityError: components["schemas"]["ValidationFailedError"] | components["schemas"]["ErrorResponse"];
         /** @enum {string} */
         StatusCanonical: "queued" | "pending" | "success" | "failed";
         /** @example 25.00 */
@@ -4158,7 +5472,8 @@ export interface components {
             to_address: string;
             /** Format: uuid */
             token_deployment_id: string;
-            gross_amount: components["schemas"]["Money"];
+            gross_amount?: components["schemas"]["Money"];
+            net_amount?: components["schemas"]["Money"];
             chain_ref?: string;
             /** @enum {string} */
             channel?: "end_user_mobile" | "end_user_web" | "ecommerce" | "api" | "external_wallet";
@@ -4167,6 +5482,10 @@ export interface components {
             memo?: string | null;
             /** @enum {string} */
             sandbox_scenario?: "allow" | "review" | "block";
+            notify_recipient?: boolean;
+            /** Format: email */
+            recipient_email?: string;
+            contact_id?: components["schemas"]["ContactId"];
         };
         Payment: {
             id: components["schemas"]["PaymentId"];
@@ -4203,9 +5522,9 @@ export interface components {
             memo: string | null;
             /** @enum {string} */
             display_type: "p2p_send" | "external_send" | "escrow_create" | "escrow_release" | "funding" | "off_ramp" | "receive";
-            /** @enum {string} */
-            status: "pending_quote" | "pending_compliance" | "pending_approval" | "pending_confirm" | "pending_sign" | "submission_pending" | "submission_unknown" | "on_chain_pending" | "confirmed" | "reorg_detected" | "blocked" | "failed" | "cancelled";
-            status_canonical: components["schemas"]["StatusCanonical"];
+            status: components["schemas"]["PaymentStatus"] | (string & {});
+            available_actions?: components["schemas"]["AvailableActions"];
+            status_canonical: components["schemas"]["StatusCanonical"] | (string & {});
             failure_reason_code: string | null;
             failure_reason_detail: string | null;
             is_retryable: boolean | null;
@@ -4214,16 +5533,20 @@ export interface components {
             signing_expires_at: components["schemas"]["TimestampUtc"] | null;
             created_at: components["schemas"]["TimestampUtc"];
             finalized_at: components["schemas"]["TimestampUtc"] | null;
+            notification_status?: components["schemas"]["RecipientNotificationStatus"] | (string & {});
         };
         PaymentEventList: {
             data?: components["schemas"]["PaymentEvent"][];
         };
+        /** @enum {string} */
+        EscrowState: "pending_approval" | "pending" | "claimed" | "cancelled" | "expired";
         EscrowList: {
             data: components["schemas"]["Escrow"][];
             next_cursor: string | null;
             has_more: boolean;
         };
         EscrowCreate: {
+            notify_recipient?: boolean;
             recipient_ref: string;
             /** Format: uuid */
             token_deployment_id: string;
@@ -4234,6 +5557,7 @@ export interface components {
             metadata?: Record<string, never>;
         };
         EscrowCreateResponse: {
+            notification_status?: components["schemas"]["RecipientNotificationStatus"] | (string & {});
             escrow: components["schemas"]["Escrow"];
             claim_token: string;
             /** Format: uri */
@@ -4243,6 +5567,7 @@ export interface components {
             signing_expires_at?: components["schemas"]["TimestampUtc"] | null;
         };
         Escrow: {
+            notification_status?: components["schemas"]["RecipientNotificationStatus"] | (string & {});
             id: components["schemas"]["EscrowId"];
             chain: components["schemas"]["ChainDescriptor"];
             fingerprint: string;
@@ -4252,12 +5577,13 @@ export interface components {
             token_symbol?: string;
             sender_wallet_id: components["schemas"]["WalletId"];
             recipient_ref: string;
-            /** @enum {string} */
-            state: "pending_approval" | "pending" | "claimed" | "cancelled" | "expired";
+            state: components["schemas"]["EscrowState"] | (string & {});
+            available_actions?: components["schemas"]["AvailableActions"];
             expires_at: components["schemas"]["TimestampUtc"];
             on_chain_payment_id?: string | null;
             create_tx_hash?: string | null;
             release_tx_hash?: string | null;
+            data_freshness?: components["schemas"]["DataFreshness"][];
             fee_accruals?: components["schemas"]["EscrowFeeAccrual"][];
             net_amount?: components["schemas"]["Money"] | null;
             claimed_at?: components["schemas"]["TimestampUtc"] | null;
@@ -4278,12 +5604,18 @@ export interface components {
             next_cursor: string | null;
             has_more: boolean;
         };
+        /** @enum {string} */
+        PaymentRequestState: "pending" | "approved" | "declined" | "expired" | "cancelled";
         PaymentRequestList: {
             data: components["schemas"]["PaymentRequest"][];
             next_cursor?: string | null;
             has_more: boolean;
         };
         PaymentRequestCreate: {
+            notify_recipient?: boolean;
+            require_member_payer?: boolean;
+            /** Format: uri */
+            notification_return_uri?: string;
             payer: {
                 account_holder_id?: components["schemas"]["AccountHolderId"] | null;
                 /** Format: email */
@@ -4296,6 +5628,7 @@ export interface components {
             memo?: string | null;
         };
         PaymentRequest: {
+            notification_status?: components["schemas"]["RecipientNotificationStatus"] | (string & {});
             id?: components["schemas"]["PaymentRequestId"];
             requester_id?: components["schemas"]["AccountHolderId"];
             payer_id?: components["schemas"]["AccountHolderId"] | null;
@@ -4304,8 +5637,7 @@ export interface components {
             /** Format: uuid */
             token_deployment_id?: string;
             memo?: string | null;
-            /** @enum {string} */
-            state?: "pending" | "approved" | "declined" | "expired" | "cancelled";
+            state?: components["schemas"]["PaymentRequestState"] | (string & {});
             expires_at?: components["schemas"]["TimestampUtc"];
             spawned_txn_id?: components["schemas"]["PaymentId"] | null;
             decline_reason?: string | null;
@@ -4342,14 +5674,13 @@ export interface components {
             id: components["schemas"]["AccountHolderId"];
             /** Format: uuid */
             tenant_id?: string;
-            /** @enum {string} */
-            state: "active" | "held" | "closed" | "closed_uncooperative" | "provisioning_failed";
+            state: components["schemas"]["AccountHolderState"] | (string & {});
+            available_actions?: components["schemas"]["AvailableActions"];
             state_reason?: string | null;
             state_changed_at?: components["schemas"]["TimestampUtc"] | null;
             /** @enum {string} */
             tier: "tier_1" | "tier_2";
-            /** @enum {string} */
-            tier_2_uplift_status?: "not_requested" | "pending" | "passed" | "failed";
+            tier_2_uplift_status?: components["schemas"]["TierUpliftStatus"] | (string & {});
             first_use_completed: boolean;
             cip_payload?: {
                 name_hash?: string;
@@ -4358,8 +5689,7 @@ export interface components {
                 address_hash?: string;
             } | null;
             cip_accepted_at?: components["schemas"]["TimestampUtc"] | null;
-            /** @enum {string} */
-            merchant_role_state?: "none" | "pending_review" | "approved" | "rejected" | "revoked";
+            merchant_role_state?: components["schemas"]["MerchantRoleState"] | (string & {});
             auto_save_contacts?: boolean;
             created_at: components["schemas"]["TimestampUtc"];
             updated_at?: components["schemas"]["TimestampUtc"];
@@ -4373,8 +5703,7 @@ export interface components {
         };
         MemberProductEnrollment: {
             product: string;
-            /** @enum {string} */
-            status: "not_opened" | "setup_required" | "opening" | "active" | "requires_review";
+            status: components["schemas"]["MemberProductEnrollmentStatus"] | (string & {});
             terms_version: string | null;
             /** Format: date-time */
             accepted_at: string | null;
@@ -4382,11 +5711,35 @@ export interface components {
                 amount: string;
                 /** Format: uuid */
                 token_deployment_id: string;
-                /** @enum {string} */
-                status: "pending" | "submitted" | "settled" | "requires_review";
+                token_address: string;
+                token_symbol: string;
+                chain: components["schemas"]["ChainDescriptor"];
+                status: components["schemas"]["SandboxMemberCreditStatus"] | (string & {});
                 transaction_hash: string | null;
             } | null;
         };
+        /** @enum {string} */
+        WalletReadinessStatus: "not_registered" | "provisioning" | "ready";
+        WalletChainReadiness: {
+            wallet_id: components["schemas"]["WalletId"];
+            chain: components["schemas"]["ChainDescriptor"];
+            ready: boolean;
+            monitoring_status: components["schemas"]["WalletMonitoringStatus"] | (string & {});
+        };
+        /** @example tkop_1A2b3C4d5E6f7G8h9I0jK1 */
+        TokenizationOperationId: string;
+        /** @enum {string} */
+        HostedTransferStatus: "unstarted" | "ready" | "review" | "signed" | "cancelled" | "completed" | "expired";
+        WorkforceHostedWalletLaunch: {
+            /** Format: uuid */
+            hosted_action_id: string;
+            /** Format: uri */
+            launch_url: string;
+            /** Format: date-time */
+            expires_at: string;
+        };
+        /** @enum {string} */
+        WalletProvisioningStatus: "pending" | "processing" | "reconciling" | "retry" | "ready" | "paused" | "manual_review" | "cancelled";
         CuPayoutAccountRef: {
             routing_number: string;
             account_number: string;
@@ -4399,13 +5752,15 @@ export interface components {
             current_balance: components["schemas"]["Money"];
             as_of: components["schemas"]["TimestampUtc"];
         };
+        /** @enum {string} */
+        BankTransferStatus: "pending" | "posted" | "reversed" | "rejected";
         AccountHolderSelfBalance: {
             balances: components["schemas"]["AccountHolderSelfBalanceEntry"][];
+            data_freshness: components["schemas"]["DataFreshness"][];
         };
         MemberPaymentRecovery: {
             payment: components["schemas"]["Payment"];
-            /** @enum {string} */
-            state: "awaiting_approval" | "approval_expired" | "on_hold" | "processing" | "completed" | "cancelled" | "failed";
+            state: components["schemas"]["MemberPaymentRecoveryState"] | (string & {});
             can_continue: boolean;
             can_cancel: boolean;
         };
@@ -4414,6 +5769,8 @@ export interface components {
             next_cursor: string | null;
             has_more: boolean;
         };
+        /** @enum {string} */
+        VerificationGateStatus: "not_required" | "unverified" | "in_progress" | "verified" | "rejected" | "expired";
         AccountHolderConsentState: {
             account_holder_id: components["schemas"]["AccountHolderId"];
             current_policies: components["schemas"]["CurrentPolicy"][];
@@ -4428,8 +5785,7 @@ export interface components {
         DataExport: {
             id: components["schemas"]["DataExportId"];
             account_holder_id: components["schemas"]["AccountHolderId"];
-            /** @enum {string} */
-            state: "queued" | "processing" | "ready" | "expired" | "failed";
+            state: components["schemas"]["DataExportState"] | (string & {});
             /** Format: uri */
             signed_url: string | null;
             url_expires_at: components["schemas"]["TimestampUtc"] | null;
@@ -4438,6 +5794,8 @@ export interface components {
             completed_at: components["schemas"]["TimestampUtc"] | null;
             failure_reason: string | null;
         };
+        /** @enum {string} */
+        AccountHolderState: "active" | "held" | "closed" | "closed_uncooperative" | "provisioning_failed";
         AccountHolderAvatarUploadUrl: {
             /** @example image/png */
             content_type: string;
@@ -4480,7 +5838,7 @@ export interface components {
             /** @enum {string} */
             purpose: "operator" | "service_account";
             safe_purpose: ("fund_vault" | "token_control" | "multi_purpose") | null;
-            managed_safe_state: ("deploying" | "active" | "decommissioned") | null;
+            managed_safe_state: (components["schemas"]["TreasuryWalletState"] | null) | (string & {});
             address: string;
             label: string | null;
             managed_safe_id: components["schemas"]["ManagedSafeId"] | null;
@@ -4522,8 +5880,7 @@ export interface components {
             symbol: string;
             name: string;
             decimals: number | null;
-            /** @enum {string} */
-            status: "pending_deploy" | "awaiting_admin_setup" | "active" | "paused" | "deprecated" | "failed_resumable" | "failed_terminal";
+            status: components["schemas"]["CustomerTokenStatus"] | (string & {});
             /**
              * Format: uuid
              * @deprecated
@@ -4534,6 +5891,9 @@ export interface components {
             access_registry_proxy_address: string | null;
             /** @enum {string|null} */
             access_control: "allowlist" | "denylist" | null;
+            access_registry_wire_waiting_on?: components["schemas"]["AccessRegistryWireBlocker"] | null;
+            access_registry_attachment?: components["schemas"]["AccessRegistryAttachment"];
+            admin_safe_address?: string | null;
             created_at: components["schemas"]["TimestampUtc"];
         };
         ExplorableContractsResponse: {
@@ -4617,17 +5977,27 @@ export interface components {
         };
         RwaTokenMetadata: {
             name: string;
+            description?: string | null;
             image?: string | null;
             attributes: {
                 trait_type: string;
                 value: unknown;
                 display_type?: string | null;
             }[];
+            "x-xkova-system"?: {
+                [key: string]: unknown;
+            };
+            "x-xkova-typed"?: {
+                [key: string]: unknown;
+            };
+            /** @enum {string|null} */
+            "x-xkova-lifecycle"?: "burned" | null;
         } & {
             [key: string]: unknown;
         };
         RwaContractMetadata: {
             name: string;
+            description?: string | null;
             image?: string | null;
             external_link?: string | null;
         };
@@ -4661,8 +6031,7 @@ export interface components {
             customer_token_id: components["schemas"]["CustomerTokenId"];
             /** @enum {string} */
             kind: "dividend" | "interest" | "redemption_proceeds" | "royalty" | "capital_return";
-            /** @enum {string} */
-            state: "draft" | "snapshotting" | "funding" | "paying" | "completed" | "failed";
+            state: components["schemas"]["RwaDistributionState"] | (string & {});
             snapshot_block: string;
             payout_token_address: string;
             total_amount_raw: string;
@@ -4733,6 +6102,18 @@ export interface components {
              */
             accessControl?: "allowlist" | "denylist";
         };
+        SafeQueue: {
+            safe_address: string;
+            /** Format: uuid */
+            chain_id: string;
+            on_chain_safe_nonce: number | null;
+            consumed_safe_nonce_floor: number;
+            next_safe_nonce: number;
+            operations: components["schemas"]["SafeQueueOperation"][];
+            transfers: components["schemas"]["SafeQueueTransfer"][];
+            unreserved_safe_nonces: number[];
+            truncated: boolean;
+        };
         MintTokenRequest: {
             /** @example 0x91De3939ffe81F121Dc192ef1419d353100822bB */
             to: string;
@@ -4763,7 +6144,7 @@ export interface components {
             operation_id: components["schemas"]["TokenizationOperationId"];
             safe_tx_hash: string;
             typed_data: components["schemas"]["SafeEip712TypedData"];
-            status: components["schemas"]["TokenizationOperationStatus"];
+            status: components["schemas"]["TokenizationOperationStatus"] | (string & {});
         };
         BurnTokenRequest: {
             /** @example 1000000 */
@@ -4879,10 +6260,8 @@ export interface components {
             operation_id: components["schemas"]["TokenizationOperationId"];
             module_tx_hash: string;
             module_typed_data: components["schemas"]["ModuleTxEip712TypedData"];
-            status: components["schemas"]["TokenizationOperationStatus"];
+            status: components["schemas"]["TokenizationOperationStatus"] | (string & {});
         };
-        /** @example tkop_1A2b3C4d5E6f7G8h9I0jK1 */
-        TokenizationOperationId: string;
         SubmitModuleSignatureRequest: {
             signature: string;
         };
@@ -4894,8 +6273,10 @@ export interface components {
              * @example mint
              * @enum {string}
              */
-            kind: "mint" | "burn" | "recover" | "grant_role" | "revoke_role" | "set_policy" | "set_mint_policy" | "access_list_add" | "access_list_remove" | "policy_mint" | "gasless_relay" | "pause" | "unpause" | "raw_safe_tx";
-            status: components["schemas"]["TokenizationOperationStatus"];
+            kind: "mint" | "burn" | "recover" | "grant_role" | "revoke_role" | "set_policy" | "set_mint_policy" | "access_list_add" | "access_list_remove" | "policy_mint" | "gasless_relay" | "nft_transfer_relay" | "pause" | "unpause" | "raw_safe_tx" | "revoke_policy" | "disable_access_registry";
+            status: components["schemas"]["TokenizationOperationStatus"] | (string & {});
+            available_actions?: components["schemas"]["AvailableActions"];
+            step_plans?: components["schemas"]["StepPlans"];
             to: string | null;
             amount: string | null;
             role: string | null;
@@ -4918,6 +6299,9 @@ export interface components {
             raw_contract: string | null;
             raw_function: string | null;
             raw_args: string[] | null;
+            failure_reason_code: string | null;
+            failure_reason_detail: string | null;
+            failure_retryable: boolean;
             /** Format: date-time */
             created_at: string;
             /** Format: date-time */
@@ -4935,7 +6319,7 @@ export interface components {
         GaslessTransferRequestBuildResponse: {
             operation_id: components["schemas"]["TokenizationOperationId"];
             forward_request_typed_data: components["schemas"]["ForwardRequestEip712TypedData"];
-            status: components["schemas"]["TokenizationOperationStatus"];
+            status: components["schemas"]["TokenizationOperationStatus"] | (string & {});
         };
         GaslessRelayRequest: {
             forwardRequest: components["schemas"]["ForwardRequestBody"];
@@ -4957,6 +6341,8 @@ export interface components {
             signer: string;
             signature: string;
         };
+        /** @enum {string} */
+        FeeScheduleStatus: "draft" | "committed" | "superseded";
         FeeScheduleList: components["schemas"]["CursorPage"] & {
             data?: components["schemas"]["FeeSchedule"][];
         };
@@ -4979,8 +6365,7 @@ export interface components {
             /** Format: uuid */
             tenant_id?: string;
             version?: number;
-            /** @enum {string} */
-            status?: "draft" | "committed" | "superseded";
+            status?: components["schemas"]["FeeScheduleStatus"] | (string & {});
             effective_from?: components["schemas"]["TimestampUtc"] | null;
             effective_to?: components["schemas"]["TimestampUtc"] | null;
             rules?: components["schemas"]["FeeRule"][];
@@ -5002,6 +6387,189 @@ export interface components {
             value?: components["schemas"]["Money"];
             min_amount?: components["schemas"]["Money"] | null;
             max_amount?: components["schemas"]["Money"] | null;
+        };
+        RevenueTreasuryChangeList: {
+            data: components["schemas"]["RevenueTreasuryChange"][];
+        };
+        CreateRevenueChangeRequest: {
+            to_treasury_wallet_id: components["schemas"]["TreasuryWalletId"];
+        };
+        RevenueTreasuryChange: {
+            id: components["schemas"]["RevenueTreasuryChangeId"];
+            from_treasury_wallet_id: components["schemas"]["TreasuryWalletId"];
+            to_treasury_wallet_id: components["schemas"]["TreasuryWalletId"];
+            required_approvals: number;
+            signature_count: number;
+            state: components["schemas"]["RevenueTreasuryChangeState"] | (string & {});
+            signatures: components["schemas"]["RevenueTreasuryChangeSignature"][];
+            signing_context: {
+                [key: string]: unknown;
+            };
+            created_at: components["schemas"]["TimestampUtc"];
+            approved_at: string | null;
+            applied_at: string | null;
+            cancelled_at: string | null;
+            step_plans?: components["schemas"]["StepPlans"];
+        };
+        HeldApproval: {
+            /** @enum {string} */
+            status: "pending_approval";
+            pending_approval_request_id: components["schemas"]["ApprovalRequestId"];
+        };
+        SubmitTreasurySignatureRequest: {
+            signature: string;
+        };
+        TreasuryWalletList: {
+            data?: components["schemas"]["TreasuryWallet"][];
+        };
+        CreateTreasuryWalletRequest: {
+            /** Format: uuid */
+            chain_id: string;
+            name: string;
+            signer_staff_ids: components["schemas"]["StaffId"][];
+            threshold: number;
+            acknowledged_unsafe?: boolean;
+        };
+        TreasuryWallet: {
+            id: components["schemas"]["TreasuryWalletId"];
+            /** Format: uuid */
+            tenant_id: string;
+            /** @deprecated */
+            chain_id: string;
+            chain: components["schemas"]["ChainDescriptor"];
+            address: string;
+            name: string;
+            threshold: number;
+            state: components["schemas"]["TreasuryWalletState"] | (string & {});
+            is_revenue_treasury: boolean;
+            signers: components["schemas"]["TreasurySigner"][];
+            deploy_tx_hash: string | null;
+            created_at: components["schemas"]["TimestampUtc"];
+            updated_at: components["schemas"]["TimestampUtc"];
+        };
+        TreasuryWalletBalances: {
+            treasury_wallet_id: components["schemas"]["TreasuryWalletId"];
+            chain_id: string;
+            balances: components["schemas"]["TreasuryBalance"][];
+            /** Format: date-time */
+            fetched_at: string;
+        };
+        TreasuryTransferList: {
+            data: components["schemas"]["TreasuryTransfer"][];
+            next_cursor: string | null;
+            has_more: boolean;
+        };
+        TreasurySignerList: {
+            data?: components["schemas"]["TreasurySigner"][];
+        };
+        AddTreasurySignerRequest: {
+            staff_id: components["schemas"]["StaffId"];
+        };
+        TreasuryOwnerMgmtDraftResponse: {
+            wallet: components["schemas"]["TreasuryWallet"];
+            draft_transfer_id: components["schemas"]["TreasuryTransferId"];
+        };
+        /** @example stf_1A2b3C4d5E6f7G8h9I0jK1 */
+        StaffId: string;
+        ChangeTreasuryThresholdRequest: {
+            threshold: number;
+            acknowledged_unsafe?: boolean;
+        };
+        /** @example vlt_1A2b3C4d5E6f7G8h9I0jK1 */
+        TreasuryWalletId: string;
+        CreateTreasuryTransferRequest: {
+            to: string;
+            asset_id?: components["schemas"]["TreasurySupportedAssetId"] | components["schemas"]["WorkspaceTreasuryTokenId"];
+            amount: string;
+            memo?: string;
+            counterparty_id?: components["schemas"]["TreasuryCounterpartyId"];
+            tax_classification?: string;
+        };
+        TreasuryTransfer: {
+            id: components["schemas"]["TreasuryTransferId"];
+            treasury_wallet_id: components["schemas"]["TreasuryWalletId"];
+            chain: components["schemas"]["ChainDescriptor"];
+            initiated_by_staff_id: components["schemas"]["StaffId"];
+            kind: components["schemas"]["TreasuryTransferKind"];
+            to_address: string;
+            asset_token_address: string | null;
+            amount: string | null;
+            safe_nonce: string;
+            safe_tx_hash: string;
+            state: components["schemas"]["TreasuryTransferState"] | (string & {});
+            available_actions?: components["schemas"]["AvailableActions"];
+            step_plans?: components["schemas"]["StepPlans"];
+            memo?: string | null;
+            tax_classification?: string | null;
+            counterparty_id?: components["schemas"]["TreasuryCounterpartyId"] | null;
+            signatures: components["schemas"]["TreasuryTransferSignature"][];
+            threshold: number;
+            threshold_met: boolean;
+            signing_context?: components["schemas"]["TreasuryTransferSigningContext"] | null;
+            execute_tx_hash: string | null;
+            failure_reason_code: string | null;
+            failure_reason_detail: string | null;
+            failure_retryable: boolean;
+            created_at: components["schemas"]["TimestampUtc"];
+            /** Format: date-time */
+            executed_at: string | null;
+            /** Format: date-time */
+            confirmed_at: string | null;
+        };
+        SubmitTransferSignatureRequest: {
+            signature: string;
+        };
+        TreasuryCounterpartyList: components["schemas"]["CursorPage"] & {
+            data?: components["schemas"]["TreasuryCounterparty"][];
+        };
+        CreateCounterpartyRequest: {
+            display_name: string;
+            legal_name?: string;
+            tax_id?: string;
+            /** @enum {string} */
+            tax_id_type?: "ein" | "ssn" | "foreign" | "none";
+            classification_default?: string;
+        };
+        TreasuryCounterparty: {
+            id: components["schemas"]["TreasuryCounterpartyId"];
+            display_name: string;
+            legal_name: string | null;
+            tax_id: string | null;
+            /** @enum {string} */
+            tax_id_type: "ein" | "ssn" | "foreign" | "none";
+            classification_default: string | null;
+            addresses: components["schemas"]["TreasuryCounterpartyAddress"][];
+            created_at: components["schemas"]["TimestampUtc"];
+            updated_at: components["schemas"]["TimestampUtc"];
+        };
+        UpdateCounterpartyRequest: {
+            display_name?: string;
+            legal_name?: string;
+            tax_id?: string;
+            /** @enum {string} */
+            tax_id_type?: "ein" | "ssn" | "foreign" | "none";
+            classification_default?: string;
+        };
+        AddCounterpartyAddressRequest: {
+            chain_id: string;
+            address: string;
+        };
+        TreasuryCounterpartyAddress: {
+            id: components["schemas"]["TreasuryCounterpartyAddressId"];
+            chain_id: string;
+            address: string;
+            added_at: components["schemas"]["TimestampUtc"];
+        };
+        /** @example tca_1A2b3C4d5E6f7G8h9I0jK1 */
+        TreasuryCounterpartyAddressId: string;
+        Tax1099SummaryResponse: {
+            year: number;
+            counterparties: components["schemas"]["Tax1099SummaryRow"][];
+        };
+        /** @example tcp_1A2b3C4d5E6f7G8h9I0jK1 */
+        TreasuryCounterpartyId: string;
+        TreasuryAssetList: {
+            data?: components["schemas"]["TreasuryAsset"][];
         };
         Chain: {
             /** Format: uuid */
@@ -5025,6 +6593,8 @@ export interface components {
             code_challenge_method: "S256";
         };
         MemberAuthHostedAuthorizationStart: {
+            /** Format: uri */
+            hosted_origin: string;
             /** Format: uri */
             authorization_url: string;
             expires_at: components["schemas"]["TimestampUtc"];
@@ -5055,8 +6625,11 @@ export interface components {
             code_challenge: string;
             /** @enum {string} */
             code_challenge_method: "S256";
+            /** @enum {string} */
+            presentation?: "redirect" | "embedded" | "in_page";
+            include?: "step_plan"[];
         };
-        MemberActionAuthorizationStart: components["schemas"]["MemberActionHostedAuthorizationStart"] | components["schemas"]["MemberActionExternalAuthorizationStart"];
+        MemberActionAuthorizationStart: components["schemas"]["MemberActionHostedAuthorizationStart"] | components["schemas"]["MemberActionEmbeddedAuthorizationStart"] | components["schemas"]["MemberActionExternalAuthorizationStart"] | components["schemas"]["MemberActionInPageStart"];
         MemberActionExternalCompletionRequest: {
             action_token: string;
             provider_proof: string;
@@ -5067,8 +6640,167 @@ export interface components {
             signing_url: string;
             expires_at: components["schemas"]["TimestampUtc"];
         };
+        MemberActionInPageConfirmationOptionsRequest: {
+            frame_key_thumbprint: string;
+        };
+        MemberActionInPagePasskeyReady: {
+            /** @enum {string} */
+            kind: "passkey";
+            /** @enum {string} */
+            passkey_status: "ready";
+            ceremony_token: string;
+            public_key: {
+                [key: string]: unknown;
+            };
+        };
+        MemberActionInPageStepUp: {
+            /** @enum {string} */
+            kind: "institution_step_up";
+            nonce: string;
+        };
+        MemberActionInPageConfirmRequest: {
+            ceremony_token: string;
+            credential: {
+                [key: string]: unknown;
+            };
+        } | {
+            id_token: string;
+            state: string;
+            code_verifier: string;
+        };
+        MemberActionInPageSigningTarget: {
+            signing: {
+                frame_id: string;
+                nonce: string;
+                /** Format: uri */
+                frame_url: string;
+                /** Format: uri */
+                frame_origin: string;
+                /** Format: date-time */
+                expires_at: string;
+            };
+        };
+        MemberExperienceApplication: {
+            /** Format: uuid */
+            application_id: string;
+            /** @enum {string} */
+            experience: "independent" | "developer" | "bank";
+            /** @enum {string} */
+            sign_in: "xkova_hosted" | "oidc" | "signed_launch";
+            /** @enum {string} */
+            confirmation_proof: "customer_passkey" | "institution_step_up";
+            /** Format: uri */
+            site_origin: string | null;
+            passkey_rp_id: string | null;
+            branding: components["schemas"]["MemberExperienceBranding"];
+            config_version: number;
+        };
+        MemberPasskeyEnrolmentOptionsRequest: {
+            /** @enum {string} */
+            purpose: "first_action" | "recovery_session";
+            browser_origin: string;
+        };
+        MemberPasskeyEnrolmentOptions: {
+            /** Format: uuid */
+            ceremony_id: string;
+            ceremony_token: string;
+            public_key: {
+                [key: string]: unknown;
+            };
+            replaces: components["schemas"]["MemberPasskeyReplaces"] | null;
+            /** Format: date-time */
+            expires_at: string;
+        };
+        MemberPasskeyEnrolmentVerifyRequest: {
+            ceremony_token: string;
+            credential: {
+                [key: string]: unknown;
+            };
+            display_name?: string;
+        };
+        MemberPasskeyEnrolmentResult: {
+            passkey: components["schemas"]["MemberPasskeyView"];
+            replaced_previous: boolean;
+        };
+        MemberPasskeyView: {
+            /** Format: uuid */
+            id: string;
+            display_name: string;
+            backup_eligible: boolean;
+            backup_state: boolean;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            last_used_at: string | null;
+        };
+        MemberExperienceSignInEmailCodeRequest: {
+            /** Format: email */
+            email: string;
+            browser_origin: string;
+            flow_token?: string;
+        };
+        MemberExperienceSignInCodeSent: {
+            flow_token: string;
+            code_length: number;
+            /** Format: date-time */
+            resend_after: string;
+            /** Format: date-time */
+            expires_at: string;
+        };
+        MemberExperienceSignInVerifyCodeRequest: {
+            flow_token: string;
+            code: string;
+        };
+        MemberExperienceSignInSetupRequired: {
+            /** @enum {string} */
+            status: "passkey_setup_required";
+            is_recovery: boolean;
+            setup: {
+                ceremony_token: string;
+                public_key: {
+                    [key: string]: unknown;
+                };
+                replaces: components["schemas"]["MemberPasskeyReplaces"] | null;
+                /** Format: date-time */
+                expires_at: string;
+            };
+        };
+        MemberExperienceSignInPasskeySetupRequest: {
+            flow_token: string;
+            ceremony_token: string;
+            credential: {
+                [key: string]: unknown;
+            };
+            display_name?: string;
+        };
+        MemberExperienceSignInResult: {
+            /** @enum {string} */
+            status: "signed_in";
+            session: components["schemas"]["MemberAuthSessionMaterial"] & {
+                /** @enum {string} */
+                authentication_method: "provider" | "application_passkey";
+            };
+            wallet_ready: boolean;
+        };
+        MemberExperienceSignInPasskeyOptionsRequest: {
+            browser_origin: string;
+        };
+        MemberExperienceSignInPasskeyOptions: {
+            ceremony_token: string;
+            public_key: {
+                [key: string]: unknown;
+            };
+            /** Format: date-time */
+            expires_at: string;
+        };
+        MemberExperienceSignInPasskeyVerifyRequest: {
+            ceremony_token: string;
+            credential: {
+                [key: string]: unknown;
+            };
+        };
         AccountCenterHandoffStartRequest: {
-            intent: components["schemas"]["AccountCenterIntent"];
+            intent: components["schemas"]["AccountCenterHandoffStartIntent"];
             origin: string;
             /** Format: uri */
             return_uri: string;
@@ -5080,6 +6812,8 @@ export interface components {
         AccountCenterHandoffStart: {
             /** Format: uri */
             handoff_url: string;
+            /** Format: uri */
+            hosted_origin: string;
             expires_at: components["schemas"]["TimestampUtc"];
         };
         AccountCenterHandoffExchange: {
@@ -5130,6 +6864,22 @@ export interface components {
             expires_at: components["schemas"]["TimestampUtc"];
             action_readiness: components["schemas"]["MemberActionReadiness"];
         };
+        ExternalMemberEnrollment: {
+            publishable_key: string;
+            application_config_version: number;
+            external_sub: string;
+            /** Format: email */
+            email?: string;
+        };
+        ExternalMemberEnrollmentResult: {
+            account_holder_id: components["schemas"]["AccountHolderId"];
+            /** Format: uuid */
+            application_id: string;
+            publishable_key: string;
+            application_config_version: number;
+            provider_namespace: string;
+            created: boolean;
+        };
         MemberAuthApplicationSummary: {
             /** Format: uuid */
             id: string;
@@ -5142,10 +6892,18 @@ export interface components {
             name: string;
             /** @enum {string} */
             provider_kind: "xkova_hosted" | "oidc" | "signed_launch";
+            provider_namespace: string;
+            /** Format: uri */
+            issuer: string | null;
+            audience: string | null;
+            /** Format: uri */
+            jwks_uri: string | null;
+            allowed_jwt_algorithms: ("RS256" | "PS256" | "ES256" | "EdDSA")[];
+            /** @enum {string} */
+            proof_binding_mode: "authorization_nonce" | "server_assertion_jti";
             enrollment_mode: components["schemas"]["MemberAuthEnrollmentMode"];
             is_default: boolean;
-            /** @enum {string} */
-            status: "active" | "principal_disabled";
+            status: components["schemas"]["MemberAuthApplicationStatus"];
             config_version: number;
             session_policy_version: number;
             max_auth_age_seconds: number;
@@ -5231,14 +6989,23 @@ export interface components {
             created_at: components["schemas"]["TimestampUtc"];
             updated_at: components["schemas"]["TimestampUtc"];
         };
+        MemberAuthEmbeddingSettings: {
+            /** Format: uuid */
+            application_id: string;
+            /** @enum {string} */
+            embedded_presentation: "disabled" | "enabled";
+            /** @enum {string} */
+            approval_window: "drawer" | "separate_window";
+            embedding_origins: components["schemas"]["MemberAuthEmbeddingOriginEntry"][];
+            config_version: number;
+        };
         RwaAssetSchemaSummary: {
             /** Format: uuid */
             asset_schema_id: string;
             schema_key: string;
             display_name: string;
             latest_version: number | null;
-            /** @enum {string|null} */
-            latest_status: "draft" | "published" | null;
+            latest_status: (components["schemas"]["RwaAssetSchemaVersionStatus"] | null) | (string & {});
             has_draft: boolean;
             /** Format: date-time */
             created_at: string;
@@ -5282,8 +7049,7 @@ export interface components {
                 /** Format: uuid */
                 version_id: string;
                 version: number;
-                /** @enum {string} */
-                status: "draft" | "published" | "retired";
+                status: components["schemas"]["RwaAssetSchemaVersionStatus"] | (string & {});
                 compiled_json_schema: {
                     [key: string]: unknown;
                 };
@@ -5299,6 +7065,8 @@ export interface components {
         CustomerTokenId: string;
         /** @example rbd_1A2b3C4d5E6f7G8h9I0jK1 */
         SchemaRebindId: string;
+        /** @enum {string} */
+        RwaSchemaRebindStatus: "proposed" | "dry_run_passed" | "dry_run_failed" | "attested" | "committed" | "failed";
         RwaAttesterView: {
             id: components["schemas"]["RwaAttesterId"];
             customer_token_id: string | null;
@@ -5357,9 +7125,191 @@ export interface components {
             }[];
             /** Format: date-time */
             created_at: string;
+            available_actions?: components["schemas"]["AvailableActions"];
         };
         /** @example cact_1A2b3C4d5E6f7G8h9I0jK1 */
         CorporateActionId: string;
+        TreasuryNftHoldingsResponse: {
+            data: components["schemas"]["TreasuryNftHolding"][];
+            next_cursor: string | null;
+            has_more: boolean;
+        };
+        WorkforceBeginRequest: {
+            /** Format: uri */
+            browser_origin: string;
+            /** Format: uri */
+            redirect_uri: string;
+            code_challenge: string;
+            /** @enum {string} */
+            code_challenge_method: "S256";
+        };
+        WorkforceTransaction: {
+            /** Format: uuid */
+            transaction_id: string;
+            nonce: string;
+            /** Format: date-time */
+            expires_at: string;
+            issuer: string;
+            audience: string;
+            authorization_endpoint: string;
+            config_version: number;
+            session_policy_version: number;
+            max_auth_age_seconds: number;
+            required_acr_values: string[];
+        };
+        WorkforceExchangeRequest: {
+            /** Format: uuid */
+            transaction_id: string;
+            nonce: string;
+            proof_token: string;
+            exchange_attempt_id: string;
+        };
+        WorkforceSessionMaterial: {
+            session_token: string;
+            refresh_token: string;
+            refresh_attempt_token: string;
+            session: components["schemas"]["WorkforceSession"];
+        };
+        WorkforceSession: {
+            /** Format: uuid */
+            session_id: string;
+            /** Format: uuid */
+            application_id: string;
+            staff_id: components["schemas"]["StaffId"];
+            /** Format: uuid */
+            person_id: string;
+            /** Format: uuid */
+            tenant_id: string;
+            /** Format: uuid */
+            workspace_id: string;
+            provider_namespace: string;
+            provider_subject: string;
+            roles: string[];
+            scopes: string[];
+            resource_grants: components["schemas"]["WorkforceResourceGrants"];
+            creation_operations: components["schemas"]["WorkforceCreationOperation"][];
+            action_authorization_enabled: boolean;
+            /** Format: date-time */
+            expires_at: string;
+            /** Format: date-time */
+            absolute_expires_at: string;
+        };
+        WorkforceRefreshRequest: {
+            refresh_token: string;
+            refresh_attempt_token: string;
+        };
+        WorkforceSignOutRequest: {
+            session_token: string;
+        };
+        WorkforceApplicationStatus: {
+            /** Format: uuid */
+            application_id: string;
+            name: string;
+            /** Format: uuid */
+            workspace_id: string;
+            /** @enum {string} */
+            workspace_mode: "sandbox" | "production";
+            /** @constant */
+            ready: true;
+        };
+        WorkforceActionChallenge: {
+            nonce: string;
+            issuer: string;
+            audience: string;
+            authorization_endpoint: string;
+            max_auth_age_seconds: number;
+            required_acr_values: string[];
+            required_amr_values: string[];
+            /** Format: date-time */
+            expires_at: string;
+            review: {
+                [key: string]: unknown;
+            };
+            review_digest: string;
+        };
+        WorkforceActionProofRequest: {
+            nonce: string;
+            proof_token: string;
+        };
+        WorkforceActionGrant: {
+            grant_token: string;
+            /** Format: date-time */
+            expires_at: string;
+        };
+        StaffMpcWalletList: {
+            data?: components["schemas"]["StaffMpcWallet"][];
+        };
+        WorkforceWalletRegistrationRequest: {
+            /** Format: uuid */
+            hosted_action_id: string;
+        };
+        StaffMpcWallet: {
+            id: components["schemas"]["StaffMpcWalletId"];
+            staff_id: components["schemas"]["StaffId"];
+            address: string | null;
+            state: components["schemas"]["StaffMpcWalletState"] | (string & {});
+            provider_resolution: components["schemas"]["StaffMpcWalletProviderResolution"] | (string & {});
+            created_at: components["schemas"]["TimestampUtc"];
+            updated_at: components["schemas"]["TimestampUtc"];
+        };
+        WorkforceWalletSigningRequest: {
+            /** @enum {string} */
+            purpose: "treasury" | "rwa_tokenization";
+            /** @enum {string} */
+            resource_type: "treasury_transfer" | "tokenization_operation";
+            resource_id: components["schemas"]["TreasuryTransferId"] | components["schemas"]["TokenizationOperationId"];
+            /** @enum {string} */
+            action: "sign";
+            expected_safe_tx_hash: string;
+            expected_safe_nonce: string;
+            token_id?: components["schemas"]["CustomerTokenId"];
+            review: {
+                domain: {
+                    chainId: number;
+                    verifyingContract: string;
+                };
+                message: {
+                    to: string;
+                    value: string;
+                    data: string;
+                    /** @enum {integer} */
+                    operation: 0 | 1;
+                    safeTxGas: string;
+                    baseGas: string;
+                    gasPrice: string;
+                    gasToken: string;
+                    refundReceiver: string;
+                    nonce: string;
+                };
+            };
+        };
+        WorkforceHostedWalletStatus: {
+            status: components["schemas"]["WorkforceHostedCeremonyState"] | (string & {});
+        };
+        /** @enum {string} */
+        WorkforceRequestOperation: "treasury.wallet.create" | "tokenization.control_safe.create" | "tokenization.erc20.deploy" | "tokenization.erc721.deploy" | "tokenization.erc1155.deploy" | "treasury.signer.add" | "treasury.signer.remove" | "treasury.threshold.change" | "treasury.revenue.designate";
+        /** @enum {string} */
+        WorkforceRequestState: "reserved" | "held" | "committed";
+        /** @example areq_1A2b3C4d5E6f7G8h9I0jK1 */
+        ApprovalRequestId: string;
+        /** @example trf_1A2b3C4d5E6f7G8h9I0jK1 */
+        TreasuryTransferId: string;
+        ValidationFailedError: components["schemas"]["ErrorResponse"] & {
+            /** @constant */
+            code: "validation_failed";
+            details: components["schemas"]["ValidationFailedDetails"];
+        };
+        LogoUploadLimits: {
+            /** @example 5242880 */
+            max_bytes: number;
+            /** @example 4096 */
+            max_width: number;
+            /** @example 4096 */
+            max_height: number;
+            /** @example 32000000 */
+            max_total_frame_pixels: number;
+            content_types: ("image/png" | "image/jpeg" | "image/webp" | "image/gif")[];
+        };
         TenantBrandingTheme: {
             brand_name: string | null;
             legal_name: string | null;
@@ -5390,6 +7340,8 @@ export interface components {
                 possessive?: string;
             } | null;
         };
+        /** @enum {string} */
+        EmailDomainStatus: "not_started" | "pending" | "verified" | "failed" | "temporary_failure";
         EmailDnsRecord: {
             record: string;
             name: string;
@@ -5401,6 +7353,10 @@ export interface components {
         };
         /** @example prt_1A2b3C4d5E6f7G8h9I0jK1 */
         PartnerId: string;
+        /** @enum {string} */
+        TenantStatus: "provisioning" | "active" | "read_only" | "suspended";
+        /** @enum {string} */
+        WorkspaceStatus: "pending_setup" | "active" | "archived";
         /** @enum {string} */
         OnboardingIntent: "move_money" | "create_token" | "explore";
         WorkspaceToken: {
@@ -5426,10 +7382,8 @@ export interface components {
             /** @enum {string} */
             permit_strategy: "eip2612" | "permit2" | "none";
             certification: {
-                /** @enum {string|null} */
-                direct_send: "uncertified" | "certified" | "stale" | "revoked" | null;
-                /** @enum {string|null} */
-                escrow: "uncertified" | "certified" | "stale" | "revoked" | null;
+                direct_send: (components["schemas"]["CertifiedFlowStatus"] | null) | (string & {});
+                escrow: (components["schemas"]["CertifiedFlowStatus"] | null) | (string & {});
             };
         };
         CursorPage: {
@@ -5462,6 +7416,7 @@ export interface components {
             domain?: string;
             version?: string;
             sensitive?: boolean;
+            description?: string;
             example_payload?: {
                 [key: string]: unknown;
             };
@@ -5469,10 +7424,10 @@ export interface components {
         };
         /** @example igw_1A2b3C4d5E6f7G8h9I0jK1 */
         IntegrationGatewayId: string;
-        /** @example stf_1A2b3C4d5E6f7G8h9I0jK1 */
-        StaffId: string;
-        /** @example areq_1A2b3C4d5E6f7G8h9I0jK1 */
-        ApprovalRequestId: string;
+        /** @enum {string} */
+        IntegrationGatewayStatus: "registered" | "active" | "disabled";
+        /** @enum {string} */
+        GatewayConformanceStatus: "unknown" | "passing" | "failing";
         GatewayEvent: {
             /** Format: uuid */
             id?: string;
@@ -5494,12 +7449,16 @@ export interface components {
             is_testnet: boolean;
             native_symbol: string;
         };
+        /** @enum {string} */
+        WalletState: "active" | "decommissioned";
+        /** @enum {string} */
+        WalletMonitoringStatus: "pending_live" | "catching_up" | "ready" | "halted";
         WalletTransactionSummary: {
             id: components["schemas"]["WalletId"];
             /** Format: uuid */
             tenant_id?: string;
             status: string;
-            status_canonical: components["schemas"]["StatusCanonical"];
+            status_canonical: components["schemas"]["StatusCanonical"] | (string & {});
             gross_amount: components["schemas"]["Money"];
             net_amount: components["schemas"]["Money"];
             token_symbol?: string;
@@ -5533,10 +7492,17 @@ export interface components {
             user_op_hash?: string | null;
             counterparty?: string | null;
         };
+        DataFreshness: {
+            chain_id: number;
+            through_block: string | null;
+        };
         /** @example cnt_1A2b3C4d5E6f7G8h9I0jK1 */
         ContactId: string;
         /** @example fnd_1A2b3C4d5E6f7G8h9I0jK1 */
         FundingRequestId: string;
+        /** @enum {string} */
+        FundingRequestState: "pending_compliance" | "pending_issuance" | "settled" | "failed";
+        AvailableActions: ("compliance_refund_retry" | "compliance_refund_abandon" | "compliance_approve" | "compliance_reject" | "abort" | "wallet_provisioning_retry" | "payment_cancel" | "payment_flag" | "payment_retry" | "payment_confirm" | "payment_force_cancel" | "treasury_transfer_sign" | "treasury_transfer_execute" | "treasury_transfer_cancel" | "approval_attest" | "approval_cancel" | "approval_reject" | "tokenization_operation_cancel" | "verification_approve" | "verification_reject" | "case_investigate" | "case_file_sar" | "case_escalate" | "case_close" | "fiat_payout_record")[];
         ChainRef: {
             /** @enum {string} */
             kind: "evm";
@@ -5549,17 +7515,23 @@ export interface components {
         };
         /** @example ofr_1A2b3C4d5E6f7G8h9I0jK1 */
         OffRampRequestId: string;
+        /** @enum {string} */
+        OffRampRequestState: "pending_compliance" | "pending_burn" | "awaiting_institution_credit" | "settled" | "failed" | "fiat_owed";
         /** @example pay_1A2b3C4d5E6f7G8h9I0jK1 */
         PaymentId: string;
         /** @example cas_1A2b3C4d5E6f7G8h9I0jK1 */
         ComplianceCaseId: string;
+        /** @enum {string} */
+        PaymentStatus: "pending_quote" | "pending_compliance" | "pending_approval" | "pending_confirm" | "pending_sign" | "submission_pending" | "submission_unknown" | "on_chain_pending" | "confirmed" | "reorg_detected" | "blocked" | "failed" | "cancelled";
+        /** @enum {string} */
+        RecipientNotificationStatus: "queued" | "sent" | "failed" | "cancelled";
         PaymentEvent: {
             id?: components["schemas"]["PaymentId"];
             from_state?: string | null;
             to_state?: string;
             occurred_at?: components["schemas"]["TimestampUtc"];
             /** @enum {string} */
-            source?: "system" | "staff" | "provider" | "indexer";
+            source?: "system" | "api" | "staff" | "provider" | "indexer";
             detail?: Record<string, never> | null;
             correlation_id?: components["schemas"]["CorrelationId"];
         };
@@ -5587,7 +7559,7 @@ export interface components {
             /** @enum {string} */
             kind: "direct" | "escrow";
             status: string;
-            status_canonical: components["schemas"]["StatusCanonical"];
+            status_canonical: components["schemas"]["StatusCanonical"] | (string & {});
             channel: string;
             amount: components["schemas"]["Money"];
             net_amount: components["schemas"]["Money"];
@@ -5600,8 +7572,7 @@ export interface components {
             failure_reason_code?: string | null;
             created_at: components["schemas"]["TimestampUtc"];
             finalized_at?: components["schemas"]["TimestampUtc"] | null;
-            /** @enum {string|null} */
-            claim_state?: "pending" | "claimed" | "cancelled" | "expired" | null;
+            claim_state?: (components["schemas"]["EscrowState"] | null) | (string & {});
             /** @enum {string|null} */
             claim_path?: "external_wallet" | "wait" | null;
             on_chain_payment_id?: string | null;
@@ -5609,20 +7580,33 @@ export interface components {
         };
         /** @example pyr_1A2b3C4d5E6f7G8h9I0jK1 */
         PaymentRequestId: string;
+        /** @enum {string} */
+        TierUpliftStatus: "not_requested" | "pending" | "passed" | "failed";
+        /** @enum {string} */
+        MerchantRoleState: "none" | "pending_review" | "approved" | "rejected" | "revoked";
+        /** @enum {string} */
+        MemberProductEnrollmentStatus: "not_opened" | "setup_required" | "opening" | "active" | "requires_review";
+        /** @enum {string} */
+        SandboxMemberCreditStatus: "pending" | "submitted" | "settled" | "requires_review";
         AccountHolderSelfBalanceEntry: {
             wallet_id: components["schemas"]["WalletId"] | null;
             wallet_address: string;
             chain_id: number;
             token_address: string;
+            /** @enum {string} */
+            token_standard: "external_erc20" | "erc20" | "erc721" | "erc1155";
+            token_id: string | null;
             token_symbol: string | null;
             decimals: number | null;
             balance: string;
             last_updated_block: string;
         };
+        /** @enum {string} */
+        MemberPaymentRecoveryState: "awaiting_approval" | "approval_expired" | "on_hold" | "processing" | "completed" | "cancelled" | "failed";
         AccountHolderSelfTransaction: {
             payment_id: components["schemas"]["PaymentId"];
             status: string;
-            status_canonical: components["schemas"]["StatusCanonical"];
+            status_canonical: components["schemas"]["StatusCanonical"] | (string & {});
             /** @enum {string} */
             direction: "sent" | "received";
             gross_amount: components["schemas"]["Money"];
@@ -5667,10 +7651,12 @@ export interface components {
         };
         /** @example dex_1A2b3C4d5E6f7G8h9I0jK1 */
         DataExportId: string;
+        /** @enum {string} */
+        DataExportState: "queued" | "processing" | "ready" | "expired" | "failed";
+        /** @enum {string} */
+        TreasuryWalletState: "deploying" | "active" | "decommissioned";
         /** @example msf_1A2b3C4d5E6f7G8h9I0jK1 */
         ManagedSafeId: string;
-        /** @example vlt_1A2b3C4d5E6f7G8h9I0jK1 */
-        TreasuryWalletId: string;
         AuthorityRoleAssignment: {
             /** @example MINTER_ROLE */
             role: string;
@@ -5678,13 +7664,28 @@ export interface components {
             /** Format: date-time */
             granted_at: string;
         };
+        /** @enum {string} */
+        CustomerTokenStatus: "pending_deploy" | "awaiting_admin_setup" | "active" | "paused" | "deprecated" | "failed_resumable" | "failed_terminal";
+        AccessRegistryWireBlocker: {
+            operation_id: components["schemas"]["TokenizationOperationId"] | null;
+            customer_token_id: components["schemas"]["CustomerTokenId"] | null;
+            kind: string | null;
+            transfer_id: components["schemas"]["TreasuryTransferId"] | null;
+            vault_id: components["schemas"]["TreasuryWalletId"] | null;
+            safe_nonce: number;
+        };
+        AccessRegistryAttachment: {
+            /** @enum {string} */
+            state: "not_applicable" | "awaiting_wire" | "pending" | "attached" | "failed" | "cancelled";
+            operation_id: components["schemas"]["TokenizationOperationId"] | null;
+        };
         ExplorableContract: {
             /** @enum {string} */
             kind: "token" | "access_registry" | "roles_modifier";
             /** @example 0x91De3939ffe81F121Dc192ef1419d353100822bB */
             address: string;
             /** @enum {string} */
-            abi_name: "ERC20XGasless" | "AccessRegistry" | "Roles";
+            abi_name: "ERC20XGasless" | "ERC721XGasless" | "ERC1155XGasless" | "AccessRegistry" | "Roles";
         };
         CapTableHolder: {
             holder_address: string;
@@ -5698,16 +7699,36 @@ export interface components {
             holder_address: string;
             balance: string;
         };
-        /** @example trf_1A2b3C4d5E6f7G8h9I0jK1 */
-        TreasuryTransferId: string;
+        /** @enum {string} */
+        RwaDistributionState: "draft" | "snapshotting" | "funding" | "paying" | "completed" | "failed";
         DistributionPayout: {
             holder_address: string;
             holder_balance_raw: string;
             amount_raw: string;
-            /** @enum {string} */
-            state: "pending" | "relayed" | "settled" | "failed";
+            state: components["schemas"]["DistributionPayoutState"] | (string & {});
             /** @enum {integer|null} */
             on_chain_tx_status: 0 | 1 | null;
+        };
+        SafeQueueOperation: {
+            operation_id: components["schemas"]["TokenizationOperationId"];
+            customer_token_id: components["schemas"]["CustomerTokenId"] | null;
+            kind: string;
+            /** @enum {string} */
+            status: "pending_sign" | "submission_pending" | "relayed";
+            safe_nonce: number;
+            submitted: boolean;
+            stale: boolean;
+            blocking: boolean;
+        };
+        SafeQueueTransfer: {
+            transfer_id: components["schemas"]["TreasuryTransferId"];
+            vault_id: components["schemas"]["TreasuryWalletId"];
+            kind: string;
+            /** @enum {string} */
+            state: "drafted" | "partially_signed" | "ready_to_execute" | "submission_pending" | "submitted";
+            safe_nonce: number;
+            stale: boolean;
+            blocking: boolean;
         };
         SafeEip712TypedData: {
             types: {
@@ -5764,6 +7785,9 @@ export interface components {
                 salt: string;
             };
         };
+        StepPlans: {
+            [key: string]: components["schemas"]["StepPlan"];
+        };
         TokenizationOperationSignature: {
             signer: string;
             /** Format: date-time */
@@ -5810,6 +7834,63 @@ export interface components {
         FeeScheduleTxType: "p2p_send" | "external_send" | "escrow_claim" | "ecommerce_payment";
         /** @example fsc_1A2b3C4d5E6f7G8h9I0jK1 */
         FeeScheduleId: string;
+        /** @example rtc_1A2b3C4d5E6f7G8h9I0jK1 */
+        RevenueTreasuryChangeId: string;
+        /** @enum {string} */
+        RevenueTreasuryChangeState: "open" | "partially_approved" | "ready_to_apply" | "applied" | "cancelled";
+        RevenueTreasuryChangeSignature: {
+            signer_staff_id: components["schemas"]["StaffId"];
+            signed_at: components["schemas"]["TimestampUtc"];
+        };
+        TreasurySigner: {
+            id: components["schemas"]["TreasurySignerId"];
+            staff_id: components["schemas"]["StaffId"];
+            state: components["schemas"]["TreasurySignerState"] | (string & {});
+            added_at: components["schemas"]["TimestampUtc"];
+            added_by_staff_id: components["schemas"]["StaffId"];
+        };
+        TreasuryBalance: {
+            asset_id: components["schemas"]["TreasurySupportedAssetId"] | components["schemas"]["WorkspaceTreasuryTokenId"] | "native";
+            symbol: string;
+            decimals: number;
+            raw: string;
+            formatted: string;
+            available: boolean;
+        };
+        /** @example tsa_1A2b3C4d5E6f7G8h9I0jK1 */
+        TreasurySupportedAssetId: string;
+        /** @example wtt_1A2b3C4d5E6f7G8h9I0jK1 */
+        WorkspaceTreasuryTokenId: string;
+        /** @enum {string} */
+        TreasuryTransferKind: "transfer" | "add_signer" | "remove_signer" | "change_threshold" | "distribution" | "nft_transfer";
+        /** @enum {string} */
+        TreasuryTransferState: "drafted" | "partially_signed" | "ready_to_execute" | "submission_pending" | "submitted" | "confirmed" | "failed" | "cancelled";
+        TreasuryTransferSignature: {
+            signer_staff_id: components["schemas"]["StaffId"];
+            signer_address: string;
+            signed_at: components["schemas"]["TimestampUtc"];
+        };
+        TreasuryTransferSigningContext: {
+            eip712_typed_data: components["schemas"]["SafeEip712TypedData"];
+            signers_pending: components["schemas"]["StaffId"][];
+            signers_signed: components["schemas"]["StaffId"][];
+        };
+        Tax1099SummaryRow: {
+            counterparty_id: components["schemas"]["TreasuryCounterpartyId"];
+            display_name: string;
+            total_usd: string;
+            transactions_count: number;
+        };
+        TreasuryAsset: {
+            id: components["schemas"]["TreasurySupportedAssetId"] | components["schemas"]["WorkspaceTreasuryTokenId"];
+            chain_id: string;
+            token_address: string | null;
+            symbol: string;
+            name: string;
+            decimals: number;
+            is_stable: boolean;
+            added_at: components["schemas"]["TimestampUtc"];
+        };
         MemberAuthOperationAttemptToken: string;
         MemberAuthSummary: {
             account_holder_id: components["schemas"]["AccountHolderId"];
@@ -5820,21 +7901,37 @@ export interface components {
         /** @enum {string} */
         MemberActionName: "sign" | "create" | "cancel" | "attest";
         MemberActionHostedAuthorizationStart: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            authorization_method: "MemberActionHostedAuthorizationStart";
+            /** @enum {string} */
+            authorization_method: "hosted_passkey" | "xkova_webauthn";
             /** Format: uri */
             authorization_url: string;
             expires_at: components["schemas"]["TimestampUtc"];
+            /** @enum {string} */
+            presentation?: "redirect";
+            presentation_reason?: components["schemas"]["MemberActionPresentationReason"];
+            step_plan?: components["schemas"]["StepPlan"];
+        };
+        MemberActionEmbeddedAuthorizationStart: {
+            /** @enum {string} */
+            authorization_method: "hosted_passkey" | "xkova_webauthn";
+            /** @enum {string} */
+            presentation: "embedded";
+            /** Format: uri */
+            authorization_url: string;
+            frame_origins: string[];
+            frame_nonce: string;
+            resource: {
+                type: components["schemas"]["MemberActionResourceType"];
+                id: components["schemas"]["PaymentId"] | components["schemas"]["EscrowId"] | components["schemas"]["ApprovalRequestId"];
+            };
+            expires_at: components["schemas"]["TimestampUtc"];
+            /** @enum {string} */
+            approval_tap?: "frame";
+            step_plan?: components["schemas"]["StepPlan"];
         };
         MemberActionExternalAuthorizationStart: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            authorization_method: "MemberActionExternalAuthorizationStart";
+            /** @enum {string} */
+            authorization_method: "external_oidc";
             action_token: string;
             nonce: string;
             /** Format: uri */
@@ -5844,12 +7941,48 @@ export interface components {
             required_acr_values: string[];
             required_amr_values: string[];
             expires_at: components["schemas"]["TimestampUtc"];
+            /** @enum {string} */
+            presentation?: "redirect";
+            presentation_reason?: components["schemas"]["MemberActionPresentationReason"];
+            step_plan?: components["schemas"]["StepPlan"];
+        };
+        MemberActionInPageStart: {
+            /** @enum {string} */
+            presentation: "in_page";
+            /** Format: uuid */
+            action_id: string;
+            /** @enum {string} */
+            authorization_method: "customer_passkey" | "institution_step_up";
+            review: {
+                [key: string]: unknown;
+            };
+            review_digest: string;
+            review_display: components["schemas"]["MemberActionReviewDisplay"];
+            confirmation: components["schemas"]["MemberActionInPagePasskeyStatus"] | components["schemas"]["MemberActionInPageStepUpStart"];
+            signing_frame: components["schemas"]["MemberActionInPageSigningFrame"];
+            /** Format: date-time */
+            expires_at: string;
+        };
+        MemberExperienceBranding: {
+            display_name: string;
+            /** Format: uri */
+            logo_url: string | null;
+            primary_color: string;
+            surface_color: string | null;
+            secured_by_xkova: boolean;
+        };
+        MemberPasskeyReplaces: {
+            display_name: string;
+            /** Format: date-time */
+            created_at: string;
         };
         /** @enum {string} */
-        AccountCenterIntent: "security" | "sessions" | "wallet_readiness";
+        AccountCenterHandoffStartIntent: "security" | "sessions" | "wallet_readiness";
+        /** @enum {string} */
+        AccountCenterIntent: "security" | "sessions" | "wallet_readiness" | "action";
         MemberActionReadiness: {
             /** @enum {string} */
-            authorization_method: "hosted_passkey" | "external_oidc";
+            authorization_method: "hosted_passkey" | "external_oidc" | "xkova_webauthn";
             /** @enum {string} */
             setup_status: "passkey_required" | "recovery_acknowledgement_required" | "recovery_required" | "ready" | "externally_managed";
             action_authorization_enabled: boolean;
@@ -5862,10 +7995,173 @@ export interface components {
         ApiKeyId: string;
         /** @enum {string} */
         MemberAuthEnrollmentMode: "invite_only" | "open";
+        /** @enum {string} */
+        MemberAuthApplicationStatus: "active" | "principal_disabled";
+        MemberAuthEmbeddingOriginEntry: {
+            /** Format: uuid */
+            id: string;
+            origin: string;
+            /** Format: uuid */
+            allowed_origin_id: string;
+            created_at: components["schemas"]["TimestampUtc"];
+            updated_at: components["schemas"]["TimestampUtc"];
+        };
+        /** @enum {string} */
+        RwaAssetSchemaVersionStatus: "draft" | "published";
+        TreasuryNftHolding: {
+            /** @example ctk_1A2b3C4d5E6f7G8h9I0jK1 */
+            customer_token_id: string;
+            /** @enum {string} */
+            token_standard: "erc721" | "erc1155";
+            /** @example 1 */
+            token_id: string;
+            /** @example 1 */
+            balance: string;
+            symbol: string;
+            name: string;
+        };
+        WorkforceResourceGrants: {
+            treasury_wallet_ids: components["schemas"]["TreasuryWalletId"][];
+            customer_token_ids: components["schemas"]["CustomerTokenId"][];
+        };
+        /** @enum {string} */
+        WorkforceCreationOperation: "treasury.wallet.create" | "tokenization.control_safe.create" | "tokenization.erc20.deploy" | "tokenization.erc721.deploy" | "tokenization.erc1155.deploy";
+        /** @example mpc_1A2b3C4d5E6f7G8h9I0jK1 */
+        StaffMpcWalletId: string;
+        /** @enum {string} */
+        StaffMpcWalletState: "pending_provisioning" | "active" | "decommissioned";
+        /** @enum {string} */
+        StaffMpcWalletProviderResolution: "pending" | "resolved" | "review_required";
+        /** @enum {string} */
+        WorkforceHostedCeremonyState: "ready" | "review" | "signed" | "committing" | "completed" | "cancelled" | "expired";
+        ValidationFailedDetails: {
+            field_errors: {
+                path: string;
+                message: string;
+                code: string;
+            }[];
+        };
+        /** @enum {string} */
+        CertifiedFlowStatus: "uncertified" | "certified" | "stale" | "revoked";
+        /** @enum {string} */
+        DistributionPayoutState: "pending" | "relayed" | "settled" | "failed";
+        StepPlan: {
+            /** @enum {integer} */
+            version: 1;
+            plan_key: string;
+            action: components["schemas"]["StepPlanAction"];
+            resource: {
+                type: string;
+                id: components["schemas"]["TreasuryTransferId"] | components["schemas"]["RevenueTreasuryChangeId"] | components["schemas"]["ApprovalRequestId"] | components["schemas"]["TokenizationOperationId"] | components["schemas"]["PaymentId"] | components["schemas"]["EscrowId"];
+            };
+            total_steps: number;
+            steps: components["schemas"]["StepPlanStep"][];
+            possible_additional_steps: components["schemas"]["StepPlanPossibleStep"][];
+            others: components["schemas"]["StepPlanOthers"] | null;
+            follow_up_actions: components["schemas"]["StepPlanAction"][];
+            computed_at: components["schemas"]["TimestampUtc"];
+        };
+        /** @example tsg_1A2b3C4d5E6f7G8h9I0jK1 */
+        TreasurySignerId: string;
+        /** @enum {string} */
+        TreasurySignerState: "pending_add" | "active" | "pending_remove" | "removed";
+        /** @enum {string} */
+        MemberActionPresentationReason: "embedding_disabled" | "origin_not_embeddable" | "institution_login" | "sign_in_required";
+        MemberActionReviewDisplay: {
+            /** @enum {string} */
+            kind: "payment" | "escrow_create" | "escrow_cancel" | "approval_attest";
+            title: string;
+            amount: {
+                value: string;
+                asset: string;
+            } | null;
+            total: {
+                value: string;
+                asset: string;
+                fee: string;
+            } | null;
+            rows: {
+                label: string;
+                value: string;
+                detail?: string;
+                /** @enum {string} */
+                kind: "address" | "text" | "network" | "origin";
+            }[];
+            complete: boolean;
+        };
+        MemberActionInPagePasskeyStatus: {
+            /** @enum {string} */
+            kind: "passkey";
+            /** @enum {string} */
+            passkey_status: "ready" | "enrolment_required";
+        };
+        MemberActionInPageStepUpStart: {
+            /** @enum {string} */
+            kind: "institution_step_up";
+            issuer: string;
+            audience: string;
+            state: string;
+            code_challenge: string;
+            /** @enum {string} */
+            code_challenge_method: "S256";
+            max_auth_age_seconds: number;
+            required_acr_values: string[];
+            required_amr_values: string[];
+        };
+        MemberActionInPageSigningFrame: {
+            frame_id: string;
+            nonce: string;
+            /** Format: uri */
+            frame_url: string;
+            /** Format: uri */
+            frame_origin: string;
+        };
+        /** @enum {string} */
+        StepPlanAction: "treasury_transfer_sign" | "treasury_transfer_execute" | "revenue_change_sign" | "revenue_change_apply" | "approval_attest" | "approval_apply" | "tokenization_operation_sign" | "member_payment_sign" | "member_escrow_create" | "member_escrow_cancel" | "member_approval_attest";
+        StepPlanStep: {
+            position: number;
+            step_key: string;
+            /** @enum {string} */
+            kind: "approval" | "signature";
+            label: string;
+            description: string;
+            /** @enum {string} */
+            proof_method?: "hosted_passkey" | "xkova_webauthn" | "external_oidc";
+            /** @enum {string} */
+            signer?: "staff_mpc_wallet";
+            /** @enum {string} */
+            status: "pending" | "complete";
+        };
+        StepPlanPossibleStep: {
+            step_key: string;
+            condition: components["schemas"]["StepPlanCondition"];
+            label: string;
+            description: string;
+            repeats_step_key?: string;
+        };
+        StepPlanOthers: {
+            /** @enum {string} */
+            kind: "safe_threshold" | "approval_quorum";
+            required: number;
+            collected: number;
+            remaining_after_you: number;
+            label: string;
+            clauses?: {
+                group_id: components["schemas"]["ApprovalGroupId"];
+                group_name: string;
+                threshold: number;
+                collected: number;
+            }[];
+        };
+        /** @enum {string} */
+        StepPlanCondition: "wallet_session_retry" | "wallet_not_active" | "institution_reauthentication";
+        /** @example agrp_1A2b3C4d5E6f7G8h9I0jK1 */
+        ApprovalGroupId: string;
     };
     responses: {
         Unauthorized: {
             headers: {
+                "X-Correlation-Id": components["headers"]["XCorrelationId"];
                 [name: string]: unknown;
             };
             content: {
@@ -5874,22 +8170,7 @@ export interface components {
         };
         Forbidden: {
             headers: {
-                [name: string]: unknown;
-            };
-            content: {
-                "application/json": components["schemas"]["ErrorResponse"];
-            };
-        };
-        BadRequest: {
-            headers: {
-                [name: string]: unknown;
-            };
-            content: {
-                "application/json": components["schemas"]["ErrorResponse"];
-            };
-        };
-        UnprocessableEntity: {
-            headers: {
+                "X-Correlation-Id": components["headers"]["XCorrelationId"];
                 [name: string]: unknown;
             };
             content: {
@@ -5898,14 +8179,44 @@ export interface components {
         };
         Conflict: {
             headers: {
+                "X-Correlation-Id": components["headers"]["XCorrelationId"];
                 [name: string]: unknown;
             };
             content: {
                 "application/json": components["schemas"]["ErrorResponse"];
             };
         };
+        UnprocessableEntity: {
+            headers: {
+                "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["UnprocessableEntityError"];
+            };
+        };
+        TooManyRequests: {
+            headers: {
+                "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                "Retry-After"?: number;
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["ErrorResponse"];
+            };
+        };
+        ValidationFailed: {
+            headers: {
+                "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["ValidationFailedError"];
+            };
+        };
         NotFound: {
             headers: {
+                "X-Correlation-Id": components["headers"]["XCorrelationId"];
                 [name: string]: unknown;
             };
             content: {
@@ -5914,6 +8225,7 @@ export interface components {
         };
         ServiceUnavailable: {
             headers: {
+                "X-Correlation-Id": components["headers"]["XCorrelationId"];
                 "Retry-After"?: number;
                 [name: string]: unknown;
             };
@@ -5921,9 +8233,9 @@ export interface components {
                 "application/json": components["schemas"]["ErrorResponse"];
             };
         };
-        TooManyRequests: {
+        BadRequest: {
             headers: {
-                "Retry-After"?: number;
+                "X-Correlation-Id": components["headers"]["XCorrelationId"];
                 [name: string]: unknown;
             };
             content: {
@@ -5933,9 +8245,11 @@ export interface components {
     };
     parameters: {
         idempotencyKey: string;
+        xCsrfToken: string;
         pathId: string;
-        cursor: string | null;
+        cursor: string;
         limit: number;
+        xXkovaHumanAuthorization: string;
         webhookEndpointPathId: components["schemas"]["WebhookEndpointId"];
         webhookDeliveryPathId: components["schemas"]["WebhookDeliveryId"];
         integrationGatewayPathId: components["schemas"]["IntegrationGatewayId"];
@@ -5955,16 +8269,80 @@ export interface components {
         dataExportPathId: components["schemas"]["DataExportId"];
         accountHolderPathId: components["schemas"]["AccountHolderId"];
         customerTokenPathId: components["schemas"]["CustomerTokenId"];
+        includeStepPlan: "step_plan"[];
         feeSchedulePathId: components["schemas"]["FeeScheduleId"];
+        revenueTreasuryChangePathId: components["schemas"]["RevenueTreasuryChangeId"];
+        treasuryWalletPathId: components["schemas"]["TreasuryWalletId"];
+        treasuryTransferPathId: components["schemas"]["TreasuryTransferId"];
+        treasuryCounterpartyPathId: components["schemas"]["TreasuryCounterpartyId"];
         memberAuthApplicationId: string;
         schemaRebindPathId: components["schemas"]["SchemaRebindId"];
     };
     requestBodies: never;
-    headers: never;
+    headers: {
+        IdempotentReplay: "true";
+        XCorrelationId: string;
+    };
     pathItems: never;
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    workforceRequestReserve: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": components["parameters"]["idempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkforceRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkforceRequestReceipt"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    workforceRequestReceipt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkforceRequestReceipt"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     getBranding: {
         parameters: {
             query?: never;
@@ -5984,6 +8362,7 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     upsertBranding: {
@@ -5991,6 +8370,7 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path?: never;
             cookie?: never;
@@ -6003,16 +8383,17 @@ export interface operations {
         responses: {
             200: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["TenantBranding"];
                 };
             };
-            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     brandingLogoUploadUrl: {
@@ -6020,6 +8401,7 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path?: never;
             cookie?: never;
@@ -6032,16 +8414,17 @@ export interface operations {
         responses: {
             200: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["LogoUploadUrlResponse"];
                 };
             };
-            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     confirmBrandingLogo: {
@@ -6049,6 +8432,7 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path?: never;
             cookie?: never;
@@ -6061,16 +8445,17 @@ export interface operations {
         responses: {
             200: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["TenantBranding"];
                 };
             };
-            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     deleteBrandingLogo: {
@@ -6078,6 +8463,7 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path?: never;
             cookie?: never;
@@ -6086,6 +8472,7 @@ export interface operations {
         responses: {
             200: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -6094,6 +8481,8 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     listEmailDomains: {
@@ -6115,6 +8504,7 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     addEmailDomain: {
@@ -6122,6 +8512,7 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path?: never;
             cookie?: never;
@@ -6134,17 +8525,18 @@ export interface operations {
         responses: {
             201: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["EmailDomain"];
                 };
             };
-            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     verifyEmailDomain: {
@@ -6152,6 +8544,7 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: string;
@@ -6162,6 +8555,7 @@ export interface operations {
         responses: {
             200: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -6171,6 +8565,8 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     removeEmailDomain: {
@@ -6178,6 +8574,7 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: string;
@@ -6188,6 +8585,7 @@ export interface operations {
         responses: {
             204: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content?: never;
@@ -6195,6 +8593,8 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getPublicBranding: {
@@ -6216,6 +8616,8 @@ export interface operations {
                     "application/json": components["schemas"]["PublicBranding"];
                 };
             };
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getTenant: {
@@ -6237,6 +8639,7 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getTenantPolicies: {
@@ -6259,6 +8662,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getOnboardingStatus: {
@@ -6280,12 +8684,15 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     completeOnboardingSetup: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -6306,6 +8713,8 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     listWorkspaces: {
@@ -6328,6 +8737,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getWorkspace: {
@@ -6349,7 +8759,10 @@ export interface operations {
                     "application/json": components["schemas"]["Workspace"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     updateWorkspace: {
@@ -6357,6 +8770,7 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["pathId"];
@@ -6371,13 +8785,19 @@ export interface operations {
         responses: {
             200: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["Workspace"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     listWorkspaceTokens: {
@@ -6400,6 +8820,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     listWebhookEndpoints: {
@@ -6425,6 +8846,8 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     createWebhookEndpoint: {
@@ -6432,6 +8855,8 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path?: never;
             cookie?: never;
@@ -6444,13 +8869,17 @@ export interface operations {
         responses: {
             201: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["WebhookEndpointCreated"];
                 };
             };
-            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getWebhookEndpoint: {
@@ -6472,13 +8901,20 @@ export interface operations {
                     "application/json": components["schemas"]["WebhookEndpoint"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     deleteWebhookEndpoint: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
+            };
             path: {
                 id: components["parameters"]["webhookEndpointPathId"];
             };
@@ -6495,6 +8931,8 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     updateWebhookEndpoint: {
@@ -6502,6 +8940,8 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["webhookEndpointPathId"];
@@ -6516,23 +8956,27 @@ export interface operations {
         responses: {
             200: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["WebhookEndpoint"];
                 };
             };
-            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     rotateWebhookEndpointSecret: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
+            };
             path: {
                 id: components["parameters"]["webhookEndpointPathId"];
             };
@@ -6555,11 +8999,11 @@ export interface operations {
                     "application/json": components["schemas"]["WebhookEndpointCreated"];
                 };
             };
-            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     testWebhookEndpoint: {
@@ -6567,6 +9011,7 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["webhookEndpointPathId"];
@@ -6577,6 +9022,7 @@ export interface operations {
         responses: {
             200: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -6587,13 +9033,15 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     listWebhookDeliveries: {
         parameters: {
             query?: {
                 endpoint_id?: components["schemas"]["WebhookEndpointId"];
-                status?: "pending" | "delivered" | "failed" | "dlq";
+                status?: components["schemas"]["WebhookDeliveryStatus"];
                 cursor?: components["parameters"]["cursor"];
                 limit?: components["parameters"]["limit"];
             };
@@ -6614,6 +9062,8 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getWebhookDelivery: {
@@ -6635,13 +9085,19 @@ export interface operations {
                     "application/json": components["schemas"]["WebhookDelivery"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     replayWebhookDelivery: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
+            };
             path: {
                 id: components["parameters"]["webhookDeliveryPathId"];
             };
@@ -6657,13 +9113,19 @@ export interface operations {
                     "application/json": components["schemas"]["WebhookDelivery"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     bulkReplayWebhookDeliveries: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -6681,8 +9143,10 @@ export interface operations {
                     "application/json": components["schemas"]["WebhookBulkReplayResult"];
                 };
             };
-            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
             422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     listWebhookEventTypes: {
@@ -6704,6 +9168,7 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     listIntegrationGateways: {
@@ -6726,6 +9191,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     registerIntegrationGateway: {
@@ -6733,6 +9199,7 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path?: never;
             cookie?: never;
@@ -6745,14 +9212,17 @@ export interface operations {
         responses: {
             201: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["IntegrationGateway"];
                 };
             };
-            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
             422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getIntegrationGateway: {
@@ -6774,7 +9244,11 @@ export interface operations {
                     "application/json": components["schemas"]["IntegrationGateway"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     updateIntegrationGateway: {
@@ -6782,6 +9256,7 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["integrationGatewayPathId"];
@@ -6796,14 +9271,19 @@ export interface operations {
         responses: {
             200: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["IntegrationGateway"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
             422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     listIntegrationGatewayEvents: {
@@ -6828,7 +9308,11 @@ export interface operations {
                     "application/json": components["schemas"]["GatewayEventList"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     pinIntegrationGatewayCert: {
@@ -6836,6 +9320,7 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["integrationGatewayPathId"];
@@ -6850,15 +9335,19 @@ export interface operations {
         responses: {
             201: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["IntegrationGateway"];
                 };
             };
-            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
             422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     setIntegrationGatewayStatus: {
@@ -6866,6 +9355,8 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["integrationGatewayPathId"];
@@ -6880,15 +9371,19 @@ export interface operations {
         responses: {
             201: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["IntegrationGateway"];
                 };
             };
-            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
             422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     recordIntegrationGatewayConformance: {
@@ -6896,6 +9391,7 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["integrationGatewayPathId"];
@@ -6910,15 +9406,18 @@ export interface operations {
         responses: {
             201: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["IntegrationGateway"];
                 };
             };
-            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getWallet: {
@@ -6943,6 +9442,8 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     listWalletHistory: {
@@ -6970,6 +9471,8 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     listWalletLedger: {
@@ -7001,6 +9504,9 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+            503: components["responses"]["ServiceUnavailable"];
         };
     };
     getWalletBalance: {
@@ -7028,6 +9534,9 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+            503: components["responses"]["ServiceUnavailable"];
         };
     };
     listContacts: {
@@ -7054,6 +9563,8 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     createContact: {
@@ -7063,6 +9574,7 @@ export interface operations {
             };
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path?: never;
             cookie?: never;
@@ -7075,16 +9587,17 @@ export interface operations {
         responses: {
             201: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["Contact"];
                 };
             };
-            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -7093,6 +9606,7 @@ export interface operations {
             };
             404: components["responses"]["NotFound"];
             422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     searchContacts: {
@@ -7103,6 +9617,7 @@ export interface operations {
             };
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path?: never;
             cookie?: never;
@@ -7120,16 +9635,17 @@ export interface operations {
         responses: {
             200: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["ContactList"];
                 };
             };
-            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getContact: {
@@ -7156,6 +9672,8 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     deleteContact: {
@@ -7165,6 +9683,7 @@ export interface operations {
             };
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["contactPathId"];
@@ -7175,6 +9694,7 @@ export interface operations {
         responses: {
             204: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content?: never;
@@ -7182,6 +9702,8 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     updateContact: {
@@ -7191,6 +9713,7 @@ export interface operations {
             };
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["contactPathId"];
@@ -7199,23 +9722,24 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ContactWrite"];
+                "application/json": components["schemas"]["ContactPatch"];
             };
         };
         responses: {
             200: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["Contact"];
                 };
             };
-            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     listFundingRequests: {
@@ -7248,6 +9772,8 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     createFundingRequest: {
@@ -7256,6 +9782,8 @@ export interface operations {
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
                 "X-Sandbox-Scenario"?: components["parameters"]["xSandboxScenario"];
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path?: never;
             cookie?: never;
@@ -7268,6 +9796,7 @@ export interface operations {
         responses: {
             202: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -7278,6 +9807,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
             503: components["responses"]["ServiceUnavailable"];
         };
     };
@@ -7303,6 +9833,8 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     listOffRampRequests: {
@@ -7335,6 +9867,8 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     createOffRampRequest: {
@@ -7343,6 +9877,7 @@ export interface operations {
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
                 "X-Sandbox-Scenario"?: components["parameters"]["xSandboxScenario"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path?: never;
             cookie?: never;
@@ -7355,6 +9890,7 @@ export interface operations {
         responses: {
             202: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -7366,6 +9902,7 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getOffRampRequest: {
@@ -7390,6 +9927,8 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getOffRampBurnAddress: {
@@ -7423,13 +9962,17 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
             503: components["responses"]["ServiceUnavailable"];
         };
     };
     quotePayment: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -7447,20 +9990,27 @@ export interface operations {
                     "application/json": components["schemas"]["PaymentQuote"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
             403: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     simulatePayment: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -7478,8 +10028,12 @@ export interface operations {
                     "application/json": components["schemas"]["PaymentSimulation"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
             404: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -7488,12 +10042,14 @@ export interface operations {
             };
             422: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    "application/json": components["schemas"]["UnprocessableEntityError"];
                 };
             };
+            429: components["responses"]["TooManyRequests"];
         };
     };
     listPayments: {
@@ -7534,6 +10090,8 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     createPayment: {
@@ -7543,6 +10101,8 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
                 "X-Member-Session-Id"?: components["parameters"]["xOptionalMemberSessionId"];
                 "X-XKOVA-Publishable-Key"?: components["parameters"]["xOptionalXkovaPublishableKey"];
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path?: never;
             cookie?: never;
@@ -7555,15 +10115,18 @@ export interface operations {
         responses: {
             202: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["Payment"];
                 };
             };
+            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -7573,10 +10136,11 @@ export interface operations {
             409: components["responses"]["Conflict"];
             422: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    "application/json": components["schemas"]["UnprocessableEntityError"];
                 };
             };
             429: components["responses"]["TooManyRequests"];
@@ -7606,6 +10170,8 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     cancelPayment: {
@@ -7613,6 +10179,8 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["paymentPathId"];
@@ -7623,15 +10191,18 @@ export interface operations {
         responses: {
             200: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["Payment"];
                 };
             };
-            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
             409: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -7640,12 +10211,14 @@ export interface operations {
             };
             422: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    "application/json": components["schemas"]["UnprocessableEntityError"];
                 };
             };
+            429: components["responses"]["TooManyRequests"];
         };
     };
     listPaymentEvents: {
@@ -7670,6 +10243,8 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     listEscrows: {
@@ -7679,7 +10254,7 @@ export interface operations {
                 limit?: components["parameters"]["limit"];
                 fields?: components["parameters"]["fields"];
                 ids?: string[];
-                state?: "pending" | "claimed" | "cancelled" | "expired";
+                state?: components["schemas"]["EscrowState"];
                 recipient_ref?: string;
                 claim_path?: "external_wallet" | "wait";
                 date_from?: components["schemas"]["TimestampUtc"];
@@ -7702,6 +10277,8 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     createEscrow: {
@@ -7709,6 +10286,8 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path?: never;
             cookie?: never;
@@ -7721,14 +10300,18 @@ export interface operations {
         responses: {
             201: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["EscrowCreateResponse"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
             403: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -7737,12 +10320,14 @@ export interface operations {
             };
             422: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    "application/json": components["schemas"]["UnprocessableEntityError"];
                 };
             };
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getEscrow: {
@@ -7766,7 +10351,11 @@ export interface operations {
                     "application/json": components["schemas"]["Escrow"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     listEscrowEvents: {
@@ -7788,7 +10377,11 @@ export interface operations {
                     "application/json": components["schemas"]["EscrowEventList"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     initEscrowCancel: {
@@ -7796,6 +10389,8 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["escrowPathId"];
@@ -7806,21 +10401,26 @@ export interface operations {
         responses: {
             201: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["EscrowCancelInit"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             422: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    "application/json": components["schemas"]["UnprocessableEntityError"];
                 };
             };
+            429: components["responses"]["TooManyRequests"];
         };
     };
     listTransactions: {
@@ -7847,14 +10447,18 @@ export interface operations {
                     "application/json": components["schemas"]["TransactionList"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
             403: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     listPaymentRequests: {
@@ -7862,7 +10466,7 @@ export interface operations {
             query?: {
                 cursor?: components["parameters"]["cursor"];
                 limit?: components["parameters"]["limit"];
-                state?: "pending" | "approved" | "declined" | "expired" | "cancelled";
+                state?: components["schemas"]["PaymentRequestState"];
             };
             header?: never;
             path?: never;
@@ -7880,6 +10484,8 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     createPaymentRequest: {
@@ -7887,6 +10493,7 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path?: never;
             cookie?: never;
@@ -7899,17 +10506,18 @@ export interface operations {
         responses: {
             201: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["PaymentRequest"];
                 };
             };
-            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getPaymentRequest: {
@@ -7934,6 +10542,8 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     cancelPaymentRequestByPost: {
@@ -7941,6 +10551,7 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["paymentRequestPathId"];
@@ -7951,6 +10562,7 @@ export interface operations {
         responses: {
             200: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -7961,6 +10573,7 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     approvePaymentRequest: {
@@ -7970,6 +10583,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
                 "X-Sender-Wallet-Id": components["schemas"]["WalletId"];
                 "X-Account-Holder-Id": components["schemas"]["AccountHolderId"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["paymentRequestPathId"];
@@ -7980,17 +10594,18 @@ export interface operations {
         responses: {
             202: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["Payment"];
                 };
             };
-            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     declinePaymentRequest: {
@@ -7998,6 +10613,7 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["paymentRequestPathId"];
@@ -8014,17 +10630,18 @@ export interface operations {
         responses: {
             200: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["PaymentRequest"];
                 };
             };
-            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     remindPaymentRequest: {
@@ -8032,6 +10649,7 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["paymentRequestPathId"];
@@ -8042,15 +10660,16 @@ export interface operations {
         responses: {
             204: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content?: never;
             };
-            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     generateReceiveQr: {
@@ -8058,6 +10677,7 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["walletPathId"];
@@ -8072,17 +10692,18 @@ export interface operations {
         responses: {
             200: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["ReceiveQr"];
                 };
             };
-            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     listAccountHolders: {
@@ -8111,6 +10732,8 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     createAccountHolder: {
@@ -8118,6 +10741,7 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path?: never;
             cookie?: never;
@@ -8130,16 +10754,17 @@ export interface operations {
         responses: {
             201: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["AccountHolder"];
                 };
             };
-            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     listAccountHolderSelfWallets: {
@@ -8166,6 +10791,8 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getAccountHolderSelfProductEnrollment: {
@@ -8192,6 +10819,8 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     acceptAccountHolderSelfProductEnrollment: {
@@ -8200,6 +10829,7 @@ export interface operations {
             header: {
                 "X-Member-Session-Id": components["parameters"]["xMemberSessionId"];
                 "X-XKOVA-Publishable-Key": components["parameters"]["xXkovaPublishableKey"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 product: string;
@@ -8254,14 +10884,85 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @enum {string} */
-                        status: "not_registered" | "provisioning" | "ready";
+                        status: components["schemas"]["WalletReadinessStatus"] | (string & {});
                         wallets: components["schemas"]["Wallet"][];
+                        chains: components["schemas"]["WalletChainReadiness"][];
                     };
                 };
             };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getAccountHolderHostedTokenTransfer: {
+        parameters: {
+            query: {
+                origin: string;
+            };
+            header: {
+                "X-Member-Session-Id": components["parameters"]["xMemberSessionId"];
+                "X-XKOVA-Publishable-Key": components["parameters"]["xXkovaPublishableKey"];
+            };
+            path: {
+                id: components["schemas"]["TokenizationOperationId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        hosted_action_id: string | null;
+                        status: components["schemas"]["HostedTransferStatus"] | (string & {});
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    beginAccountHolderHostedTokenTransfer: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Member-Session-Id": components["parameters"]["xMemberSessionId"];
+                "X-XKOVA-Publishable-Key": components["parameters"]["xXkovaPublishableKey"];
+            };
+            path: {
+                id: components["schemas"]["TokenizationOperationId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uri */
+                    origin: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkforceHostedWalletLaunch"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     ensureAccountHolderSelfWalletProvisioning: {
@@ -8271,6 +10972,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
                 "X-Member-Session-Id": components["parameters"]["xMemberSessionId"];
                 "X-XKOVA-Publishable-Key": components["parameters"]["xXkovaPublishableKey"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path?: never;
             cookie?: never;
@@ -8279,20 +10981,20 @@ export interface operations {
         responses: {
             202: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": {
-                        /** @enum {string} */
-                        status: "pending" | "processing" | "reconciling" | "retry" | "ready" | "paused" | "manual_review" | "cancelled";
+                        status: components["schemas"]["WalletProvisioningStatus"] | (string & {});
                     };
                 };
             };
-            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getAccountHolderSelfSandboxBankingContext: {
@@ -8325,6 +11027,8 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getAccountHolderSelfBankBalance: {
@@ -8349,6 +11053,8 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getAccountHolderSelfCheckingBalance: {
@@ -8373,6 +11079,8 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     createAccountHolderSelfBankTransfer: {
@@ -8381,6 +11089,7 @@ export interface operations {
             header: {
                 "X-Member-Session-Id": components["parameters"]["xMemberSessionId"];
                 "X-XKOVA-Publishable-Key": components["parameters"]["xXkovaPublishableKey"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path?: never;
             cookie?: never;
@@ -8403,8 +11112,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         transfer_ref: string;
-                        /** @enum {string} */
-                        status: "pending" | "posted" | "reversed" | "rejected";
+                        status: components["schemas"]["BankTransferStatus"];
                         /** Format: date-time */
                         as_of: string;
                     };
@@ -8412,6 +11120,34 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getAccountHolderSelf: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Member-Session-Id": components["parameters"]["xMemberSessionId"];
+                "X-XKOVA-Publishable-Key": components["parameters"]["xXkovaPublishableKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountHolder"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getAccountHolderSelfBalance: {
@@ -8436,6 +11172,9 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+            503: components["responses"]["ServiceUnavailable"];
         };
     };
     getMemberPaymentRecovery: {
@@ -8463,6 +11202,8 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     cancelMemberPayment: {
@@ -8492,6 +11233,7 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -8500,12 +11242,14 @@ export interface operations {
             };
             422: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    "application/json": components["schemas"]["UnprocessableEntityError"];
                 };
             };
+            429: components["responses"]["TooManyRequests"];
         };
     };
     listAccountHolderSelfTransactions: {
@@ -8533,6 +11277,8 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     listAccountHolderSelfBankTransactions: {
@@ -8557,8 +11303,7 @@ export interface operations {
                             transfer_ref: string;
                             amount: string;
                             currency: string;
-                            /** @enum {string} */
-                            status: "pending" | "posted" | "reversed" | "rejected";
+                            status: components["schemas"]["BankTransferStatus"];
                             /** @enum {string} */
                             from_account: "savings" | "checking" | "other";
                             /** @enum {string} */
@@ -8572,6 +11317,8 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getAccountHolderSelfVerification: {
@@ -8593,7 +11340,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         required: boolean;
-                        status: string;
+                        status: components["schemas"]["VerificationGateStatus"] | (string & {});
                         verified_via: string | null;
                         /** Format: date-time */
                         verified_at: string | null;
@@ -8621,6 +11368,8 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getAccountHolderConsentState: {
@@ -8645,6 +11394,8 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     acceptAccountHolderConsents: {
@@ -8653,6 +11404,7 @@ export interface operations {
             header: {
                 "X-Member-Session-Id": components["parameters"]["xMemberSessionId"];
                 "X-XKOVA-Publishable-Key": components["parameters"]["xXkovaPublishableKey"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path?: never;
             cookie?: never;
@@ -8671,10 +11423,10 @@ export interface operations {
                     "application/json": components["schemas"]["AccountHolderConsentState"];
                 };
             };
-            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     requestAccountHolderDataExport: {
@@ -8683,6 +11435,7 @@ export interface operations {
             header: {
                 "X-Member-Session-Id": components["parameters"]["xMemberSessionId"];
                 "X-XKOVA-Publishable-Key": components["parameters"]["xXkovaPublishableKey"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path?: never;
             cookie?: never;
@@ -8697,11 +11450,11 @@ export interface operations {
                     "application/json": components["schemas"]["DataExport"];
                 };
             };
-            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getAccountHolderDataExport: {
@@ -8729,6 +11482,8 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getAccountHolder: {
@@ -8755,6 +11510,8 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     updateAccountHolder: {
@@ -8762,6 +11519,7 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["accountHolderPathId"];
@@ -8771,8 +11529,7 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    /** @enum {string} */
-                    state?: "active" | "held" | "closed" | "closed_uncooperative" | "provisioning_failed";
+                    state?: components["schemas"]["AccountHolderState"];
                     /** @enum {string} */
                     tier?: "tier_1" | "tier_2";
                     state_reason?: string;
@@ -8783,17 +11540,18 @@ export interface operations {
         responses: {
             200: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["AccountHolder"];
                 };
             };
-            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     listAccountHolderHistory: {
@@ -8821,17 +11579,19 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
-    presignAccountHolderAvatarUpload: {
+    presignAccountHolderSelfAvatarUpload: {
         parameters: {
             query?: never;
             header: {
-                "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-Member-Session-Id": components["parameters"]["xMemberSessionId"];
+                "X-XKOVA-Publishable-Key": components["parameters"]["xXkovaPublishableKey"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
-            path: {
-                id: components["parameters"]["accountHolderPathId"];
-            };
+            path?: never;
             cookie?: never;
         };
         requestBody: {
@@ -8848,22 +11608,22 @@ export interface operations {
                     "application/json": components["schemas"]["AccountHolderAvatarUploadUrlResponse"];
                 };
             };
-            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
-    confirmAccountHolderAvatar: {
+    confirmAccountHolderSelfAvatar: {
         parameters: {
             query?: never;
             header: {
-                "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-Member-Session-Id": components["parameters"]["xMemberSessionId"];
+                "X-XKOVA-Publishable-Key": components["parameters"]["xXkovaPublishableKey"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
-            path: {
-                id: components["parameters"]["accountHolderPathId"];
-            };
+            path?: never;
             cookie?: never;
         };
         requestBody: {
@@ -8880,11 +11640,134 @@ export interface operations {
                     "application/json": components["schemas"]["AccountHolder"];
                 };
             };
-            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getAccountHolderSelfAvatarUrl: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Member-Session-Id": components["parameters"]["xMemberSessionId"];
+                "X-XKOVA-Publishable-Key": components["parameters"]["xXkovaPublishableKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountHolderAvatarUrl"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    deleteAccountHolderSelfAvatar: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Member-Session-Id": components["parameters"]["xMemberSessionId"];
+                "X-XKOVA-Publishable-Key": components["parameters"]["xXkovaPublishableKey"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountHolder"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    presignAccountHolderAvatarUpload: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
+            };
+            path: {
+                id: components["parameters"]["accountHolderPathId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountHolderAvatarUploadUrl"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountHolderAvatarUploadUrlResponse"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    confirmAccountHolderAvatar: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
+            };
+            path: {
+                id: components["parameters"]["accountHolderPathId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountHolderAvatarConfirm"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountHolder"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getAccountHolderAvatarUrl: {
@@ -8909,6 +11792,8 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     deleteAccountHolderAvatar: {
@@ -8916,6 +11801,7 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["accountHolderPathId"];
@@ -8926,6 +11812,7 @@ export interface operations {
         responses: {
             200: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -8935,6 +11822,8 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     listTokenAuthorities: {
@@ -8956,12 +11845,16 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     registerTokenAuthority: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -8979,10 +11872,10 @@ export interface operations {
                     "application/json": components["schemas"]["TokenAuthority"];
                 };
             };
-            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -8991,6 +11884,7 @@ export interface operations {
             };
             404: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -8999,18 +11893,24 @@ export interface operations {
             };
             422: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    "application/json": components["schemas"]["UnprocessableEntityError"];
                 };
             };
+            429: components["responses"]["TooManyRequests"];
         };
     };
     createTokenControlSafe: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "X-XKOVA-Workforce-Request"?: string;
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -9028,10 +11928,10 @@ export interface operations {
                     "application/json": components["schemas"]["TokenAuthority"];
                 };
             };
-            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -9040,12 +11940,14 @@ export interface operations {
             };
             422: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    "application/json": components["schemas"]["UnprocessableEntityError"];
                 };
             };
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getTokenAuthority: {
@@ -9071,18 +11973,24 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     issueTokenAuthorityProofChallenge: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
+            };
             path: {
                 id: components["schemas"]["TokenAuthorityId"];
             };
@@ -9101,6 +12009,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -9109,6 +12018,7 @@ export interface operations {
             };
             404: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -9117,18 +12027,23 @@ export interface operations {
             };
             422: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    "application/json": components["schemas"]["UnprocessableEntityError"];
                 };
             };
+            429: components["responses"]["TooManyRequests"];
         };
     };
     submitTokenAuthorityProof: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
+            };
             path: {
                 id: components["schemas"]["TokenAuthorityId"];
             };
@@ -9148,10 +12063,10 @@ export interface operations {
                     "application/json": components["schemas"]["TokenAuthority"];
                 };
             };
-            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -9160,6 +12075,7 @@ export interface operations {
             };
             404: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -9168,6 +12084,7 @@ export interface operations {
             };
             409: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -9176,12 +12093,14 @@ export interface operations {
             };
             422: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    "application/json": components["schemas"]["UnprocessableEntityError"];
                 };
             };
+            429: components["responses"]["TooManyRequests"];
         };
     };
     listCustomerTokens: {
@@ -9204,6 +12123,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getCustomerToken: {
@@ -9228,6 +12148,8 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     listTokenizationContracts: {
@@ -9252,6 +12174,8 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     readTokenizationContract: {
@@ -9284,14 +12208,17 @@ export interface operations {
             404: components["responses"]["NotFound"];
             422: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    "application/json": components["schemas"]["UnprocessableEntityError"];
                 };
             };
+            429: components["responses"]["TooManyRequests"];
             503: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -9325,6 +12252,8 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getRwaTokenLogSth: {
@@ -9350,6 +12279,8 @@ export interface operations {
                 };
             };
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getRwaTokenLogInclusionProof: {
@@ -9377,12 +12308,14 @@ export interface operations {
             404: components["responses"]["NotFound"];
             422: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    "application/json": components["schemas"]["UnprocessableEntityError"];
                 };
             };
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getRwaTokenLogConsistencyProof: {
@@ -9411,12 +12344,14 @@ export interface operations {
             404: components["responses"]["NotFound"];
             422: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    "application/json": components["schemas"]["UnprocessableEntityError"];
                 };
             };
+            429: components["responses"]["TooManyRequests"];
         };
     };
     registerRwaWitness: {
@@ -9424,6 +12359,7 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["customerTokenPathId"];
@@ -9442,6 +12378,7 @@ export interface operations {
         responses: {
             201: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -9457,12 +12394,14 @@ export interface operations {
             404: components["responses"]["NotFound"];
             422: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    "application/json": components["schemas"]["UnprocessableEntityError"];
                 };
             };
+            429: components["responses"]["TooManyRequests"];
         };
     };
     submitRwaWitnessCoSignature: {
@@ -9470,6 +12409,7 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["customerTokenPathId"];
@@ -9488,6 +12428,7 @@ export interface operations {
         responses: {
             201: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -9501,14 +12442,17 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
             422: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    "application/json": components["schemas"]["UnprocessableEntityError"];
                 };
             };
+            429: components["responses"]["TooManyRequests"];
         };
     };
     presignRwaDocumentUpload: {
@@ -9516,6 +12460,7 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["customerTokenPathId"];
@@ -9534,6 +12479,7 @@ export interface operations {
         responses: {
             201: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -9545,12 +12491,14 @@ export interface operations {
             404: components["responses"]["NotFound"];
             422: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    "application/json": components["schemas"]["UnprocessableEntityError"];
                 };
             };
+            429: components["responses"]["TooManyRequests"];
         };
     };
     confirmRwaDocument: {
@@ -9558,6 +12506,7 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["customerTokenPathId"];
@@ -9579,6 +12528,7 @@ export interface operations {
         responses: {
             201: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -9590,12 +12540,15 @@ export interface operations {
             404: components["responses"]["NotFound"];
             422: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    "application/json": components["schemas"]["UnprocessableEntityError"];
                 };
             };
+            429: components["responses"]["TooManyRequests"];
+            503: components["responses"]["ServiceUnavailable"];
         };
     };
     getRwaDocument: {
@@ -9623,6 +12576,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -9630,6 +12584,8 @@ export interface operations {
                 };
             };
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     grantRwaDocumentEntitlement: {
@@ -9637,6 +12593,7 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["customerTokenPathId"];
@@ -9653,6 +12610,7 @@ export interface operations {
         responses: {
             201: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -9666,6 +12624,8 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     revokeRwaDocumentEntitlement: {
@@ -9673,6 +12633,7 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["customerTokenPathId"];
@@ -9684,6 +12645,7 @@ export interface operations {
         responses: {
             200: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -9695,6 +12657,8 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getRwaTokenMetadata: {
@@ -9720,6 +12684,8 @@ export interface operations {
                 };
             };
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getRwaTokenInstanceMetadata: {
@@ -9746,6 +12712,8 @@ export interface operations {
                 };
             };
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getRwaTokenPlaceholder: {
@@ -9770,6 +12738,8 @@ export interface operations {
                 };
             };
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getRwaContractMetadata: {
@@ -9794,6 +12764,8 @@ export interface operations {
                 };
             };
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getRwaTokenCapTable: {
@@ -9818,6 +12790,9 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+            503: components["responses"]["ServiceUnavailable"];
         };
     };
     listRwaTokenHolders: {
@@ -9845,6 +12820,9 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+            503: components["responses"]["ServiceUnavailable"];
         };
     };
     listRwaTokenInstances: {
@@ -9873,6 +12851,8 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
+            503: components["responses"]["ServiceUnavailable"];
         };
     };
     createRwaTokenDistribution: {
@@ -9880,6 +12860,8 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["customerTokenPathId"];
@@ -9894,6 +12876,7 @@ export interface operations {
         responses: {
             200: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -9904,6 +12887,8 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
+            503: components["responses"]["ServiceUnavailable"];
         };
     };
     getRwaTokenDistribution: {
@@ -9929,6 +12914,8 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     executeRwaTokenDistribution: {
@@ -9936,6 +12923,8 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["customerTokenPathId"];
@@ -9951,6 +12940,7 @@ export interface operations {
         responses: {
             200: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -9962,13 +12952,17 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     deployCustomerErc20: {
         parameters: {
             query?: never;
             header: {
+                "X-XKOVA-Workforce-Request"?: string;
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path?: never;
             cookie?: never;
@@ -9981,16 +12975,17 @@ export interface operations {
         responses: {
             200: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["DeployErc20Response"];
                 };
             };
-            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -9999,6 +12994,7 @@ export interface operations {
             };
             409: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -10007,14 +13003,17 @@ export interface operations {
             };
             422: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    "application/json": components["schemas"]["UnprocessableEntityError"];
                 };
             };
+            429: components["responses"]["TooManyRequests"];
             503: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -10027,7 +13026,10 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
+                "X-XKOVA-Workforce-Request"?: string;
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path?: never;
             cookie?: never;
@@ -10040,16 +13042,17 @@ export interface operations {
         responses: {
             200: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["DeployErc20Response"];
                 };
             };
-            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -10058,6 +13061,7 @@ export interface operations {
             };
             409: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -10066,14 +13070,17 @@ export interface operations {
             };
             422: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    "application/json": components["schemas"]["UnprocessableEntityError"];
                 };
             };
+            429: components["responses"]["TooManyRequests"];
             503: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -10086,7 +13093,10 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
+                "X-XKOVA-Workforce-Request"?: string;
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path?: never;
             cookie?: never;
@@ -10099,16 +13109,17 @@ export interface operations {
         responses: {
             200: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["DeployErc20Response"];
                 };
             };
-            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -10117,6 +13128,7 @@ export interface operations {
             };
             409: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -10125,14 +13137,17 @@ export interface operations {
             };
             422: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    "application/json": components["schemas"]["UnprocessableEntityError"];
                 };
             };
+            429: components["responses"]["TooManyRequests"];
             503: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -10141,11 +13156,41 @@ export interface operations {
             };
         };
     };
+    getSafeQueue: {
+        parameters: {
+            query: {
+                chain_id: string;
+            };
+            header?: never;
+            path: {
+                address: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SafeQueue"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     mintCustomerToken: {
         parameters: {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["customerTokenPathId"];
@@ -10160,16 +13205,17 @@ export interface operations {
         responses: {
             200: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["MintTokenResponse"];
                 };
             };
-            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -10179,6 +13225,7 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -10187,14 +13234,17 @@ export interface operations {
             };
             422: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    "application/json": components["schemas"]["UnprocessableEntityError"];
                 };
             };
+            429: components["responses"]["TooManyRequests"];
             503: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -10208,6 +13258,8 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["customerTokenPathId"];
@@ -10222,16 +13274,17 @@ export interface operations {
         responses: {
             200: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["MintTokenResponse"];
                 };
             };
-            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -10241,6 +13294,7 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -10249,14 +13303,17 @@ export interface operations {
             };
             422: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    "application/json": components["schemas"]["UnprocessableEntityError"];
                 };
             };
+            429: components["responses"]["TooManyRequests"];
             503: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -10270,6 +13327,8 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["customerTokenPathId"];
@@ -10284,16 +13343,17 @@ export interface operations {
         responses: {
             200: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["MintTokenResponse"];
                 };
             };
-            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -10303,6 +13363,7 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -10311,14 +13372,17 @@ export interface operations {
             };
             422: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    "application/json": components["schemas"]["UnprocessableEntityError"];
                 };
             };
+            429: components["responses"]["TooManyRequests"];
             503: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -10332,6 +13396,8 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["customerTokenPathId"];
@@ -10346,16 +13412,17 @@ export interface operations {
         responses: {
             200: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["MintTokenResponse"];
                 };
             };
-            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -10365,6 +13432,7 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -10373,14 +13441,17 @@ export interface operations {
             };
             422: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    "application/json": components["schemas"]["UnprocessableEntityError"];
                 };
             };
+            429: components["responses"]["TooManyRequests"];
             503: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -10394,6 +13465,8 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["customerTokenPathId"];
@@ -10408,16 +13481,17 @@ export interface operations {
         responses: {
             200: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["MintTokenResponse"];
                 };
             };
-            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -10427,6 +13501,7 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -10435,14 +13510,17 @@ export interface operations {
             };
             422: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    "application/json": components["schemas"]["UnprocessableEntityError"];
                 };
             };
+            429: components["responses"]["TooManyRequests"];
             503: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -10456,6 +13534,8 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["customerTokenPathId"];
@@ -10470,16 +13550,17 @@ export interface operations {
         responses: {
             200: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["EnableAccessRegistryResponse"];
                 };
             };
-            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -10489,6 +13570,7 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -10497,14 +13579,17 @@ export interface operations {
             };
             422: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    "application/json": components["schemas"]["UnprocessableEntityError"];
                 };
             };
+            429: components["responses"]["TooManyRequests"];
             503: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -10518,6 +13603,8 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["customerTokenPathId"];
@@ -10532,16 +13619,17 @@ export interface operations {
         responses: {
             200: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["MintTokenResponse"];
                 };
             };
-            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -10550,6 +13638,7 @@ export interface operations {
             };
             404: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -10558,6 +13647,7 @@ export interface operations {
             };
             409: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -10566,14 +13656,17 @@ export interface operations {
             };
             422: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    "application/json": components["schemas"]["UnprocessableEntityError"];
                 };
             };
+            429: components["responses"]["TooManyRequests"];
             503: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -10587,6 +13680,8 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["customerTokenPathId"];
@@ -10601,16 +13696,17 @@ export interface operations {
         responses: {
             200: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["MintTokenResponse"];
                 };
             };
-            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -10619,6 +13715,7 @@ export interface operations {
             };
             404: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -10627,6 +13724,7 @@ export interface operations {
             };
             409: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -10635,14 +13733,17 @@ export interface operations {
             };
             422: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    "application/json": components["schemas"]["UnprocessableEntityError"];
                 };
             };
+            429: components["responses"]["TooManyRequests"];
             503: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -10656,6 +13757,8 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["customerTokenPathId"];
@@ -10670,16 +13773,17 @@ export interface operations {
         responses: {
             200: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["MintTokenResponse"];
                 };
             };
-            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -10688,6 +13792,7 @@ export interface operations {
             };
             404: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -10696,6 +13801,7 @@ export interface operations {
             };
             409: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -10704,14 +13810,17 @@ export interface operations {
             };
             422: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    "application/json": components["schemas"]["UnprocessableEntityError"];
                 };
             };
+            429: components["responses"]["TooManyRequests"];
             503: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -10742,12 +13851,17 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     enableCustomerTokenForTreasury: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
+            };
             path: {
                 id: components["parameters"]["customerTokenPathId"];
             };
@@ -10767,10 +13881,10 @@ export interface operations {
                     "application/json": components["schemas"]["TreasuryEligibilityResponse"];
                 };
             };
-            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -10780,18 +13894,24 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     disableCustomerTokenForTreasury: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
+            };
             path: {
                 id: components["parameters"]["customerTokenPathId"];
             };
@@ -10810,6 +13930,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -10819,12 +13940,15 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     pauseCustomerToken: {
@@ -10832,6 +13956,8 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["customerTokenPathId"];
@@ -10846,16 +13972,17 @@ export interface operations {
         responses: {
             200: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["MintTokenResponse"];
                 };
             };
-            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -10865,6 +13992,7 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -10873,14 +14001,17 @@ export interface operations {
             };
             422: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    "application/json": components["schemas"]["UnprocessableEntityError"];
                 };
             };
+            429: components["responses"]["TooManyRequests"];
             503: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -10894,6 +14025,8 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["customerTokenPathId"];
@@ -10908,16 +14041,17 @@ export interface operations {
         responses: {
             200: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["MintTokenResponse"];
                 };
             };
-            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -10927,6 +14061,7 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -10935,14 +14070,17 @@ export interface operations {
             };
             422: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    "application/json": components["schemas"]["UnprocessableEntityError"];
                 };
             };
+            429: components["responses"]["TooManyRequests"];
             503: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -10956,6 +14094,8 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["customerTokenPathId"];
@@ -10970,16 +14110,17 @@ export interface operations {
         responses: {
             200: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["MintTokenResponse"];
                 };
             };
-            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -10987,16 +14128,28 @@ export interface operations {
                 };
             };
             404: components["responses"]["NotFound"];
-            422: {
+            409: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            422: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnprocessableEntityError"];
+                };
+            };
+            429: components["responses"]["TooManyRequests"];
             503: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -11010,6 +14163,8 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["customerTokenPathId"];
@@ -11024,16 +14179,17 @@ export interface operations {
         responses: {
             200: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["MintTokenResponse"];
                 };
             };
-            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -11042,6 +14198,7 @@ export interface operations {
             };
             404: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -11050,6 +14207,7 @@ export interface operations {
             };
             409: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -11058,14 +14216,17 @@ export interface operations {
             };
             422: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    "application/json": components["schemas"]["UnprocessableEntityError"];
                 };
             };
+            429: components["responses"]["TooManyRequests"];
             503: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -11079,6 +14240,8 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["customerTokenPathId"];
@@ -11093,16 +14256,17 @@ export interface operations {
         responses: {
             200: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["MintTokenResponse"];
                 };
             };
-            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -11111,6 +14275,7 @@ export interface operations {
             };
             404: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -11119,6 +14284,7 @@ export interface operations {
             };
             409: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -11127,14 +14293,17 @@ export interface operations {
             };
             422: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    "application/json": components["schemas"]["UnprocessableEntityError"];
                 };
             };
+            429: components["responses"]["TooManyRequests"];
             503: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -11148,6 +14317,8 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["customerTokenPathId"];
@@ -11162,16 +14333,17 @@ export interface operations {
         responses: {
             200: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["PolicyMintBuildResponse"];
                 };
             };
-            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -11180,6 +14352,7 @@ export interface operations {
             };
             404: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -11188,6 +14361,7 @@ export interface operations {
             };
             409: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -11196,14 +14370,17 @@ export interface operations {
             };
             422: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    "application/json": components["schemas"]["UnprocessableEntityError"];
                 };
             };
+            429: components["responses"]["TooManyRequests"];
             503: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -11215,7 +14392,10 @@ export interface operations {
     submitCustomerTokenModuleSignature: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
+            };
             path: {
                 id: components["parameters"]["customerTokenPathId"];
                 opId: components["schemas"]["TokenizationOperationId"];
@@ -11236,10 +14416,10 @@ export interface operations {
                     "application/json": components["schemas"]["TokenizationOperation"];
                 };
             };
-            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -11249,6 +14429,7 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -11257,14 +14438,17 @@ export interface operations {
             };
             422: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    "application/json": components["schemas"]["UnprocessableEntityError"];
                 };
             };
+            429: components["responses"]["TooManyRequests"];
             503: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -11278,6 +14462,8 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["customerTokenPathId"];
@@ -11292,16 +14478,17 @@ export interface operations {
         responses: {
             200: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["GaslessTransferRequestBuildResponse"];
                 };
             };
-            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -11311,6 +14498,7 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -11319,14 +14507,17 @@ export interface operations {
             };
             422: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    "application/json": components["schemas"]["UnprocessableEntityError"];
                 };
             };
+            429: components["responses"]["TooManyRequests"];
             503: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -11335,11 +14526,48 @@ export interface operations {
             };
         };
     };
+    relayHostedCustomerTokenTransfer: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+            };
+            path: {
+                id: components["parameters"]["customerTokenPathId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    operation_id: components["schemas"]["TokenizationOperationId"];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TokenizationOperation"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     relayCustomerTokenGaslessTransfer: {
         parameters: {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["customerTokenPathId"];
@@ -11354,16 +14582,17 @@ export interface operations {
         responses: {
             200: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["TokenizationOperation"];
                 };
             };
-            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -11373,6 +14602,7 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -11381,14 +14611,17 @@ export interface operations {
             };
             422: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    "application/json": components["schemas"]["UnprocessableEntityError"];
                 };
             };
+            429: components["responses"]["TooManyRequests"];
             503: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -11400,7 +14633,10 @@ export interface operations {
     deprecateCustomerToken: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
+            };
             path: {
                 id: components["parameters"]["customerTokenPathId"];
             };
@@ -11419,6 +14655,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -11428,12 +14665,15 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     resumeCustomerTokenDeploy: {
@@ -11441,6 +14681,8 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["customerTokenPathId"];
@@ -11451,6 +14693,7 @@ export interface operations {
         responses: {
             200: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -11460,6 +14703,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -11469,14 +14713,18 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
             503: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -11507,11 +14755,15 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getTokenizationOperation: {
         parameters: {
-            query?: never;
+            query?: {
+                include?: components["parameters"]["includeStepPlan"];
+            };
             header?: never;
             path: {
                 id: components["parameters"]["customerTokenPathId"];
@@ -11532,6 +14784,8 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     submitTokenizationOperationSignature: {
@@ -11539,6 +14793,8 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["customerTokenPathId"];
@@ -11554,16 +14810,17 @@ export interface operations {
         responses: {
             200: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["TokenizationOperation"];
                 };
             };
-            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -11573,6 +14830,7 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -11581,14 +14839,17 @@ export interface operations {
             };
             422: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    "application/json": components["schemas"]["UnprocessableEntityError"];
                 };
             };
+            429: components["responses"]["TooManyRequests"];
             503: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -11597,12 +14858,61 @@ export interface operations {
             };
         };
     };
+    cancelTokenizationOperation: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
+            };
+            path: {
+                id: components["parameters"]["customerTokenPathId"];
+                opId: components["schemas"]["TokenizationOperationId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TokenizationOperation"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+            409: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     listFeeSchedules: {
         parameters: {
             query?: {
                 cursor?: components["parameters"]["cursor"];
                 limit?: components["parameters"]["limit"];
-                status?: "draft" | "committed" | "superseded";
+                status?: components["schemas"]["FeeScheduleStatus"];
             };
             header?: never;
             path?: never;
@@ -11621,6 +14931,8 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     proposeFeeSchedule: {
@@ -11628,6 +14940,8 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path?: never;
             cookie?: never;
@@ -11640,18 +14954,19 @@ export interface operations {
         responses: {
             201: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["FeeSchedule"];
                 };
             };
-            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -11659,6 +14974,7 @@ export interface operations {
                 };
             };
             422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getFeeSchedule: {
@@ -11683,6 +14999,8 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getPlatformFee: {
@@ -11707,6 +15025,1517 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    listRevenueTreasuryChanges: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevenueTreasuryChangeList"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    createRevenueTreasuryChange: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateRevenueChangeRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevenueTreasuryChange"] | components["schemas"]["HeldApproval"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnprocessableEntityError"];
+                };
+            };
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getRevenueTreasuryChange: {
+        parameters: {
+            query?: {
+                include?: components["parameters"]["includeStepPlan"];
+            };
+            header?: never;
+            path: {
+                id: components["parameters"]["revenueTreasuryChangePathId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevenueTreasuryChange"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    signRevenueTreasuryChange: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
+            };
+            path: {
+                id: components["parameters"]["revenueTreasuryChangePathId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmitTreasurySignatureRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevenueTreasuryChange"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnprocessableEntityError"];
+                };
+            };
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    applyRevenueTreasuryChange: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
+            };
+            path: {
+                id: components["parameters"]["revenueTreasuryChangePathId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevenueTreasuryChange"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    cancelRevenueTreasuryChange: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
+            };
+            path: {
+                id: components["parameters"]["revenueTreasuryChangePathId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevenueTreasuryChange"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    listTreasuryWallets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TreasuryWalletList"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    createTreasuryWallet: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-XKOVA-Workforce-Request"?: string;
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateTreasuryWalletRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TreasuryWallet"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getTreasuryWallet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["treasuryWalletPathId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TreasuryWallet"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    decommissionTreasuryWallet: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
+            };
+            path: {
+                id: components["parameters"]["treasuryWalletPathId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    designateRevenueTreasuryWallet: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-XKOVA-Workforce-Request"?: string;
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
+            };
+            path: {
+                id: components["parameters"]["treasuryWalletPathId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TreasuryWallet"] | components["schemas"]["HeldApproval"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnprocessableEntityError"];
+                };
+            };
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getTreasuryWalletBalance: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["treasuryWalletPathId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TreasuryWalletBalances"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+            500: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    getTreasuryWalletTransactions: {
+        parameters: {
+            query?: {
+                cursor?: components["parameters"]["cursor"];
+                limit?: components["parameters"]["limit"];
+            };
+            header?: never;
+            path: {
+                id: components["parameters"]["treasuryWalletPathId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TreasuryTransferList"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    listTreasurySigners: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["treasuryWalletPathId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TreasurySignerList"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    addTreasurySigner: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-XKOVA-Workforce-Request"?: string;
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
+            };
+            path: {
+                id: components["parameters"]["treasuryWalletPathId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddTreasurySignerRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TreasuryOwnerMgmtDraftResponse"] | components["schemas"]["HeldApproval"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    removeTreasurySigner: {
+        parameters: {
+            query?: {
+                acknowledged_unsafe?: boolean;
+            };
+            header?: {
+                "X-XKOVA-Workforce-Request"?: string;
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
+            };
+            path: {
+                id: components["parameters"]["treasuryWalletPathId"];
+                staffId: components["schemas"]["StaffId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TreasuryOwnerMgmtDraftResponse"] | components["schemas"]["HeldApproval"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    changeTreasuryThreshold: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-XKOVA-Workforce-Request"?: string;
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
+            };
+            path: {
+                id: components["parameters"]["treasuryWalletPathId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeTreasuryThresholdRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TreasuryOwnerMgmtDraftResponse"] | components["schemas"]["HeldApproval"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    listTreasuryTransfers: {
+        parameters: {
+            query?: {
+                cursor?: components["parameters"]["cursor"];
+                limit?: components["parameters"]["limit"];
+                fields?: components["parameters"]["fields"];
+            };
+            header?: never;
+            path: {
+                walletId: components["schemas"]["TreasuryWalletId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TreasuryTransferList"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    draftTreasuryTransfer: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
+            };
+            path: {
+                walletId: components["schemas"]["TreasuryWalletId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateTreasuryTransferRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TreasuryTransfer"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getTreasuryTransfer: {
+        parameters: {
+            query?: {
+                fields?: components["parameters"]["fields"];
+                include?: components["parameters"]["includeStepPlan"];
+            };
+            header?: never;
+            path: {
+                id: components["parameters"]["treasuryTransferPathId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TreasuryTransfer"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    submitTreasuryTransferSignature: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
+            };
+            path: {
+                id: components["parameters"]["treasuryTransferPathId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmitTransferSignatureRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TreasuryTransfer"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnprocessableEntityError"];
+                };
+            };
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    executeTreasuryTransfer: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
+            };
+            path: {
+                id: components["parameters"]["treasuryTransferPathId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TreasuryTransfer"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+            503: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    cancelTreasuryTransfer: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
+            };
+            path: {
+                id: components["parameters"]["treasuryTransferPathId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TreasuryTransfer"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    listTreasuryCounterparties: {
+        parameters: {
+            query?: {
+                cursor?: components["parameters"]["cursor"];
+                limit?: components["parameters"]["limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TreasuryCounterpartyList"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    createTreasuryCounterparty: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCounterpartyRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TreasuryCounterparty"] | components["schemas"]["HeldApproval"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    updateTreasuryCounterparty: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
+            };
+            path: {
+                id: components["parameters"]["treasuryCounterpartyPathId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCounterpartyRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TreasuryCounterparty"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    addTreasuryCounterpartyAddress: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
+            };
+            path: {
+                id: components["parameters"]["treasuryCounterpartyPathId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddCounterpartyAddressRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TreasuryCounterpartyAddress"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    removeTreasuryCounterpartyAddress: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
+            };
+            path: {
+                id: components["parameters"]["treasuryCounterpartyPathId"];
+                addressId: components["schemas"]["TreasuryCounterpartyAddressId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getTax1099Summary: {
+        parameters: {
+            query: {
+                year: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Tax1099SummaryResponse"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getTax1099Csv: {
+        parameters: {
+            query: {
+                year: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getTaxTransactionsCsv: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                counterparty_id?: components["schemas"]["TreasuryCounterpartyId"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    listTreasuryAssets: {
+        parameters: {
+            query: {
+                chain_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TreasuryAssetList"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     listAccountHolderWallets: {
@@ -11733,6 +16562,8 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     decommissionWallet: {
@@ -11740,6 +16571,7 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["walletPathId"];
@@ -11750,17 +16582,18 @@ export interface operations {
         responses: {
             200: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["Wallet"];
                 };
             };
-            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     listAvailableChains: {
@@ -11784,6 +16617,7 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     beginMemberAuthHostedAuthorization: {
@@ -11804,6 +16638,7 @@ export interface operations {
         responses: {
             200: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -11835,6 +16670,7 @@ export interface operations {
         responses: {
             200: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -11867,6 +16703,7 @@ export interface operations {
         responses: {
             200: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -11900,6 +16737,7 @@ export interface operations {
         responses: {
             200: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -11909,6 +16747,425 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getMemberActionInPageConfirmationOptions: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-XKOVA-Publishable-Key": components["parameters"]["xXkovaPublishableKey"];
+                "X-Member-Session-Id": components["parameters"]["xMemberSessionId"];
+            };
+            path: {
+                actionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MemberActionInPageConfirmationOptionsRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberActionInPagePasskeyReady"] | components["schemas"]["MemberActionInPageStepUp"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    confirmMemberActionInPage: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-XKOVA-Publishable-Key": components["parameters"]["xXkovaPublishableKey"];
+                "X-Member-Session-Id": components["parameters"]["xMemberSessionId"];
+            };
+            path: {
+                actionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MemberActionInPageConfirmRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberActionInPageSigningTarget"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            410: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    cancelMemberActionInPage: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-XKOVA-Publishable-Key": components["parameters"]["xXkovaPublishableKey"];
+                "X-Member-Session-Id": components["parameters"]["xMemberSessionId"];
+            };
+            path: {
+                actionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "cancelled";
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getMemberExperienceApplication: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-XKOVA-Publishable-Key": components["parameters"]["xXkovaPublishableKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberExperienceApplication"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    beginMemberPasskeyEnrolment: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-XKOVA-Publishable-Key": components["parameters"]["xXkovaPublishableKey"];
+                "X-Member-Session-Id": components["parameters"]["xMemberSessionId"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MemberPasskeyEnrolmentOptionsRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberPasskeyEnrolmentOptions"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    completeMemberPasskeyEnrolment: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-XKOVA-Publishable-Key": components["parameters"]["xXkovaPublishableKey"];
+                "X-Member-Session-Id": components["parameters"]["xMemberSessionId"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MemberPasskeyEnrolmentVerifyRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberPasskeyEnrolmentResult"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            410: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    listMemberExperiencePasskeys: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-XKOVA-Publishable-Key": components["parameters"]["xXkovaPublishableKey"];
+                "X-Member-Session-Id": components["parameters"]["xMemberSessionId"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        passkeys: components["schemas"]["MemberPasskeyView"][];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    startMemberInPageSignIn: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-XKOVA-Publishable-Key": components["parameters"]["xXkovaPublishableKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MemberExperienceSignInEmailCodeRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberExperienceSignInCodeSent"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    verifyMemberInPageSignInCode: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-XKOVA-Publishable-Key": components["parameters"]["xXkovaPublishableKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MemberExperienceSignInVerifyCodeRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberExperienceSignInSetupRequired"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            410: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    completeMemberInPagePasskeySetup: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-XKOVA-Publishable-Key": components["parameters"]["xXkovaPublishableKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MemberExperienceSignInPasskeySetupRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberExperienceSignInResult"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            410: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    beginMemberPasskeySignIn: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-XKOVA-Publishable-Key": components["parameters"]["xXkovaPublishableKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MemberExperienceSignInPasskeyOptionsRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberExperienceSignInPasskeyOptions"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    completeMemberPasskeySignIn: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-XKOVA-Publishable-Key": components["parameters"]["xXkovaPublishableKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MemberExperienceSignInPasskeyVerifyRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberExperienceSignInResult"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            410: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             422: components["responses"]["UnprocessableEntity"];
             429: components["responses"]["TooManyRequests"];
         };
@@ -11932,6 +17189,7 @@ export interface operations {
         responses: {
             200: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -11964,6 +17222,7 @@ export interface operations {
         responses: {
             200: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -12001,6 +17260,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["Unauthorized"];
+            422: components["responses"]["ValidationFailed"];
             429: components["responses"]["TooManyRequests"];
         };
     };
@@ -12029,6 +17289,7 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationFailed"];
             429: components["responses"]["TooManyRequests"];
         };
     };
@@ -12056,6 +17317,8 @@ export interface operations {
                 };
             };
             401: components["responses"]["Unauthorized"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     memberAuthSignOut: {
@@ -12081,6 +17344,8 @@ export interface operations {
                 content?: never;
             };
             401: components["responses"]["Unauthorized"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     memberAuthSession: {
@@ -12104,6 +17369,40 @@ export interface operations {
                 };
             };
             401: components["responses"]["Unauthorized"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    enrollExternalMember: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-XKOVA-Publishable-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExternalMemberEnrollment"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExternalMemberEnrollmentResult"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     listMemberAuthApplications: {
@@ -12132,6 +17431,8 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     createMemberAuthHostedApplication: {
@@ -12139,6 +17440,8 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path?: never;
             cookie?: never;
@@ -12151,6 +17454,7 @@ export interface operations {
         responses: {
             201: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -12162,6 +17466,7 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     deleteMemberAuthApplication: {
@@ -12169,6 +17474,8 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["pathId"];
@@ -12179,6 +17486,7 @@ export interface operations {
         responses: {
             204: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content?: never;
@@ -12187,6 +17495,8 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     updateMemberAuthApplication: {
@@ -12194,6 +17504,8 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["pathId"];
@@ -12208,6 +17520,7 @@ export interface operations {
         responses: {
             200: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -12219,6 +17532,7 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     configureMemberAuthOidcApplication: {
@@ -12226,6 +17540,8 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path?: never;
             cookie?: never;
@@ -12238,6 +17554,7 @@ export interface operations {
         responses: {
             200: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -12248,6 +17565,7 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     listMemberAuthRedirectUrls: {
@@ -12274,6 +17592,8 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     createMemberAuthRedirectUrl: {
@@ -12281,6 +17601,8 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path?: never;
             cookie?: never;
@@ -12300,13 +17622,17 @@ export interface operations {
         responses: {
             200: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["MemberAuthRedirectUrlEntry"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
             422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     deleteMemberAuthRedirectUrl: {
@@ -12316,6 +17642,8 @@ export interface operations {
             };
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["pathId"];
@@ -12326,11 +17654,16 @@ export interface operations {
         responses: {
             204: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content?: never;
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     listMemberAuthAllowedOrigins: {
@@ -12357,6 +17690,8 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     createMemberAuthAllowedOrigin: {
@@ -12364,6 +17699,8 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path?: never;
             cookie?: never;
@@ -12380,13 +17717,17 @@ export interface operations {
         responses: {
             200: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["MemberAuthAllowedOriginEntry"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
             422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     deleteMemberAuthAllowedOrigin: {
@@ -12396,6 +17737,8 @@ export interface operations {
             };
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["pathId"];
@@ -12406,11 +17749,42 @@ export interface operations {
         responses: {
             204: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content?: never;
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getMemberAuthApplicationEmbedding: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["pathId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberAuthEmbeddingSettings"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     listRwaAssetSchemas: {
@@ -12432,6 +17806,8 @@ export interface operations {
                     };
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     listRwaAssetSchemaTemplates: {
@@ -12453,12 +17829,16 @@ export interface operations {
                     };
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     compileRwaAssetSchemaPreview: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -12480,6 +17860,10 @@ export interface operations {
                     "application/json": components["schemas"]["RwaCompilePreviewResponse"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     saveRwaAssetSchemaDraft: {
@@ -12487,6 +17871,7 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path?: never;
             cookie?: never;
@@ -12507,12 +17892,17 @@ export interface operations {
         responses: {
             201: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["RwaAssetSchemaRef"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     uploadPublishRwaAssetSchema: {
@@ -12520,6 +17910,7 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path?: never;
             cookie?: never;
@@ -12538,12 +17929,17 @@ export interface operations {
         responses: {
             201: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["RwaAssetSchemaRef"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     forkRwaAssetSchema: {
@@ -12551,6 +17947,7 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path?: never;
             cookie?: never;
@@ -12567,6 +17964,7 @@ export interface operations {
         responses: {
             201: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -12575,6 +17973,10 @@ export interface operations {
                     };
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getRwaAssetSchema: {
@@ -12596,6 +17998,9 @@ export interface operations {
                     "application/json": components["schemas"]["RwaAssetSchemaDetail"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     publishRwaAssetSchema: {
@@ -12603,6 +18008,7 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: string;
@@ -12613,12 +18019,17 @@ export interface operations {
         responses: {
             201: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["RwaAssetSchemaRef"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     proposeRwaSchemaRebind: {
@@ -12626,6 +18037,7 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path?: never;
             cookie?: never;
@@ -12647,6 +18059,7 @@ export interface operations {
         responses: {
             201: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -12660,12 +18073,14 @@ export interface operations {
             404: components["responses"]["NotFound"];
             422: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    "application/json": components["schemas"]["UnprocessableEntityError"];
                 };
             };
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getRwaSchemaRebind: {
@@ -12686,8 +18101,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         id: components["schemas"]["SchemaRebindId"];
-                        /** @enum {string} */
-                        status: "proposed" | "dry_run_passed" | "dry_run_failed" | "attested" | "committed" | "failed";
+                        status: components["schemas"]["RwaSchemaRebindStatus"] | (string & {});
                         /** Format: uuid */
                         asset_schema_id: string;
                         from_version: number;
@@ -12706,6 +18120,8 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     dryRunRwaSchemaRebind: {
@@ -12713,6 +18129,7 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["schemaRebindPathId"];
@@ -12723,6 +18140,7 @@ export interface operations {
         responses: {
             201: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -12742,12 +18160,15 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     attestRwaSchemaRebind: {
@@ -12755,6 +18176,7 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["schemaRebindPathId"];
@@ -12765,6 +18187,7 @@ export interface operations {
         responses: {
             201: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -12779,6 +18202,7 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -12787,12 +18211,14 @@ export interface operations {
             };
             422: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    "application/json": components["schemas"]["UnprocessableEntityError"];
                 };
             };
+            429: components["responses"]["TooManyRequests"];
         };
     };
     commitRwaSchemaRebind: {
@@ -12800,6 +18226,7 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["schemaRebindPathId"];
@@ -12810,6 +18237,7 @@ export interface operations {
         responses: {
             201: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -12825,6 +18253,7 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -12833,12 +18262,15 @@ export interface operations {
             };
             422: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    "application/json": components["schemas"]["UnprocessableEntityError"];
                 };
             };
+            429: components["responses"]["TooManyRequests"];
+            503: components["responses"]["ServiceUnavailable"];
         };
     };
     listRwaAttesters: {
@@ -12863,6 +18295,8 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     registerRwaAttester: {
@@ -12870,6 +18304,7 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["customerTokenPathId"];
@@ -12889,6 +18324,7 @@ export interface operations {
         responses: {
             201: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -12900,12 +18336,14 @@ export interface operations {
             404: components["responses"]["NotFound"];
             422: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    "application/json": components["schemas"]["UnprocessableEntityError"];
                 };
             };
+            429: components["responses"]["TooManyRequests"];
         };
     };
     revokeRwaAttester: {
@@ -12913,6 +18351,7 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["customerTokenPathId"];
@@ -12924,6 +18363,7 @@ export interface operations {
         responses: {
             200: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -12935,12 +18375,14 @@ export interface operations {
             404: components["responses"]["NotFound"];
             422: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    "application/json": components["schemas"]["UnprocessableEntityError"];
                 };
             };
+            429: components["responses"]["TooManyRequests"];
         };
     };
     submitRwaAttestedEntry: {
@@ -12948,6 +18390,7 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["customerTokenPathId"];
@@ -12970,6 +18413,7 @@ export interface operations {
         responses: {
             201: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -12987,12 +18431,15 @@ export interface operations {
             404: components["responses"]["NotFound"];
             422: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    "application/json": components["schemas"]["UnprocessableEntityError"];
                 };
             };
+            429: components["responses"]["TooManyRequests"];
+            503: components["responses"]["ServiceUnavailable"];
         };
     };
     describeRwaTokenFields: {
@@ -13021,6 +18468,8 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     commitRwaTokenField: {
@@ -13028,6 +18477,7 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["customerTokenPathId"];
@@ -13047,6 +18497,7 @@ export interface operations {
         responses: {
             201: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -13064,12 +18515,15 @@ export interface operations {
             404: components["responses"]["NotFound"];
             422: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    "application/json": components["schemas"]["UnprocessableEntityError"];
                 };
             };
+            429: components["responses"]["TooManyRequests"];
+            503: components["responses"]["ServiceUnavailable"];
         };
     };
     getRwaSchemaBinding: {
@@ -13094,6 +18548,8 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     bindRwaSchema: {
@@ -13101,6 +18557,7 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["customerTokenPathId"];
@@ -13119,6 +18576,7 @@ export interface operations {
         responses: {
             201: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -13129,6 +18587,7 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -13137,6 +18596,7 @@ export interface operations {
             };
             409: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -13145,12 +18605,14 @@ export interface operations {
             };
             422: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    "application/json": components["schemas"]["UnprocessableEntityError"];
                 };
             };
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getRwaHolderEligibility: {
@@ -13183,6 +18645,8 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     setRwaHolderLockup: {
@@ -13190,6 +18654,7 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["customerTokenPathId"];
@@ -13209,6 +18674,7 @@ export interface operations {
         responses: {
             200: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -13226,12 +18692,14 @@ export interface operations {
             404: components["responses"]["NotFound"];
             422: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    "application/json": components["schemas"]["UnprocessableEntityError"];
                 };
             };
+            429: components["responses"]["TooManyRequests"];
         };
     };
     setRwaHolderEligibility: {
@@ -13239,6 +18707,7 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 holderRef: string;
@@ -13261,6 +18730,7 @@ export interface operations {
         responses: {
             200: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -13283,12 +18753,14 @@ export interface operations {
             404: components["responses"]["NotFound"];
             422: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    "application/json": components["schemas"]["UnprocessableEntityError"];
                 };
             };
+            429: components["responses"]["TooManyRequests"];
         };
     };
     createRwaCorporateAction: {
@@ -13296,6 +18768,8 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["customerTokenPathId"];
@@ -13325,6 +18799,7 @@ export interface operations {
         responses: {
             200: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -13336,6 +18811,7 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     advanceRwaCorporateAction: {
@@ -13343,6 +18819,8 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["customerTokenPathId"];
@@ -13354,6 +18832,7 @@ export interface operations {
         responses: {
             200: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -13365,6 +18844,8 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
+            503: components["responses"]["ServiceUnavailable"];
         };
     };
     getRwaCorporateAction: {
@@ -13390,6 +18871,8 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     listRwaTokenRelationships: {
@@ -13432,6 +18915,8 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     buildCustomerTokenNftTransferRequest: {
@@ -13439,6 +18924,8 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["customerTokenPathId"];
@@ -13465,16 +18952,17 @@ export interface operations {
         responses: {
             200: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["GaslessTransferRequestBuildResponse"];
                 };
             };
-            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -13484,6 +18972,7 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -13492,14 +18981,17 @@ export interface operations {
             };
             422: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    "application/json": components["schemas"]["UnprocessableEntityError"];
                 };
             };
+            429: components["responses"]["TooManyRequests"];
             503: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -13513,6 +19005,8 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["idempotencyKey"];
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
             };
             path: {
                 id: components["parameters"]["customerTokenPathId"];
@@ -13527,16 +19021,17 @@ export interface operations {
         responses: {
             200: {
                 headers: {
+                    "Idempotent-Replay": components["headers"]["IdempotentReplay"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["TokenizationOperation"];
                 };
             };
-            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -13546,6 +19041,7 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -13554,20 +19050,548 @@ export interface operations {
             };
             422: {
                 headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnprocessableEntityError"];
+                };
+            };
+            429: components["responses"]["TooManyRequests"];
+            503: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            503: {
+        };
+    };
+    draftTreasuryNftTransfer: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+                "X-CSRF-Token"?: components["parameters"]["xCsrfToken"];
+            };
+            path: {
+                walletId: components["schemas"]["TreasuryWalletId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @example ctk_1A2b3C4d5E6f7G8h9I0jK1 */
+                    nft_customer_token_id: string;
+                    /** @example 0xa7DA7ceB2a3286Da8bea63c43dB1D19da9109b28 */
+                    recipient: string;
+                    /** @example 1 */
+                    token_id: string;
+                    /** @example 1 */
+                    amount?: string;
+                };
+            };
+        };
+        responses: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/json": components["schemas"]["TreasuryTransfer"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            404: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnprocessableEntityError"];
+                };
+            };
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    listTreasuryNftHoldings: {
+        parameters: {
+            query?: {
+                cursor?: components["parameters"]["cursor"];
+                limit?: components["parameters"]["limit"];
+            };
+            header?: never;
+            path: {
+                walletId: components["schemas"]["TreasuryWalletId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TreasuryNftHoldingsResponse"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["XCorrelationId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    workforceAuthBegin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkforceBeginRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkforceTransaction"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    workforceAuthExchange: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkforceExchangeRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkforceSessionMaterial"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    workforceAuthInspect: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkforceSession"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    workforceAuthRefresh: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkforceRefreshRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkforceSessionMaterial"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    workforceAuthSignOut: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkforceSignOutRequest"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    workforceAuthApplicationStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkforceApplicationStatus"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    workforceActionInspect: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                locator: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example treasury.transfer.draft */
+                        operation: string;
+                        proof_method: string;
+                        review: {
+                            [key: string]: unknown;
+                        };
+                        review_digest: string;
+                        /** Format: date-time */
+                        expires_at: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    workforceActionBegin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                locator: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkforceActionChallenge"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    workforceActionComplete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                locator: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkforceActionProofRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkforceActionGrant"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    workforceWalletList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffMpcWalletList"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    workforceWalletProvision: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkforceHostedWalletLaunch"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    workforceWalletRegister: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkforceWalletRegistrationRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffMpcWallet"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    workforceWalletSigningBootstrap: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkforceWalletSigningRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkforceHostedWalletLaunch"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    workforceWalletHostedStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkforceHostedWalletStatus"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    workforceWalletHostedSignature: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-XKOVA-Human-Authorization"?: components["parameters"]["xXkovaHumanAuthorization"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkforceWalletRegistrationRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkforceHostedWalletStatus"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableEntity"];
+            429: components["responses"]["TooManyRequests"];
+            503: components["responses"]["ServiceUnavailable"];
         };
     };
 }

@@ -36,6 +36,10 @@ export class RampsResource extends Resource {
    * One-call sandbox funding convenience. This invokes the normal funding
    * request operation and therefore returns the same production-shaped ramp
    * resource, state transitions, webhooks, and idempotency behavior.
+   *
+   * Once `state` is `settled`, `transaction_hash` is the verified transaction
+   * that delivered the dUSDC on `chain`. It is null until then; read the
+   * request again with `getFunding(id)` while it is not settled.
    */
   fundSandboxWallet(body: SandboxFundingBody, opts: RampRequestOptions = {}) {
     const funding: ReqBody<'createFundingRequest'> = {
@@ -45,6 +49,10 @@ export class RampsResource extends Resource {
     return this.createFunding(funding, opts);
   }
 
+  /**
+   * Read a funding request. `state` is its progress; `transaction_hash` is set
+   * only on a settled request whose delivery transaction XKOVA verified.
+   */
   getFunding(id: string) {
     return this.getJson<'getFundingRequest'>(`/funding-requests/${this.enc(id)}`);
   }
@@ -68,10 +76,11 @@ export class RampsResource extends Resource {
   }
 
   /** Resolve the partner redeem (burn) address for an off-ramp. */
-  offRampBurnAddress(query: Query<'getOffRampBurnAddress'>) {
+  offRampBurnAddress(query: Query<'getOffRampBurnAddress'>, control?: XKOVARequestControl) {
     return this.getJson<'getOffRampBurnAddress'>(
       '/off-ramp-requests/burn-address',
       query as Record<string, string>,
+      control,
     );
   }
 }

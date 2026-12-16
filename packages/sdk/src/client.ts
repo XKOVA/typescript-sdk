@@ -24,6 +24,7 @@ import { RampsResource } from './resources/ramps';
 import { RwaResource } from './resources/rwa';
 import { TenantResource } from './resources/tenant';
 import { TokenizationResource } from './resources/tokenization';
+import { TreasuryResource } from './resources/treasury';
 import { TransactionsResource } from './resources/transactions';
 import { WalletsResource } from './resources/wallets';
 import { WebhooksResource } from './resources/webhooks';
@@ -33,6 +34,18 @@ import { WorkspacesResource } from './resources/workspaces';
 
 type FetchLike = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 type QueryValue = string | number | boolean | null | undefined | readonly string[];
+
+/** @internal Confidential, API-issued workforce authority, never browser input. */
+export interface XKOVAWorkforceSessionContext {
+  readonly workforceKey: string;
+  readonly sessionToken: string;
+  /** Exact registered application origin, supplied by the confidential BFF. */
+  readonly browserOrigin: string;
+  /** One-use, exact-request grant returned after fresh provider proof. */
+  readonly humanAuthorization?: string;
+  /** Exact server-issued creation attempt, retained by the confidential BFF. */
+  readonly requestId?: string;
+}
 
 export type XKOVAHttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
@@ -50,7 +63,32 @@ export interface XKOVAClientOptions {
    * production workspace keys and optional for sandbox workspace keys.
    */
   requestSigner?: XKOVARequestSigner;
+  /**
+   * Tenant-only mode. When true, this client refuses, before any request is
+   * sent, every call that would carry a member, account-holder, workforce,
+   * human-authorization or end-user identity header, so a server principal
+   * used only with the tenant API key (for example a relay) can never act
+   * for a person. Without it, a tenant client adds identity headers only when
+   * you call a method that takes an explicit member or workforce context.
+   */
+  tenantOnly?: boolean;
 }
+
+/**
+ * Identity headers a `tenantOnly` client never sends. Member and workforce
+ * authority belongs to the member and workforce BFF helpers.
+ */
+export const XKOVA_IDENTITY_HEADERS = Object.freeze([
+  'X-Member-Session-Id',
+  'X-Account-Holder-Id',
+  'X-XKOVA-Publishable-Key',
+  'X-Workforce-Session',
+  'X-XKOVA-Workforce-Key',
+  'X-XKOVA-Workforce-Request',
+  'X-XKOVA-Human-Authorization',
+  'X-OIDC-ID-Token',
+  'X-End-User-Id',
+] as const);
 
 export interface XKOVARequestControl {
   /** Cancels this request or workflow poll. */
@@ -82,6 +120,7 @@ export class XKOVAClient {
     private readonly memberContext?: Readonly<
       XKOVAMemberSessionContext & { accountHolderId: string }
     >,
+    private readonly workforceContext?: Readonly<XKOVAWorkforceSessionContext>,
   ) {
     if (
       config.timeoutMs !== undefined &&
@@ -111,6 +150,7 @@ export class XKOVAClient {
     rwa: RwaResource;
     tenant: TenantResource;
     tokenization: TokenizationResource;
+    treasury: TreasuryResource;
     transactions: TransactionsResource;
     wallets: WalletsResource;
     webhooks: WebhooksResource;
@@ -161,6 +201,10 @@ export class XKOVAClient {
   get tokenization(): TokenizationResource {
     return (this.namespaces.tokenization ??= new TokenizationResource(this));
   }
+  /** Tenant treasury operations retain server-side roles, governance and signer checks. */
+  get treasury(): TreasuryResource {
+    return (this.namespaces.treasury ??= new TreasuryResource(this));
+  }
   get transactions(): TransactionsResource {
     return (this.namespaces.transactions ??= new TransactionsResource(this));
   }
@@ -190,6 +234,28 @@ export class XKOVAClient {
     context: XKOVAMemberSessionContext & { accountHolderId: string },
   ): XKOVAClient {
     return new XKOVAClient(options, Object.freeze({ ...context }));
+  }
+
+  /** @internal Created only after the workforce BFF resolves its confidential store. */
+  static forWorkforceSession(
+    options: XKOVAClientOptions,
+    context: XKOVAWorkforceSessionContext,
+  ): XKOVAClient {
+    if (
+      !/^xkova_wf_[A-Za-z0-9_-]{43}$/.test(context.workforceKey) ||
+      !/^xwfs_[A-Za-z0-9_-]{43}$/.test(context.sessionToken) ||
+      (context.humanAuthorization !== undefined &&
+        !/^[A-Za-z0-9_-]{43}$/.test(context.humanAuthorization)) ||
+      (context.requestId !== undefined &&
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(context.requestId))
+    ) {
+      throw new TypeError('Invalid workforce session material');
+    }
+    const origin = new URL(context.browserOrigin);
+    if (origin.origin !== context.browserOrigin || !isAllowedProtocol(origin)) {
+      throw new TypeError('Invalid workforce application origin');
+    }
+    return new XKOVAClient(options, undefined, Object.freeze({ ...context }));
   }
 
   /** @internal Resource transport. Use typed namespaces instead. */
@@ -298,7 +364,18 @@ export class XKOVAClient {
     for (const [name, value] of Object.entries(options.headers ?? {})) {
       headers.set(name, value);
     }
+    if (this.config.tenantOnly === true) {
+      const present = XKOVA_IDENTITY_HEADERS.filter((name) => headers.has(name));
+      if (present.length > 0 || this.memberContext || this.workforceContext) {
+        throw new TypeError(
+          `A tenant-only XKOVA client cannot send identity headers (${present.join(', ') || 'session context'})`,
+        );
+      }
+    }
     if (this.memberContext) {
+      if (headers.has('X-Workforce-Session') || headers.has('X-XKOVA-Workforce-Key')) {
+        throw new TypeError('Member and workforce authority cannot be combined');
+      }
       const authority = {
         Authorization: `Bearer ${this.config.apiKey}`,
         'X-Member-Session-Id': this.memberContext.memberSessionId,
@@ -308,6 +385,45 @@ export class XKOVAClient {
       for (const [name, value] of Object.entries(authority)) {
         if (headers.has(name) && headers.get(name) !== value) {
           throw new TypeError('A member-bound SDK operation cannot replace its session authority');
+        }
+        headers.set(name, value);
+      }
+    }
+    if (this.workforceContext) {
+      if (headers.has('X-XKOVA-Workforce-Request') && !this.workforceContext.requestId)
+        throw new TypeError('A creation reservation must come from the confidential context');
+      if (headers.has('X-XKOVA-Human-Authorization') && !this.workforceContext.humanAuthorization) {
+        throw new TypeError('A workforce action grant must come from the confidential context');
+      }
+      for (const name of [
+        'Cookie',
+        'X-Member-Session-Id',
+        'X-XKOVA-Publishable-Key',
+        'X-Account-Holder-Id',
+        'X-End-User-Id',
+        'X-OIDC-ID-Token',
+        'X-Active-Scope',
+        'X-Workspace-Id',
+        'X-Workspace-Type',
+      ]) {
+        if (headers.has(name))
+          throw new TypeError('A workforce operation cannot mix identity or workspace contexts');
+      }
+      const authority = {
+        Authorization: `Bearer ${this.config.apiKey}`,
+        'X-XKOVA-Workforce-Key': this.workforceContext.workforceKey,
+        'X-Workforce-Session': this.workforceContext.sessionToken,
+        Origin: this.workforceContext.browserOrigin,
+        ...(this.workforceContext.requestId !== undefined && {
+          'X-XKOVA-Workforce-Request': this.workforceContext.requestId,
+        }),
+        ...(this.workforceContext.humanAuthorization !== undefined && {
+          'X-XKOVA-Human-Authorization': this.workforceContext.humanAuthorization,
+        }),
+      };
+      for (const [name, value] of Object.entries(authority)) {
+        if (headers.has(name) && headers.get(name) !== value) {
+          throw new TypeError('A workforce-bound operation cannot replace its session authority');
         }
         headers.set(name, value);
       }

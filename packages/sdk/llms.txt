@@ -9,8 +9,9 @@ Use this package on a Node.js 22+ server. Read the installed declarations before
 - `dist/generated/types.d.ts`: exact request bodies, responses, parameters, and operation IDs. Import types through @xkova/sdk/types.
 - `dist/member-bff.d.ts`: authorization, session persistence, refresh, logout, action reviews, and human authorization.
 - `dist/member-resources.d.ts`: typed resources bound to the exact authenticated member.
+- `dist/workforce-bff.d.ts`: confidential workforce sessions, durable callback recovery, exact action reviews and fresh provider proof. Use @xkova/sdk/workforce-bff, separately from member login and Console operators.
 - [Quickstart](https://docs.xkova.com/getting-started.html): sandbox access and first authenticated call.
-- [Customer OpenAPI](https://github.com/XKOVA/typescript-sdk/blob/main/schema/customer-api.json): customer contract in this source repository. Installed declarations determine your release’s exact request and response types.
+- [Customer OpenAPI](https://github.com/XKOVA/typescript-sdk/blob/main/schema/customer-api.json): machine-readable contract for the public SDK source. For an installed release, use its generated declarations.
 - [SDK guide](https://docs.xkova.com/sdk-overview.html): client and resource examples.
 - [Workflow guide](https://docs.xkova.com/sdk-workflows.html): supported workflow helpers.
 - [Member integration](https://docs.xkova.com/embedded-member.html): browser, BFF, identity, and signing boundaries.
@@ -22,6 +23,7 @@ Use this package on a Node.js 22+ server. Read the installed declarations before
 1. Server business integration: create XKOVAClient.forTenant({ baseUrl, apiKey }). Use https://sandbox-api.xkova.com for sandbox and https://api.xkova.com for production. The API key binds the workspace and mode.
 2. Member application: use XKOVAMemberBffClient from @xkova/sdk/member-bff in your BFF. Resolve confidential sessions to request-scoped resources with resolveResources(). The browser sends only its application cookie and CSRF proof to your BFF.
 3. Browser companion: optionally install @xkova/browser. It calls your same-origin routes; it does not create those routes or install a session store.
+4. Customer staff application: use XKOVAWorkforceBffClient from @xkova/sdk/workforce-bff, an explicitly registered dedicated principal and immutable admitted provider subjects. Resolve each authenticated person per request. API-key attribution, email, groups and member credentials cannot create staff authority.
 
 ## Find a capability
 
@@ -40,6 +42,7 @@ Each namespace below is a property of XKOVAClient. Read its declaration under di
 | Transaction history | transactions |
 | Fee schedules and platform fees | feeSchedules |
 | Customer tokens, deployment, minting, supply, access | tokenization |
+| Tenant treasury vaults, proposals, owner signatures, quorum and transfer status | treasury |
 | Real-world assets, cap tables, distributions, corporate actions, provenance | rwa |
 | Gateway registration and conformance | integrationGateways |
 | Branding and sending-domain configuration | branding |
@@ -48,7 +51,8 @@ Each namespace below is a property of XKOVAClient. Read its declaration under di
 | Webhook subscriptions and delivery operations | webhooks |
 | Token deployment/mint polling and off-ramp initiation | workflows |
 | Session exchange, durable review recovery, fresh human authorization | @xkova/sdk/member-bff |
-| Verify webhook signatures over raw body bytes | @xkova/sdk/webhook |
+| Institution workforce login, scoped sessions and exact action proofs | @xkova/sdk/workforce-bff |
+| Verify webhook signatures over raw body bytes; typed WebhookEvent bodies | @xkova/sdk/webhook |
 | Offline RWA transparency proofs | @xkova/sdk/rwa-verify |
 | Customer contract ABIs | @xkova/sdk/abi |
 
@@ -60,9 +64,12 @@ API availability does not grant permission. Product entitlement, selected API-ke
 - Use exported package entry points and typed resource methods. Do not import dist files as runtime subpaths, fabricate request fields, or suppress type errors with any.
 - Production writes require the bearer key plus an active asymmetric requestSigner credential. Its async callback signs through your key provider. The SDK supplies RFC 9421 signatures and RFC 9530 digests. Production reads use bearer authentication.
 - Generate one idempotency key before a logical mutation and persist it. Reuse it only with the identical request. The SDK does not automatically retry writes. A timeout or disconnect can leave the outcome unknown; reconcile the existing resource before starting another operation.
+- Treasury methods preserve API roles, governance holds, independent owner signatures and Safe quorum. An API key is not an authenticated staff session or a wallet signer. Use isHeldApproval before reading an entity from a governed mutation; approval does not itself produce a signature or prove settlement.
 - Use decimal strings for monetary values according to the request type. Preserve asset and chain identity throughout a flow. Do not perform monetary calculations with JavaScript floating-point numbers.
 - Read pagination and response types. Use paginateCursor or collectCursor where applicable; bound collection sizes and polling. Propagate AbortSignal and request deadlines.
-- Handle XKOVAApiError with its code, status, correlationId, and retryAfter. Handle XKOVAUploadError for the object-storage stage. Do not expose transport headers, provider proofs, or signed URLs in user errors or logs.
+- Do not hardcode terminal or success status sets. Use isTerminal, isSuccess, isKnownStatus, isProvisionalSuccess, isHalted and statusOutcome with a LIFECYCLES key, which is the name of the status schema in the API reference, such as PaymentStatus. Response status fields accept values a newer API adds; an unknown value is never success and never terminal. A confirmed payment is provisional because a chain reorganization can move it to reorg_detected. Adding a status value is a minor release; removing or renaming one is a major release.
+- Render operator controls from a resource's available_actions (payments, treasury transfers, approval requests, tokenization operations, compliance cases, escrows, ramps, corporate actions, account holders) instead of recomputing state rules. It is advisory: routes still enforce permission, step-up, human authorization and state. Ignore values you do not know.
+- Handle XKOVAApiError with its code, status, correlationId, retryAfter, and retryAfterSeconds. Narrow codes with hasErrorCode(error, code) (XKOVA_ERROR_CODES lists the known codes; code stays a string). Read details only through the typed guards, which check their shape: isSafeNonceBlocked (tokenization_safe_nonce_blocked and treasury_transfer_nonce_blocked share one shape), isHumanAuthorizationRequired, isStaffMpcProvisioningPending, isWalletMonitoringNotReady, isStepUpRequired, or hasErrorDetails(error, code). Do not hand-parse details. Handle XKOVAWorkflowError from workflow helpers by its outcome (failed, halted, unknown_status, pending). Handle XKOVAUploadError for the object-storage stage. Do not expose transport headers, provider proofs, or signed URLs in user errors or logs.
 - For webhooks, verify the signature against the exact raw body before parsing or acting. Deduplicate event processing and reconcile authoritative resource status. An accepted request, signing result, or 202 response is not settled money.
 
 ## Member applications
@@ -70,9 +77,13 @@ API availability does not grant permission. Product entitlement, selected API-ke
 - Keep the API key, provider proof, XKOVA member session, and refresh credentials server-side. Never accept a caller-selected acting account holder or browser-provided member authority.
 - Register exact application origins and callbacks. Enforce the browser Origin and a session-bound CSRF proof for mutations. Durable cookies are host-only, Secure, HttpOnly, Path=/, and SameSite=Strict. A short-lived SameSite=Lax transaction cookie is only for cross-site authorization callbacks.
 - Implement durable session and authorization transaction stores from the exported contracts. Serialize refresh/logout across BFF replicas and encrypt sensitive records at rest. An in-memory demonstration is not a production store.
+- A customer-OIDC member session cannot outlive the provider ID token and refresh cannot extend it. After one refresh that does not extend the expiry, the SDK stops refreshing that session (persist the stored refreshCeilingExpiresAt field). When it ends, resolveResources() returns null; send the member to sign in again. Classify errors with isXKOVAMemberSessionTerminalError(error), never by message text. Session validation runs outside the store's exclusive section by default (exclusiveValidation: true restores the serialized form).
+- Wallet readiness: before an action on one chain, use that chain's entry in walletReadiness().chains. The aggregate status reads provisioning while any one chain's monitoring lags.
 - Hosted Auth is optional. Your registered identity provider determines proof verification and fresh human authorization. Do not silently switch providers or substitute Hosted login for a customer's configured identity flow.
 - Reuse one createMemberActionReference() from @xkova/browser for a durable review. Save the draft before setup detours. Expired or missing reviews require checking activity and an explicit new review.
 - Setup readiness is advisory. beginMemberAction() and completeMemberAction() obtain fresh approval for the exact resource. Browser code must not receive provider wallet credentials or internal signing capabilities. Completion of authorization is distinct from execution and settlement.
+- Opt-in member panel: beginMemberAction({ ..., presentation: 'embedded' }) returns presentation 'embedded' with a drawer target (no credential; return it to the page for openXKOVAMemberAction from @xkova/browser/drawer, no callback follows) or the usual redirect start with presentation 'redirect' and presentationReason. Without presentation, the request and result type are unchanged. includeStepPlan: true adds stepPlan. drawer.approvalTap 'frame' means XKOVA permits the approval passkey tap inside the panel for this action; the panel takes it only on Chromium browsers (Chrome, Edge) while the whole review is shown, and Firefox, Safari, iPhone and iPad use the small XKOVA window. Pass it through unchanged.
+- In-page confirmation (developer and bank experiences): beginMemberAction({ ..., presentation: 'in_page' }) returns actionId, reviewDisplay, signingFrame and a confirmation (passkey ready, passkey enrolment_required, or institution_step_up). The page adds the hidden signing frame first (prepareXKOVAHiddenSigning from @xkova/browser/in-page) and sends its frameKeyThumbprint to the BFF; get the passkey request with getInPageConfirmationOptions({ actionId, frameKeyThumbprint }) or the bank step nonce with getInPageStepUpNonce({ actionId, frameKeyThumbprint }). Confirm with confirmInPageAction or completeInPageStepUp (codeVerifier required); both return a signing target for the prepared frame's run. Enrol with beginPasskeyEnrolment and completePasskeyEnrolment. Path 2 sign-in: startInPageSignIn, verifyInPageSignInCode, completeInPagePasskeySetup, beginPasskeySignIn, completePasskeySignIn. Ceremony and flow tokens stay in the BFF; send the browser only projectXKOVAInPageStart and the other project* views. Guard state-changing routes with assertXKOVAMemberMutation and map failures with classifyXKOVAMemberExperienceError.
 
 ## Payment recovery
 

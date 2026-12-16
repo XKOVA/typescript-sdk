@@ -1,4 +1,7 @@
 /** Public, browser-safe customer BFF contracts. No platform credentials or actor selectors. */
+import type { LifecycleStatus } from './lifecycles.generated';
+import type { XKOVAMemberDrawerTarget } from './drawer';
+
 export interface MemberRecipientContext {
   me: {
     holder_id: string;
@@ -13,6 +16,14 @@ export interface MemberRecipientContext {
 export interface MemberContact {
   id: string;
   display_name: string;
+  /** The saved email, readable by the member who owns the contact. Null when none is readable. */
+  email: string | null;
+  /**
+   * True when the contact has an email on file. It is also true for an older
+   * contact whose saved email cannot be read back (`email` is null); ask the
+   * member to enter it again in that case.
+   */
+  email_on_file: boolean;
   email_hash: string | null;
   wallet_address: string | null;
   pending_resolution: boolean;
@@ -20,6 +31,13 @@ export interface MemberContact {
 }
 export interface MemberContactInput {
   display_name: string;
+  email?: string;
+  wallet_address?: string;
+  notes?: string;
+}
+/** Changed fields of a saved contact. Omitted fields stay unchanged. */
+export interface MemberContactUpdate {
+  display_name?: string;
   email?: string;
   wallet_address?: string;
   notes?: string;
@@ -45,6 +63,32 @@ export interface MemberDraftAuthorization {
   authorization_url: string;
   authorization_expires_at: string;
   resource: { type: 'payment' | 'escrow'; id: string };
+  /** Present only when the page asked for a presentation and got the redirect. */
+  presentation?: 'redirect';
+  /** Why an `embedded` request was served as a redirect (for example `embedding_disabled`). */
+  presentation_reason?: string;
+}
+/**
+ * The embedded branch of a draft or payment authorization, returned only when
+ * the page asked with `{ presentation: 'embedded' }` and the action may use
+ * the XKOVA panel. Pass `drawer` unchanged to `openXKOVAMemberAction` from
+ * `@xkova/browser/drawer`. After `redirect_required`, ask again with
+ * `{ presentation: 'redirect' }`.
+ */
+export interface MemberDraftEmbeddedAuthorization {
+  presentation: 'embedded';
+  drawer: XKOVAMemberDrawerTarget;
+  /** The page path (and query) to return to once the action finished. */
+  return_path: string;
+  resource: { type: 'payment' | 'escrow'; id: string };
+}
+/** Either authorization branch; the result of a call that passed `presentation`. */
+export type MemberDraftAuthorizationStart =
+  | MemberDraftAuthorization
+  | MemberDraftEmbeddedAuthorization;
+/** The presentation a page may ask its server for. */
+export interface MemberAuthorizationPresentationOptions {
+  presentation: 'embedded' | 'redirect';
 }
 export interface MemberPaymentQuote {
   quote_id: string;
@@ -55,8 +99,10 @@ export interface MemberPaymentQuote {
 }
 export interface MemberPaymentStatus {
   id: string;
-  status: string;
-  status_canonical: 'queued' | 'pending' | 'success' | 'failed';
+  /** Granular payment status (`PaymentStatus`). A newer API can add values. */
+  status: LifecycleStatus<'PaymentStatus'>;
+  /** Collapsed status (`StatusCanonical`). `success` is provisional: a chain reorganization can move it to `failed`. */
+  status_canonical: LifecycleStatus<'StatusCanonical'>;
   chain: { kind: string; ref: string };
   tx_ref: string | null;
   failure_reason_code: string | null;
@@ -76,6 +122,7 @@ export interface MemberPaymentRecovery {
   can_cancel: boolean;
 }
 export interface MemberPaymentRequest {
+  notification_status?: 'queued' | 'sent' | 'failed' | 'cancelled';
   id: string;
   amount: string;
   state: string;
@@ -95,7 +142,7 @@ export type MemberSandboxDepositScenario =
   | 'x-partner-outage';
 export interface MemberFundingRequest {
   id: string;
-  state: 'pending_compliance' | 'pending_issuance' | 'settled' | 'failed';
+  state: LifecycleStatus<'FundingRequestState'>;
   /** Fiat debited from the member's bank account. */
   amount: string;
   /** Partner fee in fiat units from the conversion quote; null until the request is quoted. */
@@ -106,12 +153,7 @@ export interface MemberFundingRequest {
 }
 export interface MemberWithdrawalSettlement {
   id: string;
-  state:
-    | 'pending_compliance'
-    | 'pending_burn'
-    | 'awaiting_institution_credit'
-    | 'settled'
-    | 'failed';
+  state: LifecycleStatus<'OffRampRequestState'>;
   amount: string;
   currency: string;
   failure_reason_code: string | null;
@@ -141,10 +183,24 @@ export interface MemberDigitalBalance {
   balance: string;
   last_updated_block: string;
 }
+/** How far the balances on one chain reach. A null block means that chain is unknown right now. */
+export interface MemberDigitalBalanceFreshness {
+  chain_id: number;
+  through_block: string | null;
+}
+/**
+ * A chain whose `through_block` is null has no entries in `balances`. A token missing from
+ * `balances` has a zero balance only on a chain with a non-null block, so never total or show an
+ * unknown chain as zero.
+ */
+export interface MemberDigitalBalances {
+  balances: MemberDigitalBalance[];
+  data_freshness: MemberDigitalBalanceFreshness[];
+}
 export interface MemberPaymentActivity {
   payment_id: string;
-  status: string;
-  status_canonical: 'queued' | 'pending' | 'success' | 'failed';
+  status: LifecycleStatus<'PaymentStatus'>;
+  status_canonical: LifecycleStatus<'StatusCanonical'>;
   direction: 'sent' | 'received';
   gross_amount: string;
   net_amount: string;

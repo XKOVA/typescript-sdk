@@ -68,6 +68,23 @@ describe('SDK avatar storage boundary', () => {
     },
   );
 
+  it('uses exact self avatar routes for member upload, retrieval and deletion without forwarding credentials to storage', async () => {
+    const { client, calls } = setup();
+    const context = { memberSessionId: 'session-secret', memberAuthPublishableKey: 'app-key' };
+    await client.accountHolders.uploadSelfAvatar(context, IMAGE);
+    await client.accountHolders.deleteSelfAvatar(context);
+    expect(calls.map((call) => call.url.pathname)).toEqual([
+      '/v1/account-holders/self/avatar/upload-url', '/image', '/v1/account-holders/self/avatar/confirm', '/v1/account-holders/self/avatar', '/v1/account-holders/self/avatar',
+    ]);
+    for (const call of calls.filter((call) => call.init.method !== 'PUT')) {
+      expect(new Headers(call.init.headers).get('x-member-session-id')).toBe(context.memberSessionId);
+      expect(new Headers(call.init.headers).get('x-xkova-publishable-key')).toBe(context.memberAuthPublishableKey);
+    }
+    expect(new Headers(calls[1]!.init.headers).get('authorization')).toBeNull();
+    expect(calls[1]!.init.credentials).toBe('omit');
+    expect(calls[1]!.init.body).toBe(IMAGE);
+  });
+
   it('uploads exact bytes without forwarding credentials and confirms only after storage success', async () => {
     const { client, calls } = setup();
     await expect(client.accountHolders.uploadAvatar(HOLDER, IMAGE)).resolves.toEqual({

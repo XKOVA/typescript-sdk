@@ -16,6 +16,7 @@ import { matchesGlob, posix, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import ts from 'typescript';
+import { browserRuntimeForPackage } from '../packages/browser/scripts/runtime-inventory.mjs';
 import { contentRanges, normalizeProse } from './content-text.mjs';
 import { assertDirectorySecrets, scanDirectorySecrets } from './secret-scan.mjs';
 
@@ -23,6 +24,7 @@ const PACKAGE_ROOTS = ['.'];
 const PUBLIC_COMMIT_MESSAGES = true;
 const PUBLIC_ROOTS = ['.'];
 const CODE = /\.(?:[cm]?[jt]sx?)$/;
+const CONTRACT_CODE = /\.(?:sol|sh|toml)$|(?:^|\/)pre-push$/;
 const PROSE = /\.(?:md|mdx|txt|rst|html)$/i;
 const PHRASES = [
   'leverag(?:e[ds]?|ing)',
@@ -60,7 +62,7 @@ const VOCABULARY = new RegExp(
   'giu',
 );
 const ATTRIBUTION =
-  /(?:^[\t ]*(?:co-authored-by|generated-by|assisted-by)[\t ]*:.*|\b(?:generated|written|authored|created|assisted|powered)\s+(?:by|with|using)\s+(?:(?:an?|the)\s+)?(?:AI|LLM|ChatGPT|Claude|Codex|GPT(?:-\w+)?|Copilot|Gemini|OpenAI|Anthropic)\b)/gimu;
+  /(?:^[\t ]*(?:(?:\/\/|#|\*)[\t ]*)?(?:co-authored-by|generated-by|assisted-by)[\t ]*:.*|\b(?:generated|written|authored|created|assisted|powered)\s+(?:by|with|using)\s+(?:(?:an?|the)\s+)?(?:AI|LLM|ChatGPT|Claude|Codex|GPT(?:-\w+)?|Copilot|Gemini|OpenAI|Anthropic)\b)/gimu;
 const SYMBOLS =
   /\u2014|&mdash;|&#(?:8212|x2014);|\p{Extended_Pictographic}|\p{Regional_Indicator}|\u20E3/giu;
 const DEVOPS =
@@ -186,6 +188,9 @@ export function checkText(
   policy = {},
 ) {
   const findings = new Map();
+  const externalUrls = policy.preservedRuntimeEvidence ? [...text.matchAll(/https?:\/\/[^\s"'`<>]+/g)].flatMap(match => {
+    try { const url = new URL(match[0]); return !url.username && !url.password && !/(?:^|\.)xkova\.(?:com|net)$/.test(url.hostname) ? [{ start: match.index, end: match.index + match[0].length }] : []; } catch { return []; }
+  }) : [];
   function add(rule, position) {
     const line = text.slice(0, position).split('\n').length;
     const ruleId = {
@@ -205,19 +210,31 @@ export function checkText(
   }
   function scan(pattern, rule, range) {
     for (const match of range.text.matchAll(pattern)) {
-      add(rule, range.start + (range.offsets?.[match.index] ?? match.index));
+      const position = range.start + (range.offsets?.[match.index] ?? match.index);
+      // Preserve genuine external application/store URLs in hash-bound vendor bytes.
+      if (rule === 'Remove the internal name, path, or tracker reference.' && /^(?:apps|ops|packages)\/$/.test(match[0]) && externalUrls.some(url => position >= url.start && position + match[0].length <= url.end)) continue;
+      // Exact upstream repository/source-path fields are provenance, not private workspace paths.
+      if (policy.preservedRuntimeEvidence && path.endsWith('.json') && rule === 'Remove the internal name, path, or tracker reference.' && /^(?:apps|ops|packages)\/$/.test(match[0]) && /"(?:path|directory)"\s*:\s*"[^"\n]*$/.test(text.slice(text.lastIndexOf('\n', position) + 1, position))) continue;
+      add(rule, position);
     }
   }
-  if (publicContent && policy.internalPattern !== null && policy.operations !== false)
+  if (
+    !CONTRACT_CODE.test(path) &&
+    publicContent &&
+    policy.internalPattern !== null &&
+    policy.operations !== false
+  )
     scan(DEVOPS, 'Remove internal deployment identities, configuration, and operations commands.', {
       start: 0,
       ...normalizeProse(text),
     });
   if (policy.operationsOnly) return [...findings.values()];
-  scan(SYMBOLS, 'Use plain punctuation and remove emoji.', { start: 0, text });
-  scan(SYMBOLS, 'Use plain punctuation and remove emoji.', { start: 0, ...normalizeProse(text) });
+  if (!CODE.test(path)) {
+    scan(SYMBOLS, 'Use plain punctuation and remove emoji.', { start: 0, text });
+    scan(SYMBOLS, 'Use plain punctuation and remove emoji.', { start: 0, ...normalizeProse(text) });
+  }
   const internalPattern = policy.internalPattern === undefined ? INTERNAL : policy.internalPattern;
-  if (publicContent && internalPattern)
+  if (!CONTRACT_CODE.test(path) && publicContent && internalPattern)
     scan(internalPattern, 'Remove the internal name, path, or tracker reference.', {
       start: 0,
       text,
@@ -227,13 +244,24 @@ export function checkText(
     const normalized = normalizeProse(original.text);
     const range = { ...original, ...normalized };
     scan(SYMBOLS, 'Use plain punctuation and remove emoji.', range);
-    if (publicContent && internalPattern)
+    if (publicContent && internalPattern && !range.contractValue)
       scan(internalPattern, 'Remove the internal name, path, or tracker reference.', range);
+    if (
+      CONTRACT_CODE.test(path) &&
+      publicContent &&
+      !range.contractValue &&
+      policy.operations !== false
+    )
+      scan(
+        DEVOPS,
+        'Remove internal deployment identities, configuration, and operations commands.',
+        range,
+      );
     scan(LOCAL_PATH, 'Remove the local filesystem path.', range);
     if (!range.contractValue)
       scan(VOCABULARY, 'Replace stock wording with a concrete statement.', range);
     scan(ATTRIBUTION, 'Remove attribution and co-author trailers.', range);
-    if (!publicContent || policy.decisions === false) continue;
+    if (!publicContent || range.contractValue || policy.decisions === false) continue;
     const prose = range;
     scan(
       DECISION_NARRATIVE,
@@ -254,9 +282,10 @@ export function checkText(
   return [...findings.values()];
 }
 
-function checkFile(path, text, providers, policy = {}) {
+export function checkFile(path, text, providers, policy = {}) {
   const operations = checkText(path, text, providers, true, { ...policy, operationsOnly: true });
-  if (/^(?:LICENSE|NOTICE|COPYING)(?:\.|$)/i.test(posix.basename(path))) return operations;
+  if (/^(?:LICENSE|NOTICE|COPYING)(?:[.-]|$)/i.test(posix.basename(path))) return operations;
+  if (policy.preservedRuntimeEvidence) return checkText(path, text, providers, true, policy).filter(finding => !['writing.punctuation', 'public.provider-commentary'].includes(finding.ruleId));
   if (path.endsWith('.json') && !path.endsWith('package.json')) {
     const source = ts.parseJsonText(path, text);
     if (source.parseDiagnostics.length) throw new Error(`${path}: invalid JSON`);
@@ -274,18 +303,28 @@ function checkFile(path, text, providers, policy = {}) {
           'keywords',
           '$comment',
           '_comment',
+          'content',
         ].includes(node.name.text)
       ) {
         function descriptive(value) {
           if (ts.isStringLiteral(value)) {
             const lineOffset = text.slice(0, value.getStart(source)).split('\n').length - 1;
             findings.push(
-              ...checkText(path, value.text, providers, true, { ...policy, operations: false }).map(
-                (finding) => ({
-                  ...finding,
-                  line: finding.line + lineOffset,
-                }),
-              ),
+              ...checkText(
+                node.name.text === 'content' &&
+                  /(?:^|\/)verification\/(?:inputs|legacy-v1)\.json$/.test(path)
+                  ? 'embedded.sol'
+                  : path,
+                value.text,
+                providers,
+                true,
+                { ...policy, operations: false },
+              ).map((finding) => ({
+                ...finding,
+                path,
+                line: lineOffset + 1,
+                decodedLine: finding.line,
+              })),
             );
           } else if (ts.isArrayLiteralExpression(value)) value.elements.forEach(descriptive);
         }
@@ -331,6 +370,7 @@ function checkFile(path, text, providers, policy = {}) {
 }
 
 export function checkPackageDirectory(directory, options = {}) {
+  const browserRuntime = options.repository || options.docs ? null : browserRuntimeForPackage(directory);
   const files = [];
   function walk(root) {
     for (const entry of readdirSync(root, { withFileTypes: true })) {
@@ -348,7 +388,12 @@ export function checkPackageDirectory(directory, options = {}) {
         )
           continue;
         walk(path);
-      } else if (CODE.test(path) || PROSE.test(path) || /\.(?:json|xml|svg)$/.test(path))
+      } else if (
+        CODE.test(path) ||
+        CONTRACT_CODE.test(path) ||
+        PROSE.test(path) ||
+        /\.(?:json|xml|svg)$/.test(path)
+      )
         files.push(path);
     }
   }
@@ -375,7 +420,7 @@ export function checkPackageDirectory(directory, options = {}) {
                     internalPattern:
                       /(?:\b(?:ADR|QA|CERT)[- ](?:[A-Z]+-)*\d+\b|\bthe backend team\b)/giu,
                   }
-                : {},
+                : { preservedRuntimeEvidence: browserRuntime?.runtimeFilePaths.has(posix.relative(resolve(directory), path)) ?? false },
           ),
     ),
   };
@@ -432,12 +477,23 @@ export function checkArchive(archive, options = {}) {
     );
     const root = options.kind === 'npm' ? resolve(directory, 'package') : directory;
     if (options.kind === 'npm') {
+      const packageName = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')).name;
+      const browserRuntime = browserRuntimeForPackage(root);
+      const reviewedExamples =
+        packageName === '@xkova/sdk'
+          ? [
+              'package/examples/postgres-checkpoint-store.mjs',
+              'package/examples/postgres-checkpoints.sql',
+            ]
+          : [];
       const visit = (parent) => {
         for (const entry of readdirSync(parent, { withFileTypes: true })) {
           const path = resolve(parent, entry.name);
           const relative = posix.relative(directory, path);
           if (entry.isDirectory()) visit(path);
           else if (
+            !reviewedExamples.includes(relative) &&
+            !browserRuntime?.runtimeFilePaths.has(relative.replace(/^package\//, '')) &&
             !/^package\/(?:README\.md|LICENSE|NOTICE|llms\.txt|package\.json|dist\/(?!.*(?:\.test\.|\.map$))[\w./-]+\.(?:js|d\.ts))$/.test(
               relative,
             )
@@ -466,7 +522,7 @@ export function checkArchive(archive, options = {}) {
       visit(root);
     }
     const result = checkPackageDirectory(root, { docs: options.kind === 'docs' });
-    result.findings.push(...scanDirectorySecrets(directory));
+    result.findings.push(...scanDirectorySecrets(root));
     return result;
   } finally {
     rmSync(directory, { recursive: true, force: true });
@@ -591,7 +647,7 @@ function main() {
   if (values['text-input'] || values.artifact || values.directory) {
     let result;
     if (values['text-input']) {
-      if (!/^(?:md|mdx|txt|rst|html|ts|tsx|js|json|xml)$/.test(values.format))
+      if (!/^(?:md|mdx|txt|rst|html|ts|tsx|js|json|xml|sol|sh|toml)$/.test(values.format))
         throw new Error('content.format: unsupported input format');
       const input = readFileSync(values['text-input'] === '-' ? 0 : values['text-input'], 'utf8');
       result = {

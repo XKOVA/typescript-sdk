@@ -1,18 +1,21 @@
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, lstatSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { normalizeProse, codeRanges } from './content-text.mjs';
+import { contractRanges } from './contract-text.mjs';
 
 export function extractLinks(path, text) {
-  if (/\.(?:[cm]?[jt]sx?)$/i.test(path)) {
-    return codeRanges(path, text)
-      .filter((range) => range.kind === 'comment')
-      .flatMap((range) =>
-        extractLinks('comment.md', range.text).map((link) => ({
-          ...link,
-          path,
-          line: link.line + text.slice(0, range.start).split('\n').length - 1,
-        })),
-      );
+  if (/\.(?:[cm]?[jt]sx?|sol)$/i.test(path)) {
+    return (
+      path.endsWith('.sol')
+        ? contractRanges(path, text).filter((r) => r.contractValue === undefined)
+        : codeRanges(path, text).filter((r) => r.kind === 'comment')
+    ).flatMap((range) =>
+      extractLinks('comment.md', range.text).map((link) => ({
+        ...link,
+        path,
+        line: link.line + text.slice(0, range.start).split('\n').length - 1,
+      })),
+    );
   }
   const links = new Map();
   function add(url, position, kind = 'link') {
@@ -31,6 +34,35 @@ export function extractLinks(path, text) {
         : {}),
     });
   }
+  if (/\.json$/.test(path)) {
+    function visit(value, key, ancestry = []) {
+      if (typeof value === 'string') {
+        if (
+          ['href', 'url', 'homepage'].includes(key) &&
+          !(ancestry.includes('servers') && key === 'url')
+        )
+          add(value, Math.max(0, text.indexOf(JSON.stringify(value))), 'metadata');
+        else if (['description', 'summary', 'text', 'content'].includes(key)) {
+          const language =
+            key === 'content' && /(?:^|\/)verification\/(?:inputs|legacy-v1)\.json$/.test(path)
+              ? 'embedded.sol'
+              : 'description.md';
+          for (const link of extractLinks(language, value))
+            links.set(key + ':' + link.url, {
+              ...link,
+              path,
+              line: Math.max(
+                0,
+                text.slice(0, text.indexOf(JSON.stringify(value))).split('\n').length,
+              ),
+            });
+        }
+      } else if (value && typeof value === 'object')
+        for (const [name, child] of Object.entries(value)) visit(child, name, [...ancestry, key]);
+    }
+    visit(JSON.parse(text));
+    return [...links.values()];
+  }
   for (const match of text.matchAll(/\b(?:href|src)\s*=\s*(["'])([^"']+)\1/gi))
     add(match[2], match.index, /^src/i.test(match[0]) ? 'asset' : 'link');
   if (/\.html$/.test(path)) {
@@ -44,28 +76,13 @@ export function extractLinks(path, text) {
   ))
     add(match[1] || match[2] || match[3], match.index);
   for (const match of text.matchAll(/<meta\b[^>]+>/gi)) {
-    if (/\b(?:og:(?:image|url)|twitter:image)\b/.test(match[0])) {
+    if (/\b(?:og:(?:image|url)|twitter:image)(?![:\w])/.test(match[0])) {
       const content = match[0].match(/\bcontent\s*=\s*(["'])(.*?)\1/);
       if (content) add(content[2], match.index, /image/.test(match[0]) ? 'asset' : 'metadata');
     }
   }
   for (const match of text.matchAll(/<loc>\s*([^<]+)\s*<\/loc>/g))
     add(match[1], match.index, 'metadata');
-  if (/\.json$/.test(path)) {
-    const data = JSON.parse(text);
-    function visit(value, key, ancestry = []) {
-      // OpenAPI server URLs are request bases, not navigable resources. Their exact values are contract-checked separately.
-      if (
-        typeof value === 'string' &&
-        ['href', 'url', 'homepage'].includes(key) &&
-        !(ancestry.includes('servers') && key === 'url')
-      )
-        add(value, Math.max(0, text.indexOf(JSON.stringify(value))), 'metadata');
-      else if (value && typeof value === 'object')
-        for (const [name, child] of Object.entries(value)) visit(child, name, [...ancestry, key]);
-    }
-    visit(data);
-  }
   return [...links.values()];
 }
 
@@ -108,6 +125,18 @@ export function checkRelativeLinks({ root, links }) {
       throw new Error('links.path: a link escapes its documentation root');
     let text;
     try {
+      const stat = lstatSync(target);
+      if (stat.isDirectory()) {
+        if (fragment)
+          findings.push({
+            ...link,
+            ruleId: 'links.missing-anchor',
+            rule: 'A directory has no document fragment.',
+          });
+        continue;
+      }
+      if (!stat.isFile())
+        throw new Error('links.type: linked targets must be regular files or directories');
       text = readFileSync(target, 'utf8');
     } catch (error) {
       if (error.code !== 'ENOENT') throw error;

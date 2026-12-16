@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { XKOVAClient } from '../client';
 
@@ -19,6 +19,28 @@ function clientWithResponses(responses: readonly unknown[]) {
 }
 
 describe('customer resource and workflow behavior', () => {
+  it('cancels an unsigned tokenization operation by its exact route', async () => {
+    const { calls, client } = clientWithResponses([{ id: 'tkop_1', status: 'cancelled' }]);
+    await client.tokenization.cancelOperation('ctok_1', 'tkop_1', { idempotencyKey: 'k1' });
+    expect(calls[0]!.init.method).toBe('POST');
+    expect(new URL(calls[0]!.url).pathname).toBe(
+      '/v1/tokenization/tokens/ctok_1/operations/tkop_1/cancel',
+    );
+    expect(new Headers(calls[0]!.init.headers).get('Idempotency-Key')).toBe('k1');
+  });
+
+  it('reads the queue waiting on a Safe with its chain', async () => {
+    const queue = { safe_address: '0xabc', entries: [] };
+    const { calls, client } = clientWithResponses([queue]);
+    const safe = '0x1111111111111111111111111111111111111111';
+    const chainId = '00000000-0000-4000-8000-0000000000aa';
+    expect(await client.tokenization.safeQueue(safe, { chain_id: chainId })).toEqual(queue);
+    expect(calls[0]!.init.method).toBe('GET');
+    const url = new URL(calls[0]!.url);
+    expect(url.pathname).toBe(`/v1/tokenization/safes/${safe}/queue`);
+    expect(url.searchParams.get('chain_id')).toBe(chainId);
+  });
+
   it('forwards account-holder history pagination and keeps the first-page default', async () => {
     const firstPage = { data: [], next_cursor: null, has_more: false };
     const { calls, client } = clientWithResponses([firstPage, firstPage]);
@@ -31,44 +53,47 @@ describe('customer resource and workflow behavior', () => {
     expect(new URL(calls[1]!.url).searchParams.get('limit')).toBe('25');
   });
 
-  it('reads exact-member action readiness without starting a ceremony', async () => {
-    const context = {
-      memberSessionId: '00000000-0000-4000-8000-000000000001',
-      memberAuthPublishableKey: 'xkova_pk_sandbox_test',
-      accountHolderId: 'ah_exact',
-    };
-    const readiness = {
-      authorization_method: 'hosted_passkey',
-      setup_status: 'recovery_acknowledgement_required',
-      action_authorization_enabled: true,
-      requires_fresh_proof: true,
-      provider_status: 'not_checked',
-    };
-    const projection = {
-      session_id: context.memberSessionId,
-      account_holder_id: context.accountHolderId,
-      action_readiness: readiness,
-    };
-    const { calls, client } = clientWithResponses([
-      projection,
-      { ...projection, account_holder_id: 'ah_other' },
-      { ...projection, action_readiness: { ...readiness, requires_fresh_proof: false } },
-    ]);
-    expect(await client.accountHolders.selfActionReadiness(context)).toEqual(readiness);
-    await expect(client.accountHolders.selfActionReadiness(context)).rejects.toThrow(
-      'different session or account holder',
-    );
-    await expect(client.accountHolders.selfActionReadiness(context)).rejects.toThrow('invalid');
-    expect(calls.every((call) => call.init.method === 'GET')).toBe(true);
-    expect(
-      calls.every(
-        (call) =>
-          new Headers(call.init.headers).get('x-member-session-id') === context.memberSessionId,
-      ),
-    ).toBe(true);
-  });
+  it.each(['hosted_passkey', 'xkova_webauthn'])(
+    'reads exact-member %s readiness without starting a ceremony',
+    async (method) => {
+      const context = {
+        memberSessionId: '00000000-0000-4000-8000-000000000001',
+        memberAuthPublishableKey: 'xkova_pk_sandbox_test',
+        accountHolderId: 'ah_exact',
+      };
+      const readiness = {
+        authorization_method: method,
+        setup_status: 'recovery_acknowledgement_required',
+        action_authorization_enabled: true,
+        requires_fresh_proof: true,
+        provider_status: 'not_checked',
+      };
+      const projection = {
+        session_id: context.memberSessionId,
+        account_holder_id: context.accountHolderId,
+        action_readiness: readiness,
+      };
+      const { calls, client } = clientWithResponses([
+        projection,
+        { ...projection, account_holder_id: 'ah_other' },
+        { ...projection, action_readiness: { ...readiness, requires_fresh_proof: false } },
+      ]);
+      expect(await client.accountHolders.selfActionReadiness(context)).toEqual(readiness);
+      await expect(client.accountHolders.selfActionReadiness(context)).rejects.toThrow(
+        'different session or account holder',
+      );
+      await expect(client.accountHolders.selfActionReadiness(context)).rejects.toThrow('invalid');
+      expect(calls.every((call) => call.init.method === 'GET')).toBe(true);
+      expect(
+        calls.every(
+          (call) =>
+            new Headers(call.init.headers).get('x-member-session-id') === context.memberSessionId,
+        ),
+      ).toBe(true);
+    },
+  );
   it('scopes self-wallet operations to the opaque member session only', async () => {
-    const { calls, client } = clientWithResponses([{}, {}, { status: 'pending' }]);
+    const { calls, client } = clientWithResponses([{}, {}, { status: 'pending' }, {}]);
     const context = {
       memberSessionId: '00000000-0000-4000-8000-000000000001',
       memberAuthPublishableKey: `xkova_pk_sandbox_${'p'.repeat(24)}`,
@@ -80,10 +105,14 @@ describe('customer resource and workflow behavior', () => {
       idempotencyKey: 'wallet-provisioning-0001',
     });
 
+    const origin = 'https://app.example.com';
+    await client.accountHolders.beginHostedTokenTransfer(context, 'tkop_example', origin);
+
     expect(calls.map((call) => new URL(call.url).pathname)).toEqual([
       '/v1/account-holders/self/wallets',
       '/v1/account-holders/self/wallet-readiness',
       '/v1/account-holders/self/wallet-provision',
+      '/v1/account-holders/self/token-transfers/tkop_example/hosted',
     ]);
     for (const call of calls) {
       expect(new Headers(call.init.headers).get('x-member-session-id')).toBe(
@@ -94,6 +123,8 @@ describe('customer resource and workflow behavior', () => {
       );
     }
     expect(calls[2]!.init.body).toBeUndefined();
+    expect(calls[3]!.init.method).toBe('POST');
+    expect(calls[3]!.init.body).toBe(JSON.stringify({ origin }));
     expect(new Headers(calls[2]!.init.headers).get('idempotency-key')).toBe(
       'wallet-provisioning-0001',
     );
@@ -238,17 +269,17 @@ describe('customer resource and workflow behavior', () => {
 
   it('cancels a polling workflow while waiting between attempts', async () => {
     const controller = new AbortController();
-    const { client } = clientWithResponses([
-      { customer_token_id: 'token-1' },
-      { id: 'token-1', status: 'pending' },
+    const { client, calls } = clientWithResponses([
+      { customer_token_id: 'token-1', operation_id: 'operation-1' },
+      { id: 'token-1', status: 'pending_deploy' },
     ]);
     const running = client.workflows.tokenDeploy('erc20', {} as never, {
       signal: controller.signal,
       poll: { attempts: 3, intervalMs: 10_000 },
     });
-    await Promise.resolve();
-    await Promise.resolve();
+    await vi.waitFor(() => expect(calls).toHaveLength(2));
     controller.abort(new Error('cancelled'));
     await expect(running).rejects.toThrow('cancelled');
+    expect(calls.map(({ init }) => init.method)).toEqual(['POST', 'GET']);
   });
 });

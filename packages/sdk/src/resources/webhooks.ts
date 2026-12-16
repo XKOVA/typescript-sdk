@@ -33,10 +33,14 @@ export class WebhooksResource extends Resource {
     );
   }
 
-  rotateSecret(id: string, opts?: XKOVAMutationOptions) {
+  rotateSecret(
+    id: string,
+    opts?: XKOVAMutationOptions,
+    body?: ReqBody<'rotateWebhookEndpointSecret'>,
+  ) {
     return this.postJson<'rotateWebhookEndpointSecret'>(
       `/webhook-endpoints/${this.enc(id)}/rotate`,
-      undefined,
+      body,
       opts,
     );
   }

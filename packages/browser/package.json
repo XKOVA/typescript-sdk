@@ -1,7 +1,7 @@
 {
   "name": "@xkova/browser",
-  "version": "0.1.0-alpha.5",
-  "description": "Browser companion for customer BFF-backed XKOVA member self-service.",
+  "version": "0.1.0-alpha.18",
+  "description": "Browser companion for customer BFF-backed XKOVA applications.",
   "homepage": "https://docs.xkova.com",
   "repository": {
     "type": "git",
@@ -14,6 +14,19 @@
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "typesVersions": {
+    "*": {
+      "server": [
+        "./dist/server.d.ts"
+      ],
+      "drawer": [
+        "./dist/drawer.d.ts"
+      ],
+      "in-page": [
+        "./dist/in-page.d.ts"
+      ]
+    }
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -22,6 +35,14 @@
     "./server": {
       "types": "./dist/server.d.ts",
       "default": "./dist/server.js"
+    },
+    "./drawer": {
+      "types": "./dist/drawer.d.ts",
+      "default": "./dist/drawer.js"
+    },
+    "./in-page": {
+      "types": "./dist/in-page.d.ts",
+      "default": "./dist/in-page.js"
     }
   },
   "files": [
@@ -29,6 +50,11 @@
     "llms.txt"
   ],
   "sideEffects": false,
+  "devDependencies": {
+    "jsdom": "31.0.1",
+    "typescript": "^5.9.3",
+    "vitest": "3.2.6"
+  },
   "engines": {
     "node": ">=22.0.0"
   },

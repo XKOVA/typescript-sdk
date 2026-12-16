@@ -1,21 +1,39 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import openapiTS, { astToString } from 'openapi-typescript';
 import { format } from 'prettier';
 import { buildAbiModule } from '../packages/sdk/scripts/gen-abi.mjs';
+import {
+  renderCustomerTypes,
+  renderErrorTypes,
+  renderPublicLifecycles,
+  renderWebhookTypes,
+} from '../packages/sdk/scripts/lib/public-codegen.mjs';
 
+// Every generated source file is rebuilt from the reviewed inputs in schema/:
+//   customer-api.json       customer API schema
+//   lifecycles.json         public lifecycle metadata for API status fields
+//   customer-errors.json    customer error catalog
+//   webhook-events.json     webhook event catalog
+//   chain-explorers.json    explorer address per supported chain
+//   abi/*.abi.json          public contract ABIs
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const spec = JSON.parse(readFileSync(resolve(root, 'schema/customer-api.json'), 'utf8'));
-const explorers = JSON.parse(readFileSync(resolve(root, 'schema/chain-explorers.json'), 'utf8'));
+const input = (name) => JSON.parse(readFileSync(resolve(root, 'schema', name), 'utf8'));
+const spec = input('customer-api.json');
+const lifecycles = input('lifecycles.json');
+const explorers = input('chain-explorers.json');
+const prettierConfig = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')).prettier;
+const lifecycleModule = await format(renderPublicLifecycles(lifecycles), {
+  ...prettierConfig,
+  parser: 'typescript',
+});
 const outputs = new Map([
-  [
-    'packages/sdk/src/generated/types.ts',
-    '/** Generated from the XKOVA customer API schema. Do not edit directly. */\n' +
-      '/* eslint-disable */\n\n' +
-      astToString(await openapiTS(spec)),
-  ],
+  ['packages/sdk/src/generated/types.ts', (await renderCustomerTypes(spec, lifecycles)).contents],
+  ['packages/sdk/src/generated/errors.ts', renderErrorTypes(input('customer-errors.json'))],
+  ['packages/sdk/src/generated/webhook-events.ts', renderWebhookTypes(input('webhook-events.json'))],
+  ['packages/sdk/src/generated/lifecycles.ts', lifecycleModule],
   ['packages/sdk/src/abi.ts', buildAbiModule()],
+  ['packages/browser/src/lifecycles.generated.ts', lifecycleModule],
   [
     'packages/browser/src/chain-explorers.generated.ts',
     await format(
@@ -36,5 +54,5 @@ for (const [path, contents] of outputs) {
   } else writeFileSync(resolve(root, path), contents);
 }
 console.log(
-  `Generated files ${process.argv.includes('--check') ? 'match their inputs' : 'updated'}.`,
+  `${outputs.size} generated files ${process.argv.includes('--check') ? 'match their inputs' : 'updated'}.`,
 );

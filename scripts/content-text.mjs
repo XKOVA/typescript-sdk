@@ -1,4 +1,5 @@
 import ts from 'typescript';
+import { contractRanges } from './contract-text.mjs';
 
 /** Decode supported prose encodings while retaining offsets into the original input. */
 export function normalizeProse(text) {
@@ -73,7 +74,14 @@ export function codeRanges(path, text) {
           node.parent.moduleSpecifier === node) ||
         (ts.isCallExpression(node.parent) &&
           (node.parent.expression.kind === ts.SyntaxKind.ImportKeyword ||
-            node.parent.expression.getText(source) === 'require') &&
+            node.parent.expression.getText(source) === 'require' ||
+            (ts.isPropertyAccessExpression(node.parent.expression) &&
+              ts.isIdentifier(node.parent.expression.expression) &&
+              ((node.parent.expression.expression.text === 'require' &&
+                node.parent.expression.name.text === 'resolve') ||
+               (node.parent.expression.expression.text === 'vi' &&
+                node.parent.expression.name.text === 'mock')) &&
+              /^(?:@[-\w.]+\/)?[-\w.]+(?:\/[-\w.]+)*$/.test(node.text))) &&
           node.parent.arguments[0] === node);
       if (!moduleName)
         ranges.set(node.getStart(source), {
@@ -90,6 +98,7 @@ export function codeRanges(path, text) {
 
 /** Extract explanations and descriptive attributes, preserving embedded code contracts. */
 export function contentRanges(path, text) {
+  if (/\.(?:sol|sh|toml)$|(?:^|\/)pre-push$/.test(path)) return contractRanges(path, text);
   if (/\.(?:[cm]?[jt]sx?)$/i.test(path)) return codeRanges(path, text);
   const ranges = [];
   let prose = text;

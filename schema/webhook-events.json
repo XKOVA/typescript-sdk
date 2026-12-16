@@ -1,0 +1,1812 @@
+{
+  "events": [
+    {
+      "event": "claim.initiated",
+      "data": "ClaimInitiatedWebhookData"
+    },
+    {
+      "event": "claim.otp_sent",
+      "data": "ClaimOtpSentWebhookData"
+    },
+    {
+      "event": "claim.otp_verified",
+      "data": "ClaimOtpVerifiedWebhookData"
+    },
+    {
+      "event": "claim.resolved",
+      "data": "ClaimResolvedWebhookData"
+    },
+    {
+      "event": "compliance.case.closed",
+      "data": "ComplianceCaseClosedWebhookData"
+    },
+    {
+      "event": "compliance.case.opened",
+      "data": "ComplianceCaseOpenedWebhookData"
+    },
+    {
+      "event": "escrow.cancelled",
+      "data": "EscrowCancelledWebhookData"
+    },
+    {
+      "event": "escrow.claimed",
+      "data": "EscrowClaimedWebhookData"
+    },
+    {
+      "event": "escrow.confirmed",
+      "data": "EscrowConfirmedWebhookData"
+    },
+    {
+      "event": "escrow.created",
+      "data": "EscrowCreatedWebhookData"
+    },
+    {
+      "event": "escrow.expired",
+      "data": "EscrowExpiredWebhookData"
+    },
+    {
+      "event": "invoice.payment_failed",
+      "data": "InvoicePaymentFailedWebhookData"
+    },
+    {
+      "event": "payment_request.approved",
+      "data": "PaymentRequestApprovedWebhookData"
+    },
+    {
+      "event": "payment_request.cancelled",
+      "data": "PaymentRequestCancelledWebhookData"
+    },
+    {
+      "event": "payment_request.created",
+      "data": "PaymentRequestCreatedWebhookData"
+    },
+    {
+      "event": "payment_request.declined",
+      "data": "PaymentRequestDeclinedWebhookData"
+    },
+    {
+      "event": "payment_request.expired",
+      "data": "PaymentRequestExpiredWebhookData"
+    },
+    {
+      "event": "payment_request.remind_sent",
+      "data": "PaymentRequestRemindSentWebhookData"
+    },
+    {
+      "event": "payment.blocked",
+      "data": "PaymentBlockedWebhookData"
+    },
+    {
+      "event": "payment.cancelled",
+      "data": "PaymentCancelledWebhookData"
+    },
+    {
+      "event": "payment.confirmed",
+      "data": "PaymentConfirmedWebhookData"
+    },
+    {
+      "event": "payment.created",
+      "data": "PaymentCreatedWebhookData"
+    },
+    {
+      "event": "payment.failed",
+      "data": "PaymentFailedWebhookData"
+    },
+    {
+      "event": "subscription.reinstated",
+      "data": "SubscriptionReinstatedWebhookData"
+    },
+    {
+      "event": "subscription.restricted",
+      "data": "SubscriptionRestrictedWebhookData"
+    },
+    {
+      "event": "tokenization.operation.confirmed",
+      "data": "TokenizationOperationConfirmedWebhookData"
+    },
+    {
+      "event": "tokenization.operation.failed",
+      "data": "TokenizationOperationFailedWebhookData"
+    },
+    {
+      "event": "treasury.revenue_change.created",
+      "data": "TreasuryRevenueChangeCreatedWebhookData"
+    },
+    {
+      "event": "treasury.revenue_change.signed",
+      "data": "TreasuryRevenueChangeSignedWebhookData"
+    },
+    {
+      "event": "treasury.revenue_designation_changed",
+      "data": "TreasuryRevenueDesignationChangedWebhookData"
+    },
+    {
+      "event": "treasury.transfer.cancelled",
+      "data": "TreasuryTransferCancelledWebhookData"
+    },
+    {
+      "event": "treasury.transfer.confirmed",
+      "data": "TreasuryTransferConfirmedWebhookData"
+    },
+    {
+      "event": "treasury.transfer.drafted",
+      "data": "TreasuryTransferDraftedWebhookData"
+    },
+    {
+      "event": "treasury.transfer.executed",
+      "data": "TreasuryTransferExecutedWebhookData"
+    },
+    {
+      "event": "treasury.transfer.failed",
+      "data": "TreasuryTransferFailedWebhookData"
+    },
+    {
+      "event": "treasury.transfer.ready_to_execute",
+      "data": "TreasuryTransferReadyToExecuteWebhookData"
+    },
+    {
+      "event": "treasury.transfer.signed",
+      "data": "TreasuryTransferSignedWebhookData"
+    },
+    {
+      "event": "treasury.wallet.decommissioned",
+      "data": "TreasuryWalletDecommissionedWebhookData"
+    },
+    {
+      "event": "treasury.wallet.deploy_confirmed",
+      "data": "TreasuryWalletDeployConfirmedWebhookData"
+    },
+    {
+      "event": "treasury.wallet.deploy_failed",
+      "data": "TreasuryWalletDeployFailedWebhookData"
+    },
+    {
+      "event": "treasury.wallet.deploy_initiated",
+      "data": "TreasuryWalletDeployInitiatedWebhookData"
+    },
+    {
+      "event": "treasury.wallet.designated_revenue",
+      "data": "TreasuryWalletDesignatedRevenueWebhookData"
+    },
+    {
+      "event": "verification.holder.expired",
+      "data": "VerificationHolderExpiredWebhookData"
+    },
+    {
+      "event": "verification.holder.rejected",
+      "data": "VerificationHolderRejectedWebhookData"
+    },
+    {
+      "event": "verification.holder.verified",
+      "data": "VerificationHolderVerifiedWebhookData"
+    },
+    {
+      "event": "webhook.delivery.dlq",
+      "data": "WebhookDeliveryDlqWebhookData"
+    },
+    {
+      "event": "webhook.endpoint.disabled",
+      "data": "WebhookEndpointDisabledWebhookData"
+    },
+    {
+      "event": "webhook.secret.rotated",
+      "data": "WebhookSecretRotatedWebhookData"
+    },
+    {
+      "event": "webhook.test",
+      "data": "WebhookTestWebhookData"
+    }
+  ],
+  "shared": {
+    "EscrowCancelReason": {
+      "description": "Why an escrow was cancelled. `approval_not_granted`: the escrow was held at create for an approval that was not granted, and was never funded. `create_relay_failed`: the create transaction could not be submitted, and the escrow was never funded. `sender_cancelled` and `operator_cancelled`: the funded escrow was cancelled on-chain by its sender or by the XKOVA operator, and the funds returned to the sender. Expiry is reported by `escrow.expired`, not as a cancel reason. New values may be added; clients must handle unknown values.",
+      "enum": [
+        "approval_not_granted",
+        "create_relay_failed",
+        "sender_cancelled",
+        "operator_cancelled"
+      ],
+      "type": "string"
+    }
+  },
+  "data": {
+    "ClaimInitiatedWebhookData": {
+      "description": "`data` of the `claim.initiated` event: The escrow whose claim link was opened. New fields may be added; clients must ignore fields they do not know.",
+      "type": "object",
+      "required": [
+        "workspace_id",
+        "pending_payment_id",
+        "state",
+        "amount",
+        "token_deployment_id"
+      ],
+      "properties": {
+        "workspace_id": {
+          "description": "Raw uuid of the workspace the event belongs to (present on every delivered event).",
+          "type": "string"
+        },
+        "pending_payment_id": {
+          "description": "The escrow id (prefixed public id, `esc_`).",
+          "type": "string"
+        },
+        "state": {
+          "description": "Escrow state when the claim link was opened. New values may be added; clients must handle unknown values.",
+          "enum": [
+            "pending_approval",
+            "pending",
+            "claimed",
+            "cancelled",
+            "expired"
+          ],
+          "type": "string"
+        },
+        "amount": {
+          "description": "Escrow amount as a decimal string in token units.",
+          "type": "string"
+        },
+        "token_deployment_id": {
+          "description": "Raw uuid of the escrowed token deployment.",
+          "type": "string"
+        }
+      }
+    },
+    "ClaimOtpSentWebhookData": {
+      "description": "`data` of the `claim.otp_sent` event: The escrow whose recipient was sent a one-time code. New fields may be added; clients must ignore fields they do not know.",
+      "type": "object",
+      "required": [
+        "workspace_id",
+        "pending_payment_id",
+        "channel",
+        "challenge_id"
+      ],
+      "properties": {
+        "workspace_id": {
+          "description": "Raw uuid of the workspace the event belongs to (present on every delivered event).",
+          "type": "string"
+        },
+        "pending_payment_id": {
+          "description": "The escrow id (prefixed public id, `esc_`).",
+          "type": "string"
+        },
+        "channel": {
+          "description": "Channel the code was sent through. New values may be added; clients must handle unknown values.",
+          "enum": [
+            "email",
+            "sms"
+          ],
+          "type": "string"
+        },
+        "challenge_id": {
+          "description": "Raw uuid of the one-time code challenge.",
+          "type": "string"
+        }
+      }
+    },
+    "ClaimOtpVerifiedWebhookData": {
+      "description": "`data` of the `claim.otp_verified` event: The escrow whose recipient verified the one-time code. New fields may be added; clients must ignore fields they do not know.",
+      "type": "object",
+      "required": [
+        "workspace_id",
+        "pending_payment_id"
+      ],
+      "properties": {
+        "workspace_id": {
+          "description": "Raw uuid of the workspace the event belongs to (present on every delivered event).",
+          "type": "string"
+        },
+        "pending_payment_id": {
+          "description": "The escrow id (prefixed public id, `esc_`).",
+          "type": "string"
+        }
+      }
+    },
+    "ClaimResolvedWebhookData": {
+      "description": "`data` of the `claim.resolved` event: The escrow whose recipient chose how to receive the funds. New fields may be added; clients must ignore fields they do not know.",
+      "type": "object",
+      "required": [
+        "workspace_id",
+        "pending_payment_id",
+        "path"
+      ],
+      "properties": {
+        "workspace_id": {
+          "description": "Raw uuid of the workspace the event belongs to (present on every delivered event).",
+          "type": "string"
+        },
+        "pending_payment_id": {
+          "description": "The escrow id (prefixed public id, `esc_`).",
+          "type": "string"
+        },
+        "path": {
+          "description": "The recipient-chosen claim path. New values may be added; clients must handle unknown values.",
+          "enum": [
+            "external_wallet",
+            "wait"
+          ],
+          "type": "string"
+        }
+      }
+    },
+    "ComplianceCaseClosedWebhookData": {
+      "description": "`data` of the `compliance.case.closed` event: The closed compliance case. New fields may be added; clients must ignore fields they do not know.",
+      "type": "object",
+      "required": [
+        "workspace_id",
+        "case_id",
+        "case_type",
+        "state",
+        "subject_account_holder_id"
+      ],
+      "properties": {
+        "workspace_id": {
+          "description": "Raw uuid of the workspace the event belongs to (present on every delivered event).",
+          "type": "string"
+        },
+        "case_id": {
+          "description": "The compliance case id (prefixed public id, `cas_`).",
+          "type": "string"
+        },
+        "case_type": {
+          "description": "The case type. New values may be added; clients must handle unknown values.",
+          "enum": [
+            "compliance_flag",
+            "dispute",
+            "manual_review",
+            "compliance_block"
+          ],
+          "type": "string"
+        },
+        "state": {
+          "description": "The case state after the change. New values may be added; clients must handle unknown values.",
+          "enum": [
+            "closed"
+          ],
+          "type": "string"
+        },
+        "subject_account_holder_id": {
+          "description": "The subject account holder id (prefixed public id, `ah_`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "ComplianceCaseOpenedWebhookData": {
+      "description": "`data` of the `compliance.case.opened` event: The opened compliance case. New fields may be added; clients must ignore fields they do not know.",
+      "type": "object",
+      "required": [
+        "workspace_id",
+        "case_id",
+        "case_type",
+        "state",
+        "subject_account_holder_id"
+      ],
+      "properties": {
+        "workspace_id": {
+          "description": "Raw uuid of the workspace the event belongs to (present on every delivered event).",
+          "type": "string"
+        },
+        "case_id": {
+          "description": "The compliance case id (prefixed public id, `cas_`).",
+          "type": "string"
+        },
+        "case_type": {
+          "description": "The case type. New values may be added; clients must handle unknown values.",
+          "enum": [
+            "compliance_flag",
+            "dispute",
+            "manual_review",
+            "compliance_block"
+          ],
+          "type": "string"
+        },
+        "state": {
+          "description": "The case state after the change. New values may be added; clients must handle unknown values.",
+          "enum": [
+            "open",
+            "investigating",
+            "sar_filed",
+            "closed",
+            "escalated"
+          ],
+          "type": "string"
+        },
+        "subject_account_holder_id": {
+          "description": "The subject account holder id (prefixed public id, `ah_`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "EscrowCancelledWebhookData": {
+      "description": "`data` of the `escrow.cancelled` event: The cancelled escrow and why it was cancelled. New fields may be added; clients must ignore fields they do not know.",
+      "type": "object",
+      "required": [
+        "workspace_id",
+        "escrow_id",
+        "on_chain_payment_id",
+        "reason"
+      ],
+      "properties": {
+        "workspace_id": {
+          "description": "Raw uuid of the workspace the event belongs to (present on every delivered event).",
+          "type": "string"
+        },
+        "escrow_id": {
+          "description": "The escrow id (prefixed public id, `esc_`).",
+          "type": "string"
+        },
+        "on_chain_payment_id": {
+          "description": "Router escrow payment id, 0x-prefixed bytes32 hex; null when the escrow was never funded.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reason": {
+          "$ref": "#/components/schemas/EscrowCancelReason"
+        },
+        "tx_hash": {
+          "description": "Transaction hash of the on-chain cancel; absent when the escrow was never funded or the cancel was read from contract state.",
+          "type": "string"
+        },
+        "block_number": {
+          "description": "Block of the on-chain cancel; absent when not known.",
+          "type": "string"
+        }
+      }
+    },
+    "EscrowClaimedWebhookData": {
+      "description": "`data` of the `escrow.claimed` event: The escrow released to its recipient on-chain. New fields may be added; clients must ignore fields they do not know.",
+      "type": "object",
+      "required": [
+        "workspace_id",
+        "escrow_id",
+        "on_chain_payment_id"
+      ],
+      "properties": {
+        "workspace_id": {
+          "description": "Raw uuid of the workspace the event belongs to (present on every delivered event).",
+          "type": "string"
+        },
+        "escrow_id": {
+          "description": "The escrow id (prefixed public id, `esc_`).",
+          "type": "string"
+        },
+        "on_chain_payment_id": {
+          "description": "Router escrow payment id, 0x-prefixed bytes32 hex.",
+          "type": "string"
+        },
+        "tx_hash": {
+          "description": "Transaction hash of the observed change; absent when the change was read from contract state.",
+          "type": "string"
+        },
+        "block_number": {
+          "description": "Block of the observed change; absent when the change was read from contract state.",
+          "type": "string"
+        }
+      }
+    },
+    "EscrowConfirmedWebhookData": {
+      "description": "`data` of the `escrow.confirmed` event: The escrow observed funded on-chain. New fields may be added; clients must ignore fields they do not know.",
+      "type": "object",
+      "required": [
+        "workspace_id",
+        "escrow_id",
+        "on_chain_payment_id"
+      ],
+      "properties": {
+        "workspace_id": {
+          "description": "Raw uuid of the workspace the event belongs to (present on every delivered event).",
+          "type": "string"
+        },
+        "escrow_id": {
+          "description": "The escrow id (prefixed public id, `esc_`).",
+          "type": "string"
+        },
+        "on_chain_payment_id": {
+          "description": "Router escrow payment id, 0x-prefixed bytes32 hex.",
+          "type": "string"
+        },
+        "tx_hash": {
+          "description": "Transaction hash of the observed change; absent when the change was read from contract state.",
+          "type": "string"
+        },
+        "block_number": {
+          "description": "Block of the observed change; absent when the change was read from contract state.",
+          "type": "string"
+        }
+      }
+    },
+    "EscrowCreatedWebhookData": {
+      "description": "`data` of the `escrow.created` event: The created escrow. New fields may be added; clients must ignore fields they do not know.",
+      "type": "object",
+      "required": [
+        "workspace_id",
+        "escrow_id",
+        "state"
+      ],
+      "properties": {
+        "workspace_id": {
+          "description": "Raw uuid of the workspace the event belongs to (present on every delivered event).",
+          "type": "string"
+        },
+        "escrow_id": {
+          "description": "The escrow id (prefixed public id, `esc_`).",
+          "type": "string"
+        },
+        "state": {
+          "description": "Escrow state at create. New values may be added; clients must handle unknown values.",
+          "enum": [
+            "pending",
+            "pending_approval"
+          ],
+          "type": "string"
+        }
+      }
+    },
+    "EscrowExpiredWebhookData": {
+      "description": "`data` of the `escrow.expired` event: The escrow that expired and returned to its sender. New fields may be added; clients must ignore fields they do not know.",
+      "type": "object",
+      "required": [
+        "workspace_id",
+        "escrow_id",
+        "on_chain_payment_id"
+      ],
+      "properties": {
+        "workspace_id": {
+          "description": "Raw uuid of the workspace the event belongs to (present on every delivered event).",
+          "type": "string"
+        },
+        "escrow_id": {
+          "description": "The escrow id (prefixed public id, `esc_`).",
+          "type": "string"
+        },
+        "on_chain_payment_id": {
+          "description": "Router escrow payment id, 0x-prefixed bytes32 hex.",
+          "type": "string"
+        },
+        "tx_hash": {
+          "description": "Transaction hash of the observed change; absent when the change was read from contract state.",
+          "type": "string"
+        },
+        "block_number": {
+          "description": "Block of the observed change; absent when the change was read from contract state.",
+          "type": "string"
+        }
+      }
+    },
+    "InvoicePaymentFailedWebhookData": {
+      "description": "`data` of the `invoice.payment_failed` event: The billing invoice whose payment attempt failed. New fields may be added; clients must ignore fields they do not know.",
+      "type": "object",
+      "required": [
+        "workspace_id",
+        "invoice_id",
+        "provider_event_id",
+        "subscription_id",
+        "attempt_count",
+        "amount_due_minor",
+        "currency"
+      ],
+      "properties": {
+        "workspace_id": {
+          "description": "Raw uuid of the workspace the event belongs to (present on every delivered event).",
+          "type": "string"
+        },
+        "invoice_id": {
+          "description": "Billing provider invoice id.",
+          "type": "string"
+        },
+        "provider_event_id": {
+          "description": "Billing provider event id that reported the failure.",
+          "type": "string"
+        },
+        "subscription_id": {
+          "description": "Billing provider subscription id, when the invoice belongs to one.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "attempt_count": {
+          "description": "Number of payment attempts so far.",
+          "type": "integer"
+        },
+        "amount_due_minor": {
+          "description": "Amount due in the currency minor unit.",
+          "type": "integer"
+        },
+        "currency": {
+          "description": "Lowercase ISO 4217 currency code.",
+          "type": "string"
+        }
+      }
+    },
+    "PaymentRequestApprovedWebhookData": {
+      "description": "`data` of the `payment_request.approved` event: The payment request the payer approved, and the payment it created. New fields may be added; clients must ignore fields they do not know.",
+      "type": "object",
+      "required": [
+        "workspace_id",
+        "payment_request_id",
+        "spawned_txn_id",
+        "payer_id"
+      ],
+      "properties": {
+        "workspace_id": {
+          "description": "Raw uuid of the workspace the event belongs to (present on every delivered event).",
+          "type": "string"
+        },
+        "payment_request_id": {
+          "description": "The payment request id (prefixed public id, `pyr_`).",
+          "type": "string"
+        },
+        "spawned_txn_id": {
+          "description": "Id of the payment the approval created (prefixed public id, `pay_`).",
+          "type": "string"
+        },
+        "payer_id": {
+          "description": "Id of the paying account holder (prefixed public id, `ah_`).",
+          "type": "string"
+        }
+      }
+    },
+    "PaymentRequestCancelledWebhookData": {
+      "description": "`data` of the `payment_request.cancelled` event: The payment request the requester cancelled. New fields may be added; clients must ignore fields they do not know.",
+      "type": "object",
+      "required": [
+        "workspace_id",
+        "payment_request_id"
+      ],
+      "properties": {
+        "workspace_id": {
+          "description": "Raw uuid of the workspace the event belongs to (present on every delivered event).",
+          "type": "string"
+        },
+        "payment_request_id": {
+          "description": "The payment request id (prefixed public id, `pyr_`).",
+          "type": "string"
+        }
+      }
+    },
+    "PaymentRequestCreatedWebhookData": {
+      "description": "`data` of the `payment_request.created` event: The created payment request. New fields may be added; clients must ignore fields they do not know.",
+      "type": "object",
+      "required": [
+        "workspace_id",
+        "payment_request_id",
+        "amount",
+        "token_deployment_id"
+      ],
+      "properties": {
+        "workspace_id": {
+          "description": "Raw uuid of the workspace the event belongs to (present on every delivered event).",
+          "type": "string"
+        },
+        "payment_request_id": {
+          "description": "The payment request id (prefixed public id, `pyr_`).",
+          "type": "string"
+        },
+        "amount": {
+          "description": "Requested amount as a decimal string in token units.",
+          "type": "string"
+        },
+        "token_deployment_id": {
+          "description": "Raw uuid of the requested token deployment.",
+          "type": "string"
+        }
+      }
+    },
+    "PaymentRequestDeclinedWebhookData": {
+      "description": "`data` of the `payment_request.declined` event: The payment request the payer declined. New fields may be added; clients must ignore fields they do not know.",
+      "type": "object",
+      "required": [
+        "workspace_id",
+        "payment_request_id",
+        "reason"
+      ],
+      "properties": {
+        "workspace_id": {
+          "description": "Raw uuid of the workspace the event belongs to (present on every delivered event).",
+          "type": "string"
+        },
+        "payment_request_id": {
+          "description": "The payment request id (prefixed public id, `pyr_`).",
+          "type": "string"
+        },
+        "reason": {
+          "description": "Payer-supplied decline reason.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "PaymentRequestExpiredWebhookData": {
+      "description": "`data` of the `payment_request.expired` event: The payment request that expired unanswered. New fields may be added; clients must ignore fields they do not know.",
+      "type": "object",
+      "required": [
+        "workspace_id",
+        "payment_request_id"
+      ],
+      "properties": {
+        "workspace_id": {
+          "description": "Raw uuid of the workspace the event belongs to (present on every delivered event).",
+          "type": "string"
+        },
+        "payment_request_id": {
+          "description": "The payment request id (prefixed public id, `pyr_`).",
+          "type": "string"
+        }
+      }
+    },
+    "PaymentRequestRemindSentWebhookData": {
+      "description": "`data` of the `payment_request.remind_sent` event: The payment request whose payer was reminded. New fields may be added; clients must ignore fields they do not know.",
+      "type": "object",
+      "required": [
+        "workspace_id",
+        "payment_request_id"
+      ],
+      "properties": {
+        "workspace_id": {
+          "description": "Raw uuid of the workspace the event belongs to (present on every delivered event).",
+          "type": "string"
+        },
+        "payment_request_id": {
+          "description": "The payment request id (prefixed public id, `pyr_`).",
+          "type": "string"
+        },
+        "triggered_by": {
+          "description": "Present for a scheduled reminder. New values may be added; clients must handle unknown values.",
+          "enum": [
+            "cron"
+          ],
+          "type": "string"
+        },
+        "reminder_index": {
+          "description": "Sequence number of a scheduled reminder.",
+          "type": "integer"
+        }
+      }
+    },
+    "PaymentBlockedWebhookData": {
+      "description": "`data` of the `payment.blocked` event: The blocked payment and a coarse reason. Screening results, list names, case ids and notes are never included. New fields may be added; clients must ignore fields they do not know.",
+      "type": "object",
+      "required": [
+        "workspace_id",
+        "payment_id",
+        "blocked_reason"
+      ],
+      "properties": {
+        "workspace_id": {
+          "description": "Raw uuid of the workspace the event belongs to (present on every delivered event).",
+          "type": "string"
+        },
+        "payment_id": {
+          "description": "The payment id (prefixed public id, `pay_`).",
+          "type": "string"
+        },
+        "blocked_reason": {
+          "description": "Why the payment was blocked. `policy`: compliance screening or the workspace authorization policy refused it. `compliance_review`: a compliance officer confirmed the block after review. `approval_denied`: the approval it was held for was not granted. New values may be added; clients must handle unknown values.",
+          "enum": [
+            "policy",
+            "compliance_review",
+            "approval_denied"
+          ],
+          "type": "string"
+        }
+      }
+    },
+    "PaymentCancelledWebhookData": {
+      "description": "`data` of the `payment.cancelled` event: The payment cancelled before it settled. New fields may be added; clients must ignore fields they do not know.",
+      "type": "object",
+      "required": [
+        "workspace_id",
+        "payment_id",
+        "cancelled_by"
+      ],
+      "properties": {
+        "workspace_id": {
+          "description": "Raw uuid of the workspace the event belongs to (present on every delivered event).",
+          "type": "string"
+        },
+        "payment_id": {
+          "description": "The payment id (prefixed public id, `pay_`).",
+          "type": "string"
+        },
+        "cancelled_by": {
+          "description": "Who cancelled it. `member`: the paying member, through their own session. `operator`: staff or a workspace API key, including a force cancel. New values may be added; clients must handle unknown values.",
+          "enum": [
+            "member",
+            "operator"
+          ],
+          "type": "string"
+        }
+      }
+    },
+    "PaymentConfirmedWebhookData": {
+      "description": "`data` of the `payment.confirmed` event: The confirmed payment and its verified on-chain settlement. New fields may be added; clients must ignore fields they do not know.",
+      "type": "object",
+      "required": [
+        "workspace_id",
+        "payment_id"
+      ],
+      "properties": {
+        "workspace_id": {
+          "description": "Raw uuid of the workspace the event belongs to (present on every delivered event).",
+          "type": "string"
+        },
+        "payment_id": {
+          "description": "The payment id (prefixed public id, `pay_`).",
+          "type": "string"
+        },
+        "chain_id": {
+          "description": "EVM chain id of the settlement.",
+          "type": "integer"
+        },
+        "tx_hash": {
+          "description": "Settlement transaction hash, 0x-prefixed hex.",
+          "type": "string"
+        },
+        "block_number": {
+          "description": "Settlement block as a decimal integer string.",
+          "type": "string"
+        },
+        "log_index": {
+          "description": "Log index of the settlement event in its transaction.",
+          "type": "integer"
+        },
+        "fee_fingerprint": {
+          "description": "Fee allocation fingerprint, 0x-prefixed bytes32 hex.",
+          "type": "string"
+        }
+      }
+    },
+    "PaymentCreatedWebhookData": {
+      "description": "`data` of the `payment.created` event: The created payment. New fields may be added; clients must ignore fields they do not know.",
+      "type": "object",
+      "required": [
+        "workspace_id",
+        "payment_id"
+      ],
+      "properties": {
+        "workspace_id": {
+          "description": "Raw uuid of the workspace the event belongs to (present on every delivered event).",
+          "type": "string"
+        },
+        "payment_id": {
+          "description": "The payment id (prefixed public id, `pay_`).",
+          "type": "string"
+        }
+      }
+    },
+    "PaymentFailedWebhookData": {
+      "description": "`data` of the `payment.failed` event: The failed payment. Sent for every failure: a payment retried after a failure that fails again sends another event. New fields may be added; clients must ignore fields they do not know.",
+      "type": "object",
+      "required": [
+        "workspace_id",
+        "payment_id"
+      ],
+      "properties": {
+        "workspace_id": {
+          "description": "Raw uuid of the workspace the event belongs to (present on every delivered event).",
+          "type": "string"
+        },
+        "payment_id": {
+          "description": "The payment id (prefixed public id, `pay_`).",
+          "type": "string"
+        },
+        "failure_reason_code": {
+          "description": "Machine-readable failure reason, the same value as the payment's `failure_reason_code`, when recorded.",
+          "type": "string"
+        }
+      }
+    },
+    "SubscriptionReinstatedWebhookData": {
+      "description": "`data` of the `subscription.reinstated` event: The tenant regained full access after billing recovered. New fields may be added; clients must ignore fields they do not know.",
+      "type": "object",
+      "required": [
+        "workspace_id",
+        "tenant_id",
+        "subscription_status",
+        "tenant_status",
+        "reason",
+        "effective_at"
+      ],
+      "properties": {
+        "workspace_id": {
+          "description": "Raw uuid of the workspace the event belongs to (present on every delivered event).",
+          "type": "string"
+        },
+        "tenant_id": {
+          "description": "The tenant id (prefixed public id, `tnt_`).",
+          "type": "string"
+        },
+        "subscription_status": {
+          "description": "Billing subscription status. New values may be added; clients must handle unknown values.",
+          "enum": [
+            "active"
+          ],
+          "type": "string"
+        },
+        "tenant_status": {
+          "description": "Tenant status after the change. New values may be added; clients must handle unknown values.",
+          "enum": [
+            "active",
+            "provisioning"
+          ],
+          "type": "string"
+        },
+        "reason": {
+          "description": "Why access was reinstated. New values may be added; clients must handle unknown values.",
+          "enum": [
+            "subscription_active"
+          ],
+          "type": "string"
+        },
+        "effective_at": {
+          "description": "When the reinstatement took effect.",
+          "type": "string"
+        }
+      }
+    },
+    "SubscriptionRestrictedWebhookData": {
+      "description": "`data` of the `subscription.restricted` event: The tenant moved to read-only access by billing. New fields may be added; clients must ignore fields they do not know.",
+      "type": "object",
+      "required": [
+        "workspace_id",
+        "tenant_id",
+        "subscription_status",
+        "tenant_status",
+        "reason",
+        "effective_at"
+      ],
+      "properties": {
+        "workspace_id": {
+          "description": "Raw uuid of the workspace the event belongs to (present on every delivered event).",
+          "type": "string"
+        },
+        "tenant_id": {
+          "description": "The tenant id (prefixed public id, `tnt_`).",
+          "type": "string"
+        },
+        "subscription_status": {
+          "description": "Billing subscription status. New values may be added; clients must handle unknown values.",
+          "enum": [
+            "unpaid",
+            "canceled"
+          ],
+          "type": "string"
+        },
+        "tenant_status": {
+          "description": "Tenant status after the change. New values may be added; clients must handle unknown values.",
+          "enum": [
+            "read_only"
+          ],
+          "type": "string"
+        },
+        "reason": {
+          "description": "Why access was restricted. New values may be added; clients must handle unknown values.",
+          "enum": [
+            "payment_retries_exhausted",
+            "subscription_canceled"
+          ],
+          "type": "string"
+        },
+        "effective_at": {
+          "description": "When the restriction took effect.",
+          "type": "string"
+        }
+      }
+    },
+    "TokenizationOperationConfirmedWebhookData": {
+      "description": "`data` of the `tokenization.operation.confirmed` event: The tokenization operation confirmed on-chain. New fields may be added; clients must ignore fields they do not know.",
+      "type": "object",
+      "required": [
+        "workspace_id",
+        "operation_id",
+        "kind"
+      ],
+      "properties": {
+        "workspace_id": {
+          "description": "Raw uuid of the workspace the event belongs to (present on every delivered event).",
+          "type": "string"
+        },
+        "operation_id": {
+          "description": "The tokenization operation id (prefixed public id, `tkop_`).",
+          "type": "string"
+        },
+        "kind": {
+          "description": "The operation kind. New values may be added; clients must handle unknown values.",
+          "enum": [
+            "deploy",
+            "mint",
+            "burn",
+            "recover",
+            "grant_role",
+            "revoke_role",
+            "access_list_add",
+            "access_list_remove",
+            "set_policy",
+            "set_mint_policy",
+            "policy_mint",
+            "gasless_relay",
+            "nft_transfer_relay",
+            "pause",
+            "unpause",
+            "raw_safe_tx",
+            "enable_access_registry",
+            "revoke_policy",
+            "disable_access_registry"
+          ],
+          "type": "string"
+        },
+        "tx_hash": {
+          "description": "Transaction hash, when known.",
+          "type": "string"
+        },
+        "customer_token_id": {
+          "description": "The customer token id (prefixed public id, `ctk_`).",
+          "type": "string"
+        }
+      }
+    },
+    "TokenizationOperationFailedWebhookData": {
+      "description": "`data` of the `tokenization.operation.failed` event: The tokenization operation that failed. New fields may be added; clients must ignore fields they do not know.",
+      "type": "object",
+      "required": [
+        "workspace_id",
+        "operation_id",
+        "kind",
+        "reason"
+      ],
+      "properties": {
+        "workspace_id": {
+          "description": "Raw uuid of the workspace the event belongs to (present on every delivered event).",
+          "type": "string"
+        },
+        "operation_id": {
+          "description": "The tokenization operation id (prefixed public id, `tkop_`).",
+          "type": "string"
+        },
+        "kind": {
+          "description": "The operation kind. New values may be added; clients must handle unknown values.",
+          "enum": [
+            "deploy",
+            "mint",
+            "burn",
+            "recover",
+            "grant_role",
+            "revoke_role",
+            "access_list_add",
+            "access_list_remove",
+            "set_policy",
+            "set_mint_policy",
+            "policy_mint",
+            "gasless_relay",
+            "nft_transfer_relay",
+            "pause",
+            "unpause",
+            "raw_safe_tx",
+            "enable_access_registry",
+            "revoke_policy",
+            "disable_access_registry"
+          ],
+          "type": "string"
+        },
+        "reason": {
+          "description": "`reverted`: the transaction was mined and reverted. `engine_error`: the XKOVA Relayer could not submit it. New values may be added; clients must handle unknown values.",
+          "enum": [
+            "reverted",
+            "engine_error"
+          ],
+          "type": "string"
+        },
+        "tx_hash": {
+          "description": "Transaction hash, when known.",
+          "type": "string"
+        },
+        "customer_token_id": {
+          "description": "The customer token id (prefixed public id, `ctk_`).",
+          "type": "string"
+        }
+      }
+    },
+    "TreasuryRevenueChangeCreatedWebhookData": {
+      "description": "`data` of the `treasury.revenue_change.created` event: The proposed revenue treasury change. New fields may be added; clients must ignore fields they do not know.",
+      "type": "object",
+      "required": [
+        "workspace_id",
+        "resource_id",
+        "from_treasury_wallet_id",
+        "to_treasury_wallet_id",
+        "required_approvals"
+      ],
+      "properties": {
+        "workspace_id": {
+          "description": "Raw uuid of the workspace the event belongs to (present on every delivered event).",
+          "type": "string"
+        },
+        "resource_id": {
+          "description": "The revenue treasury change id (prefixed public id, `rtc_`).",
+          "type": "string"
+        },
+        "from_treasury_wallet_id": {
+          "description": "The current revenue treasury wallet id (prefixed public id, `vlt_`).",
+          "type": "string"
+        },
+        "to_treasury_wallet_id": {
+          "description": "The proposed revenue treasury wallet id (prefixed public id, `vlt_`).",
+          "type": "string"
+        },
+        "required_approvals": {
+          "description": "Approvals required.",
+          "type": "integer"
+        }
+      }
+    },
+    "TreasuryRevenueChangeSignedWebhookData": {
+      "description": "`data` of the `treasury.revenue_change.signed` event: The revenue treasury change that received an approval. New fields may be added; clients must ignore fields they do not know.",
+      "type": "object",
+      "required": [
+        "workspace_id",
+        "resource_id",
+        "signer_staff_id",
+        "signature_count",
+        "required_approvals"
+      ],
+      "properties": {
+        "workspace_id": {
+          "description": "Raw uuid of the workspace the event belongs to (present on every delivered event).",
+          "type": "string"
+        },
+        "resource_id": {
+          "description": "The revenue treasury change id (prefixed public id, `rtc_`).",
+          "type": "string"
+        },
+        "signer_staff_id": {
+          "description": "The approving staff member id (prefixed public id, `stf_`).",
+          "type": "string"
+        },
+        "signature_count": {
+          "description": "Approvals collected so far.",
+          "type": "integer"
+        },
+        "required_approvals": {
+          "description": "Approvals required.",
+          "type": "integer"
+        }
+      }
+    },
+    "TreasuryRevenueDesignationChangedWebhookData": {
+      "description": "`data` of the `treasury.revenue_designation_changed` event: The applied revenue treasury change. New fields may be added; clients must ignore fields they do not know.",
+      "type": "object",
+      "required": [
+        "workspace_id",
+        "resource_id",
+        "from_treasury_wallet_id",
+        "to_treasury_wallet_id"
+      ],
+      "properties": {
+        "workspace_id": {
+          "description": "Raw uuid of the workspace the event belongs to (present on every delivered event).",
+          "type": "string"
+        },
+        "resource_id": {
+          "description": "The revenue treasury change id (prefixed public id, `rtc_`).",
+          "type": "string"
+        },
+        "from_treasury_wallet_id": {
+          "description": "The previous revenue treasury wallet id (prefixed public id, `vlt_`).",
+          "type": "string"
+        },
+        "to_treasury_wallet_id": {
+          "description": "The new revenue treasury wallet id (prefixed public id, `vlt_`).",
+          "type": "string"
+        }
+      }
+    },
+    "TreasuryTransferCancelledWebhookData": {
+      "description": "`data` of the `treasury.transfer.cancelled` event: The cancelled treasury transfer. New fields may be added; clients must ignore fields they do not know.",
+      "type": "object",
+      "required": [
+        "workspace_id",
+        "resource_id",
+        "treasury_wallet_id"
+      ],
+      "properties": {
+        "workspace_id": {
+          "description": "Raw uuid of the workspace the event belongs to (present on every delivered event).",
+          "type": "string"
+        },
+        "resource_id": {
+          "description": "The treasury transfer id (prefixed public id, `trf_`).",
+          "type": "string"
+        },
+        "treasury_wallet_id": {
+          "description": "The treasury wallet id (prefixed public id, `vlt_`).",
+          "type": "string"
+        }
+      }
+    },
+    "TreasuryTransferConfirmedWebhookData": {
+      "description": "`data` of the `treasury.transfer.confirmed` event: The treasury transfer confirmed on-chain. New fields may be added; clients must ignore fields they do not know.",
+      "type": "object",
+      "required": [
+        "workspace_id",
+        "resource_id",
+        "treasury_wallet_id",
+        "kind",
+        "execute_tx_hash",
+        "block_number"
+      ],
+      "properties": {
+        "workspace_id": {
+          "description": "Raw uuid of the workspace the event belongs to (present on every delivered event).",
+          "type": "string"
+        },
+        "resource_id": {
+          "description": "The treasury transfer id (prefixed public id, `trf_`).",
+          "type": "string"
+        },
+        "treasury_wallet_id": {
+          "description": "The treasury wallet id (prefixed public id, `vlt_`).",
+          "type": "string"
+        },
+        "kind": {
+          "description": "The transfer kind. New values may be added; clients must handle unknown values.",
+          "enum": [
+            "transfer",
+            "add_signer",
+            "remove_signer",
+            "change_threshold",
+            "distribution",
+            "nft_transfer"
+          ],
+          "type": "string"
+        },
+        "execute_tx_hash": {
+          "description": "Execution transaction hash, when known.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "block_number": {
+          "description": "Execution block, when known.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      }
+    },
+    "TreasuryTransferDraftedWebhookData": {
+      "description": "`data` of the `treasury.transfer.drafted` event: The drafted treasury transfer. New fields may be added; clients must ignore fields they do not know.",
+      "type": "object",
+      "required": [
+        "workspace_id",
+        "resource_id",
+        "treasury_wallet_id",
+        "kind",
+        "to_address",
+        "safe_tx_hash"
+      ],
+      "properties": {
+        "workspace_id": {
+          "description": "Raw uuid of the workspace the event belongs to (present on every delivered event).",
+          "type": "string"
+        },
+        "resource_id": {
+          "description": "The treasury transfer id (prefixed public id, `trf_`).",
+          "type": "string"
+        },
+        "treasury_wallet_id": {
+          "description": "The treasury wallet id (prefixed public id, `vlt_`).",
+          "type": "string"
+        },
+        "kind": {
+          "description": "The drafted transfer kind. New values may be added; clients must handle unknown values.",
+          "enum": [
+            "transfer",
+            "distribution",
+            "nft_transfer"
+          ],
+          "type": "string"
+        },
+        "to_address": {
+          "description": "Destination address.",
+          "type": "string"
+        },
+        "asset_token_address": {
+          "description": "Token contract address (kind transfer).",
+          "type": "string"
+        },
+        "amount": {
+          "description": "Amount in token base units as an integer string (kind transfer).",
+          "type": "string"
+        },
+        "leg_count": {
+          "description": "Number of distribution legs (kind distribution).",
+          "type": "integer"
+        },
+        "nft_token_id": {
+          "description": "Token id of the transferred NFT (kind nft_transfer).",
+          "type": "string"
+        },
+        "safe_tx_hash": {
+          "description": "Safe transaction hash the signers sign.",
+          "type": "string"
+        }
+      }
+    },
+    "TreasuryTransferExecutedWebhookData": {
+      "description": "`data` of the `treasury.transfer.executed` event: The treasury transfer submitted for execution. New fields may be added; clients must ignore fields they do not know.",
+      "type": "object",
+      "required": [
+        "workspace_id",
+        "resource_id",
+        "treasury_wallet_id",
+        "execute_tx_queue_id"
+      ],
+      "properties": {
+        "workspace_id": {
+          "description": "Raw uuid of the workspace the event belongs to (present on every delivered event).",
+          "type": "string"
+        },
+        "resource_id": {
+          "description": "The treasury transfer id (prefixed public id, `trf_`).",
+          "type": "string"
+        },
+        "treasury_wallet_id": {
+          "description": "The treasury wallet id (prefixed public id, `vlt_`).",
+          "type": "string"
+        },
+        "execute_tx_queue_id": {
+          "description": "XKOVA Relayer queue id of the execution.",
+          "type": "string"
+        }
+      }
+    },
+    "TreasuryTransferFailedWebhookData": {
+      "description": "`data` of the `treasury.transfer.failed` event: The treasury transfer whose execution failed. New fields may be added; clients must ignore fields they do not know.",
+      "type": "object",
+      "required": [
+        "workspace_id",
+        "resource_id",
+        "treasury_wallet_id",
+        "kind",
+        "execute_tx_hash",
+        "error_message",
+        "queue_status"
+      ],
+      "properties": {
+        "workspace_id": {
+          "description": "Raw uuid of the workspace the event belongs to (present on every delivered event).",
+          "type": "string"
+        },
+        "resource_id": {
+          "description": "The treasury transfer id (prefixed public id, `trf_`).",
+          "type": "string"
+        },
+        "treasury_wallet_id": {
+          "description": "The treasury wallet id (prefixed public id, `vlt_`).",
+          "type": "string"
+        },
+        "kind": {
+          "description": "The transfer kind. New values may be added; clients must handle unknown values.",
+          "enum": [
+            "transfer",
+            "add_signer",
+            "remove_signer",
+            "change_threshold",
+            "distribution",
+            "nft_transfer"
+          ],
+          "type": "string"
+        },
+        "execute_tx_hash": {
+          "description": "Execution transaction hash, when known.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "block_number": {
+          "description": "Execution block, when known.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "error_message": {
+          "description": "Failure description, when known.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "queue_status": {
+          "description": "Final XKOVA Relayer status of the execution, for example `mined-reverted`.",
+          "type": "string"
+        },
+        "retryable": {
+          "description": "Whether the transfer may be retried.",
+          "type": "boolean"
+        },
+        "safe_revert_code": {
+          "description": "Safe revert code, when the Safe reverted with one.",
+          "type": "string"
+        }
+      }
+    },
+    "TreasuryTransferReadyToExecuteWebhookData": {
+      "description": "`data` of the `treasury.transfer.ready_to_execute` event: The treasury transfer that reached its signature threshold. New fields may be added; clients must ignore fields they do not know.",
+      "type": "object",
+      "required": [
+        "workspace_id",
+        "resource_id",
+        "treasury_wallet_id"
+      ],
+      "properties": {
+        "workspace_id": {
+          "description": "Raw uuid of the workspace the event belongs to (present on every delivered event).",
+          "type": "string"
+        },
+        "resource_id": {
+          "description": "The treasury transfer id (prefixed public id, `trf_`).",
+          "type": "string"
+        },
+        "treasury_wallet_id": {
+          "description": "The treasury wallet id (prefixed public id, `vlt_`).",
+          "type": "string"
+        }
+      }
+    },
+    "TreasuryTransferSignedWebhookData": {
+      "description": "`data` of the `treasury.transfer.signed` event: The treasury transfer that received a signature. New fields may be added; clients must ignore fields they do not know.",
+      "type": "object",
+      "required": [
+        "workspace_id",
+        "resource_id",
+        "treasury_wallet_id",
+        "signer_staff_id",
+        "signature_count",
+        "threshold"
+      ],
+      "properties": {
+        "workspace_id": {
+          "description": "Raw uuid of the workspace the event belongs to (present on every delivered event).",
+          "type": "string"
+        },
+        "resource_id": {
+          "description": "The treasury transfer id (prefixed public id, `trf_`).",
+          "type": "string"
+        },
+        "treasury_wallet_id": {
+          "description": "The treasury wallet id (prefixed public id, `vlt_`).",
+          "type": "string"
+        },
+        "signer_staff_id": {
+          "description": "The signing staff member id (prefixed public id, `stf_`).",
+          "type": "string"
+        },
+        "signature_count": {
+          "description": "Signatures collected so far.",
+          "type": "integer"
+        },
+        "threshold": {
+          "description": "Signatures required.",
+          "type": "integer"
+        }
+      }
+    },
+    "TreasuryWalletDecommissionedWebhookData": {
+      "description": "`data` of the `treasury.wallet.decommissioned` event: The decommissioned treasury wallet. New fields may be added; clients must ignore fields they do not know.",
+      "type": "object",
+      "required": [
+        "workspace_id",
+        "resource_id"
+      ],
+      "properties": {
+        "workspace_id": {
+          "description": "Raw uuid of the workspace the event belongs to (present on every delivered event).",
+          "type": "string"
+        },
+        "resource_id": {
+          "description": "The treasury wallet id (prefixed public id, `vlt_`).",
+          "type": "string"
+        }
+      }
+    },
+    "TreasuryWalletDeployConfirmedWebhookData": {
+      "description": "`data` of the `treasury.wallet.deploy_confirmed` event: The treasury Safe whose deployment confirmed on-chain. New fields may be added; clients must ignore fields they do not know.",
+      "type": "object",
+      "required": [
+        "workspace_id",
+        "resource_id",
+        "address",
+        "deploy_tx_hash",
+        "block_number"
+      ],
+      "properties": {
+        "workspace_id": {
+          "description": "Raw uuid of the workspace the event belongs to (present on every delivered event).",
+          "type": "string"
+        },
+        "resource_id": {
+          "description": "The treasury wallet id (prefixed public id, `vlt_`).",
+          "type": "string"
+        },
+        "address": {
+          "description": "Safe address.",
+          "type": "string"
+        },
+        "deploy_tx_hash": {
+          "description": "Deployment transaction hash.",
+          "type": "string"
+        },
+        "block_number": {
+          "description": "Deployment block, when known.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      }
+    },
+    "TreasuryWalletDeployFailedWebhookData": {
+      "description": "`data` of the `treasury.wallet.deploy_failed` event: The treasury Safe whose deployment failed. New fields may be added; clients must ignore fields they do not know.",
+      "type": "object",
+      "required": [
+        "workspace_id",
+        "resource_id",
+        "address",
+        "error_message",
+        "queue_status"
+      ],
+      "properties": {
+        "workspace_id": {
+          "description": "Raw uuid of the workspace the event belongs to (present on every delivered event).",
+          "type": "string"
+        },
+        "resource_id": {
+          "description": "The treasury wallet id (prefixed public id, `vlt_`).",
+          "type": "string"
+        },
+        "address": {
+          "description": "Predicted Safe address.",
+          "type": "string"
+        },
+        "deploy_tx_hash": {
+          "description": "Deployment transaction hash, when it was mined.",
+          "type": "string"
+        },
+        "error_message": {
+          "description": "Failure description, when known.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "queue_status": {
+          "description": "Final XKOVA Relayer status of the deployment, for example `mined-reverted`.",
+          "type": "string"
+        }
+      }
+    },
+    "TreasuryWalletDeployInitiatedWebhookData": {
+      "description": "`data` of the `treasury.wallet.deploy_initiated` event: The treasury Safe whose deployment was submitted. New fields may be added; clients must ignore fields they do not know.",
+      "type": "object",
+      "required": [
+        "workspace_id",
+        "resource_id",
+        "chain_id",
+        "address",
+        "threshold",
+        "deploy_tx_queue_id"
+      ],
+      "properties": {
+        "workspace_id": {
+          "description": "Raw uuid of the workspace the event belongs to (present on every delivered event).",
+          "type": "string"
+        },
+        "resource_id": {
+          "description": "The treasury wallet id (prefixed public id, `vlt_`).",
+          "type": "string"
+        },
+        "chain_id": {
+          "description": "Raw uuid of the XKOVA chain record (not an EVM chain id).",
+          "type": "string"
+        },
+        "address": {
+          "description": "Predicted Safe address.",
+          "type": "string"
+        },
+        "threshold": {
+          "description": "Signature threshold.",
+          "type": "integer"
+        },
+        "deploy_tx_queue_id": {
+          "description": "XKOVA Relayer queue id of the deployment.",
+          "type": "string"
+        }
+      }
+    },
+    "TreasuryWalletDesignatedRevenueWebhookData": {
+      "description": "`data` of the `treasury.wallet.designated_revenue` event: The treasury wallet designated as the workspace revenue treasury. New fields may be added; clients must ignore fields they do not know.",
+      "type": "object",
+      "required": [
+        "workspace_id",
+        "resource_id",
+        "address"
+      ],
+      "properties": {
+        "workspace_id": {
+          "description": "Raw uuid of the workspace the event belongs to (present on every delivered event).",
+          "type": "string"
+        },
+        "resource_id": {
+          "description": "The treasury wallet id (prefixed public id, `vlt_`).",
+          "type": "string"
+        },
+        "address": {
+          "description": "Safe address.",
+          "type": "string"
+        }
+      }
+    },
+    "VerificationHolderExpiredWebhookData": {
+      "description": "`data` of the `verification.holder.expired` event: The account holder whose verification lapsed. New fields may be added; clients must ignore fields they do not know.",
+      "type": "object",
+      "required": [
+        "workspace_id",
+        "account_holder_id"
+      ],
+      "properties": {
+        "workspace_id": {
+          "description": "Raw uuid of the workspace the event belongs to (present on every delivered event).",
+          "type": "string"
+        },
+        "account_holder_id": {
+          "description": "The account holder id (prefixed public id, `ah_`).",
+          "type": "string"
+        }
+      }
+    },
+    "VerificationHolderRejectedWebhookData": {
+      "description": "`data` of the `verification.holder.rejected` event: The account holder that failed verification. New fields may be added; clients must ignore fields they do not know.",
+      "type": "object",
+      "required": [
+        "workspace_id",
+        "account_holder_id"
+      ],
+      "properties": {
+        "workspace_id": {
+          "description": "Raw uuid of the workspace the event belongs to (present on every delivered event).",
+          "type": "string"
+        },
+        "account_holder_id": {
+          "description": "The account holder id (prefixed public id, `ah_`).",
+          "type": "string"
+        }
+      }
+    },
+    "VerificationHolderVerifiedWebhookData": {
+      "description": "`data` of the `verification.holder.verified` event: The account holder that passed verification. New fields may be added; clients must ignore fields they do not know.",
+      "type": "object",
+      "required": [
+        "workspace_id",
+        "account_holder_id"
+      ],
+      "properties": {
+        "workspace_id": {
+          "description": "Raw uuid of the workspace the event belongs to (present on every delivered event).",
+          "type": "string"
+        },
+        "account_holder_id": {
+          "description": "The account holder id (prefixed public id, `ah_`).",
+          "type": "string"
+        }
+      }
+    },
+    "WebhookDeliveryDlqWebhookData": {
+      "description": "`data` of the `webhook.delivery.dlq` event: The webhook delivery that was dead-lettered. New fields may be added; clients must ignore fields they do not know.",
+      "type": "object",
+      "required": [
+        "workspace_id",
+        "webhook_endpoint_id",
+        "webhook_delivery_id",
+        "event",
+        "last_status_code",
+        "attempt_count"
+      ],
+      "properties": {
+        "workspace_id": {
+          "description": "Raw uuid of the workspace the event belongs to (present on every delivered event).",
+          "type": "string"
+        },
+        "webhook_endpoint_id": {
+          "description": "The webhook endpoint id (prefixed public id, `whe_`).",
+          "type": "string"
+        },
+        "webhook_delivery_id": {
+          "description": "The webhook delivery id (prefixed public id, `whd_`).",
+          "type": "string"
+        },
+        "event": {
+          "description": "Event name of the dead-lettered delivery.",
+          "type": "string"
+        },
+        "last_status_code": {
+          "description": "HTTP status of the last attempt; null when no response was received.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "attempt_count": {
+          "description": "Number of delivery attempts.",
+          "type": "integer"
+        }
+      }
+    },
+    "WebhookEndpointDisabledWebhookData": {
+      "description": "`data` of the `webhook.endpoint.disabled` event: The disabled webhook endpoint. New fields may be added; clients must ignore fields they do not know.",
+      "type": "object",
+      "required": [
+        "workspace_id",
+        "webhook_endpoint_id"
+      ],
+      "properties": {
+        "workspace_id": {
+          "description": "Raw uuid of the workspace the event belongs to (present on every delivered event).",
+          "type": "string"
+        },
+        "webhook_endpoint_id": {
+          "description": "The webhook endpoint id (prefixed public id, `whe_`).",
+          "type": "string"
+        }
+      }
+    },
+    "WebhookSecretRotatedWebhookData": {
+      "description": "`data` of the `webhook.secret.rotated` event: The webhook endpoint whose signing secret was rotated. New fields may be added; clients must ignore fields they do not know.",
+      "type": "object",
+      "required": [
+        "workspace_id",
+        "webhook_endpoint_id"
+      ],
+      "properties": {
+        "workspace_id": {
+          "description": "Raw uuid of the workspace the event belongs to (present on every delivered event).",
+          "type": "string"
+        },
+        "webhook_endpoint_id": {
+          "description": "The webhook endpoint id (prefixed public id, `whe_`).",
+          "type": "string"
+        }
+      }
+    },
+    "WebhookTestWebhookData": {
+      "description": "`data` of the `webhook.test` event: A test delivery requested from the endpoint test action. New fields may be added; clients must ignore fields they do not know.",
+      "type": "object",
+      "required": [
+        "workspace_id",
+        "message"
+      ],
+      "properties": {
+        "workspace_id": {
+          "description": "Raw uuid of the workspace the event belongs to (present on every delivered event).",
+          "type": "string"
+        },
+        "message": {
+          "description": "Human-readable test message.",
+          "type": "string"
+        }
+      }
+    }
+  }
+}

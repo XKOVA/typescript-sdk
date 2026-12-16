@@ -34,7 +34,7 @@ export class XKOVAMemberResources {
   }
 
   readonly self = {
-    profile: () => this.client.accountHolders.retrieve(this.accountHolderId),
+    profile: () => this.client.accountHolders.selfProfile(this.context),
     productEnrollment: (product: string, control?: XKOVARequestControl) =>
       this.client.accountHolders.selfProductEnrollment(this.context, product, control),
     acceptProductEnrollment: (
@@ -55,6 +55,10 @@ export class XKOVAMemberResources {
       this.client.accountHolders.selfBalance(this.context, control),
     wallets: (control?: XKOVARequestControl) =>
       this.client.accountHolders.listSelfWallets(this.context, control),
+    beginHostedTokenTransfer: (id: string, origin: string, control?: XKOVARequestControl) =>
+      this.client.accountHolders.beginHostedTokenTransfer(this.context, id, origin, control),
+    hostedTokenTransferStatus: (id: string, origin: string, control?: XKOVARequestControl) =>
+      this.client.accountHolders.hostedTokenTransferStatus(this.context, id, origin, control),
     walletReadiness: (control?: XKOVARequestControl) =>
       this.client.accountHolders.selfWalletReadiness(this.context, control),
     ensureWalletProvisioning: (opts?: XKOVAMutationOptions) =>
@@ -83,16 +87,16 @@ export class XKOVAMemberResources {
       query?: Query<'listAccountHolderSelfTransactions'>,
       control?: XKOVARequestControl,
     ) => this.client.accountHolders.listSelfTransactions(this.context, query, control),
-    avatar: () => this.client.accountHolders.avatarUrl(this.accountHolderId),
+    avatar: () => this.client.accountHolders.selfAvatarUrl(this.context),
     uploadAvatar: (image: Blob, control?: XKOVARequestControl) =>
-      this.client.accountHolders.uploadAvatar(this.accountHolderId, image, control),
+      this.client.accountHolders.uploadSelfAvatar(this.context, image, control),
     deleteAvatar: (opts?: XKOVAMutationOptions) =>
-      this.client.accountHolders.deleteAvatar(this.accountHolderId, opts),
+      this.client.accountHolders.deleteSelfAvatar(this.context, opts),
     confirmAvatar: (body: ReqBody<'confirmAccountHolderAvatar'>, opts?: XKOVAMutationOptions) =>
-      this.client.accountHolders.confirmAvatar(this.accountHolderId, body, opts),
+      this.client.accountHolders.confirmSelfAvatar(this.context, body, opts),
     presignAvatarUpload: (
       body: ReqBody<'presignAccountHolderAvatarUpload'>,
       opts?: XKOVAMutationOptions,
-    ) => this.client.accountHolders.presignAvatarUpload(this.accountHolderId, body, opts),
+    ) => this.client.accountHolders.presignSelfAvatarUpload(this.context, body, opts),
   };
 }

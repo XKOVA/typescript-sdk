@@ -28,9 +28,11 @@ export class BrandingResource extends Resource {
       opts,
     );
   }
+  /** Upload bytes to the returned URL, then confirm its opaque key as the same tenant. */
   logoUploadUrl(body: ReqBody<'brandingLogoUploadUrl'>, opts?: XKOVAMutationOptions) {
     return this.postJson<'brandingLogoUploadUrl'>('/branding/logo/upload-url', body, opts);
   }
+  /** Publish a newly issued upload. Saved logo URLs or keys are not upload keys. */
   confirmLogo(body: ReqBody<'confirmBrandingLogo'>, opts?: XKOVAMutationOptions) {
     return this.postJson<'confirmBrandingLogo'>('/branding/logo', body, opts);
   }

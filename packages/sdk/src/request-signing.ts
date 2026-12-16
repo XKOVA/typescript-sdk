@@ -40,6 +40,11 @@ const CONDITIONAL_HEADERS = [
   'idempotency-key',
   'x-member-session-id',
   'x-xkova-publishable-key',
+  'x-xkova-workforce-key',
+  'x-workforce-session',
+  'x-xkova-human-authorization',
+  'x-xkova-workforce-request',
+  'origin',
   'x-account-holder-id',
   'x-sender-wallet-id',
   'x-sandbox-scenario',
@@ -67,7 +72,9 @@ export function xkovaContentDigest(body: Uint8Array): string {
 
 /** @internal */
 export function validateXKOVARequestSigner(signer: XKOVARequestSigner): void {
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(signer.credentialId)) {
+  if (
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(signer.credentialId)
+  ) {
     throw new Error('XKOVA request signer credentialId must be a UUID');
   }
   if (
@@ -133,6 +140,7 @@ export async function signXKOVARequest(
 function requiredComponents(headers: Headers, bodyPresent: boolean): readonly string[] {
   const components: string[] = [...BASE_COMPONENTS];
   for (const header of CONDITIONAL_HEADERS) {
+    if (header === 'origin' && !headers.has('x-xkova-workforce-key')) continue;
     if (
       headers.has(header) ||
       (bodyPresent && (header === 'content-digest' || header === 'content-type'))

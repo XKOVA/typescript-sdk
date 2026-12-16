@@ -1,5 +1,5 @@
 import { Resource, type ReqBody, type Query } from './base';
-import type { XKOVAMutationOptions } from '../client';
+import type { XKOVAMutationOptions, XKOVARequestControl } from '../client';
 
 export class TokenizationResource extends Resource {
   deployErc20(body: ReqBody<'deployCustomerErc20'>, opts?: XKOVAMutationOptions) {
@@ -18,8 +18,12 @@ export class TokenizationResource extends Resource {
     return this.getJson<'listCustomerTokens'>('/tokenization/tokens', query);
   }
 
-  retrieve(id: string) {
-    return this.getJson<'getCustomerToken'>(`/tokenization/tokens/${this.enc(id)}`);
+  retrieve(id: string, control?: XKOVARequestControl) {
+    return this.getJson<'getCustomerToken'>(
+      `/tokenization/tokens/${this.enc(id)}`,
+      undefined,
+      control,
+    );
   }
 
   mint(id: string, body: ReqBody<'mintCustomerToken'>, opts?: XKOVAMutationOptions) {
@@ -38,27 +42,16 @@ export class TokenizationResource extends Resource {
     );
   }
 
-  listAuthorities(
-    query: Query<'listTokenAuthorities'> = {} as Query<'listTokenAuthorities'>,
-  ) {
+  listAuthorities(query: Query<'listTokenAuthorities'> = {} as Query<'listTokenAuthorities'>) {
     return this.getJson<'listTokenAuthorities'>('/tokenization/authorities', query);
   }
 
-  registerAuthority(
-    body: ReqBody<'registerTokenAuthority'>,
-    opts?: XKOVAMutationOptions,
-  ) {
-    return this.postJson<'registerTokenAuthority'>(
-      '/tokenization/authorities',
-      body,
-      opts,
-    );
+  registerAuthority(body: ReqBody<'registerTokenAuthority'>, opts?: XKOVAMutationOptions) {
+    return this.postJson<'registerTokenAuthority'>('/tokenization/authorities', body, opts);
   }
 
   getAuthority(id: string) {
-    return this.getJson<'getTokenAuthority'>(
-      `/tokenization/authorities/${this.enc(id)}`,
-    );
+    return this.getJson<'getTokenAuthority'>(`/tokenization/authorities/${this.enc(id)}`);
   }
 
   submitAuthorityProof(
@@ -131,10 +124,14 @@ export class TokenizationResource extends Resource {
     );
   }
 
-  disableAccessRegistry(id: string, opts?: XKOVAMutationOptions) {
+  disableAccessRegistry(
+    id: string,
+    opts?: XKOVAMutationOptions,
+    body?: ReqBody<'disableAccessRegistryCustomerToken'>,
+  ) {
     return this.postJson<'disableAccessRegistryCustomerToken'>(
       `/tokenization/tokens/${this.enc(id)}/access-registry/disable`,
-      undefined,
+      body,
       opts,
     );
   }
@@ -168,6 +165,16 @@ export class TokenizationResource extends Resource {
       `/tokenization/tokens/${this.enc(id)}/deprecate`,
       undefined,
       opts,
+    );
+  }
+
+  relayHostedTransfer(
+    id: string,
+    body: ReqBody<'relayHostedCustomerTokenTransfer'>,
+    opts?: XKOVAMutationOptions,
+  ) {
+    return this.postJson<'relayHostedCustomerTokenTransfer'>(
+      `/tokenization/tokens/${this.enc(id)}/gasless/hosted-relay`, body, opts,
     );
   }
 
@@ -229,9 +236,35 @@ export class TokenizationResource extends Resource {
     );
   }
 
-  getOperation(id: string, opId: string) {
+  /**
+   * One operation. `query` is optional and last so existing calls keep their
+   * shape; pass `{ include: ['step_plan'] }` to receive `step_plans`.
+   */
+  getOperation(
+    id: string,
+    opId: string,
+    control?: XKOVARequestControl,
+    query: Query<'getTokenizationOperation'> = {} as Query<'getTokenizationOperation'>,
+  ) {
     return this.getJson<'getTokenizationOperation'>(
       `/tokenization/tokens/${this.enc(id)}/operations/${this.enc(opId)}`,
+      query,
+      control,
+    );
+  }
+
+  /**
+   * Cancels an operation that is still awaiting signatures and was never
+   * handed to the relayer, freeing its Safe nonce. This is the recovery for a
+   * `tokenization_safe_nonce_blocked` refusal (`details.cancel_route`). Requires
+   * the `tokenize_admin` role. Cancelling the access-registry attachment
+   * (`set_policy`) leaves the registry unattached; see the API reference.
+   */
+  cancelOperation(id: string, opId: string, opts?: XKOVAMutationOptions) {
+    return this.postJson<'cancelTokenizationOperation'>(
+      `/tokenization/tokens/${this.enc(id)}/operations/${this.enc(opId)}/cancel`,
+      undefined,
+      opts,
     );
   }
 
@@ -261,18 +294,18 @@ export class TokenizationResource extends Resource {
     );
   }
 
-  pause(id: string, opts?: XKOVAMutationOptions) {
+  pause(id: string, opts?: XKOVAMutationOptions, body?: ReqBody<'pauseCustomerToken'>) {
     return this.postJson<'pauseCustomerToken'>(
       `/tokenization/tokens/${this.enc(id)}/pause`,
-      undefined,
+      body,
       opts,
     );
   }
 
-  unpause(id: string, opts?: XKOVAMutationOptions) {
+  unpause(id: string, opts?: XKOVAMutationOptions, body?: ReqBody<'unpauseCustomerToken'>) {
     return this.postJson<'unpauseCustomerToken'>(
       `/tokenization/tokens/${this.enc(id)}/unpause`,
-      undefined,
+      body,
       opts,
     );
   }
@@ -384,6 +417,21 @@ export class TokenizationResource extends Resource {
   treasuryStatus(id: string) {
     return this.getJson<'getCustomerTokenTreasuryStatus'>(
       `/tokenization/tokens/${this.enc(id)}/treasury-status`,
+    );
+  }
+
+  /**
+   * Everything waiting on one Safe on one chain, lowest nonce first: blocking
+   * and stale tokenization operations and treasury transfers, the nonces no
+   * entry holds, and the Safe's on-chain nonce. Use it when a token's
+   * access-registry attachment, or any operation on the Safe, does not move.
+   * Requires `token.read` or `treasury.read`.
+   */
+  safeQueue(address: string, query: Query<'getSafeQueue'>, control?: XKOVARequestControl) {
+    return this.getJson<'getSafeQueue'>(
+      `/tokenization/safes/${this.enc(address)}/queue`,
+      query,
+      control,
     );
   }
 }

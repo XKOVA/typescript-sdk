@@ -1,5 +1,13 @@
 import { MemberBffError } from './errors';
 import type * as Business from './business-types';
+import {
+  isHalted,
+  isProvisionalSuccess,
+  isSuccess,
+  isTerminal,
+  statusOutcome,
+  type LifecycleName,
+} from './lifecycles.generated';
 import type {
   AccountCenterHandoffInput,
   AccountCenterHandoffResponse,
@@ -111,6 +119,35 @@ export interface MemberPollOptions<T> extends MemberRequestOptions {
   readonly timeoutMs?: number;
   readonly intervalMs?: number;
   readonly onUpdate?: (value: T) => void;
+}
+
+/**
+ * How a lifecycle-aware wait ended.
+ *
+ * - `succeeded`: the resource reached a success status. `final` is false when the lifecycle can
+ *   still leave that status: a payment's `success` is provisional, because a chain reorganization
+ *   moves it to `failed`. Use `finalityWindowMs` to keep observing it.
+ * - `failed`: the resource reached a terminal status that is not success.
+ * - `reversed`: the resource reached a provisional success and then left it while it was being
+ *   observed, for example a reorganized payment. `succeeded` holds the earlier success read.
+ * - `halted`: the resource reached a status it does not leave without an outside action, such as
+ *   a staff review. Waiting longer does not change it; show the status and do not resubmit.
+ *
+ * A status this release does not know is never success and never terminal, so the wait continues.
+ * A wait that runs out of time rejects with `MemberBffError` code `operation_pending`.
+ */
+export type MemberWaitOutcome<T> =
+  | { readonly kind: 'succeeded'; readonly value: T; readonly final: boolean }
+  | { readonly kind: 'failed'; readonly value: T }
+  | { readonly kind: 'reversed'; readonly value: T; readonly succeeded: T }
+  | { readonly kind: 'halted'; readonly value: T };
+
+export interface MemberOutcomeOptions<T> extends MemberPollOptions<T> {
+  /**
+   * After a provisional success, keep reading for this many milliseconds and report `reversed` if
+   * the resource leaves success. Default 0: return at once with `final: false`. At most 300000.
+   */
+  readonly finalityWindowMs?: number;
 }
 
 export interface MemberClientOptions {
@@ -268,6 +305,12 @@ export class MemberClient {
   createContact(input: Business.MemberContactInput): Promise<Business.MemberContact> {
     return this.json('POST', this.endpoints.contacts, input);
   }
+  updateContact(
+    id: string,
+    input: Business.MemberContactUpdate,
+  ): Promise<Business.MemberContact> {
+    return this.json('PATCH', `${this.endpoints.contacts}/${resourceId(id)}`, input);
+  }
   async deleteContact(id: string): Promise<void> {
     await this.json('DELETE', `${this.endpoints.contacts}/${resourceId(id)}`);
   }
@@ -294,10 +337,24 @@ export class MemberClient {
       options,
     );
   }
-  authorizeActionDraft(reference: string): Promise<Business.MemberDraftAuthorization> {
+  /**
+   * Asks your server to authorize a draft. Without options the request and
+   * result are unchanged. With `{ presentation }` the JSON body carries it and
+   * the result may be the embedded branch (`presentation: 'embedded'`).
+   */
+  authorizeActionDraft(reference: string): Promise<Business.MemberDraftAuthorization>;
+  authorizeActionDraft(
+    reference: string,
+    options: Business.MemberAuthorizationPresentationOptions,
+  ): Promise<Business.MemberDraftAuthorizationStart>;
+  authorizeActionDraft(
+    reference: string,
+    options?: Business.MemberAuthorizationPresentationOptions,
+  ): Promise<Business.MemberDraftAuthorizationStart> {
     return this.json(
       'POST',
       `${this.endpoints.actionDrafts}/${actionReference(reference)}/authorize`,
+      presentationBody(options),
     );
   }
   getPayment(id: string, options?: MemberRequestOptions): Promise<Business.MemberPaymentStatus> {
@@ -314,8 +371,21 @@ export class MemberClient {
       options,
     );
   }
-  continuePayment(id: string): Promise<Business.MemberDraftAuthorization> {
-    return this.json('POST', `${this.endpoints.payments}/${resourceId(id)}/continue`);
+  /** As {@link authorizeActionDraft}: options add `presentation` additively. */
+  continuePayment(id: string): Promise<Business.MemberDraftAuthorization>;
+  continuePayment(
+    id: string,
+    options: Business.MemberAuthorizationPresentationOptions,
+  ): Promise<Business.MemberDraftAuthorizationStart>;
+  continuePayment(
+    id: string,
+    options?: Business.MemberAuthorizationPresentationOptions,
+  ): Promise<Business.MemberDraftAuthorizationStart> {
+    return this.json(
+      'POST',
+      `${this.endpoints.payments}/${resourceId(id)}/continue`,
+      presentationBody(options),
+    );
   }
   cancelPayment(id: string): Promise<Business.MemberPaymentRecovery> {
     return this.json('POST', `${this.endpoints.payments}/${resourceId(id)}/cancel`);
@@ -357,42 +427,130 @@ export class MemberClient {
   ): Promise<Business.MemberWithdrawalSettlement> {
     return this.json('GET', `${this.endpoints.withdrawals}/${resourceId(id)}`, undefined, options);
   }
-  waitForWalletReadiness(
+  /**
+   * Resolves once every wallet is ready (the aggregate `status` reads `ready`). Rejects with code
+   * `operation_halted` as soon as ANY wallet, on any chain, reports a halted or terminal non-ready
+   * monitoring status (from the generated lifecycle metadata). An unknown monitoring status keeps
+   * reading. Because a monitoring stall on one chain makes this reject even when the chain you are
+   * about to act on is ready, use `waitForChainWalletReadiness` before an action on a specific
+   * chain. This method's behaviour is unchanged.
+   */
+  async waitForWalletReadiness(
     options: MemberPollOptions<MemberWalletReadiness> = {},
   ): Promise<MemberWalletReadiness> {
-    return pollStatus(
+    const readiness = await pollStatus(
       (control) => this.getWalletReadiness(control),
-      (row) => row.status === 'ready',
+      (row) => row.status === 'ready' || walletReadinessHalted(row),
       options,
     );
+    if (readiness.status !== 'ready' && walletReadinessHalted(readiness))
+      throw new MemberBffError({
+        message:
+          'Wallet monitoring needs an action before it can become ready. Check the wallet status; do not register the wallet again.',
+        status: 0,
+        code: 'operation_halted',
+      });
+    return readiness;
   }
-  waitForPayment(
+  /**
+   * Resolves once the member's wallet on `chainRef` (the stable `chain.ref`, for example `43113`)
+   * is ready, whatever the state of the member's wallets on other chains. A wallet on another
+   * chain that is catching up or halted does not delay or reject this wait. A halted or
+   * catching-up wallet on `chainRef` keeps reading, because a monitoring stall clears by itself
+   * once observation resumes. When the bound expires the wait rejects with `operation_halted` if
+   * the last read of `chainRef` was halted, otherwise with `operation_pending`; both mean check
+   * again later, not register the wallet again. Uses the readiness `chains` entries when the
+   * application forwards them, otherwise the wallet's own `monitoring_status` and `state`. The
+   * action itself re-checks the wallet when it is attempted.
+   */
+  async waitForChainWalletReadiness(
+    chainRef: string,
+    options: MemberPollOptions<MemberWalletReadiness> = {},
+  ): Promise<MemberWalletReadiness> {
+    if (typeof chainRef !== 'string' || !/^[A-Za-z0-9:_-]{1,64}$/.test(chainRef))
+      throw new TypeError('chainRef must be a chain reference such as 43113');
+    let last: MemberWalletReadiness | undefined;
+    try {
+      return await pollStatus(
+        (control) => this.getWalletReadiness(control),
+        (row) => {
+          last = row;
+          return chainWalletReady(row, chainRef);
+        },
+        options,
+      );
+    } catch (error) {
+      if (
+        error instanceof MemberBffError &&
+        error.code === 'operation_pending' &&
+        last !== undefined &&
+        chainWalletHalted(last, chainRef)
+      )
+        throw new MemberBffError({
+          message:
+            'Wallet monitoring on this chain is halted. Check the wallet status again later; do not register the wallet again.',
+          status: 0,
+          code: 'operation_halted',
+        });
+      throw error;
+    }
+  }
+  /**
+   * Resolves on the first success or failure read. A `success` payment is provisional (a chain
+   * reorganization can move it to `failed`); use `waitForPaymentOutcome` to observe that. Rejects
+   * with code `operation_halted` when the payment needs an outside action.
+   */
+  async waitForPayment(
     id: string,
     options: MemberPollOptions<Business.MemberPaymentStatus> = {},
   ): Promise<Business.MemberPaymentStatus> {
-    return pollStatus(
+    return settledValue(await this.waitForPaymentOutcome(id, options));
+  }
+  /** Lifecycle-aware payment wait, with optional observation after a provisional success. */
+  waitForPaymentOutcome(
+    id: string,
+    options: MemberOutcomeOptions<Business.MemberPaymentStatus> = {},
+  ): Promise<MemberWaitOutcome<Business.MemberPaymentStatus>> {
+    return pollOutcome(
       async (control) => exactOperation(id, await this.getPayment(id, control)),
-      (row) => row.status_canonical === 'success' || row.status_canonical === 'failed',
+      'StatusCanonical',
+      (row) => row.status_canonical,
       options,
     );
   }
-  waitForDeposit(
+  /** Resolves on settlement or failure. Rejects with code `operation_halted` when halted. */
+  async waitForDeposit(
     id: string,
     options: MemberPollOptions<Business.MemberFundingRequest> = {},
   ): Promise<Business.MemberFundingRequest> {
-    return pollStatus(
+    return settledValue(await this.waitForDepositOutcome(id, options));
+  }
+  waitForDepositOutcome(
+    id: string,
+    options: MemberOutcomeOptions<Business.MemberFundingRequest> = {},
+  ): Promise<MemberWaitOutcome<Business.MemberFundingRequest>> {
+    return pollOutcome(
       async (control) => exactOperation(id, await this.getDeposit(id, control)),
-      (row) => row.state === 'settled' || row.state === 'failed',
+      'FundingRequestState',
+      (row) => row.state,
       options,
     );
   }
-  waitForWithdrawal(
+  /** Resolves on settlement or failure. Rejects with code `operation_halted` when halted. */
+  async waitForWithdrawal(
     id: string,
     options: MemberPollOptions<Business.MemberWithdrawalSettlement> = {},
   ): Promise<Business.MemberWithdrawalSettlement> {
-    return pollStatus(
+    return settledValue(await this.waitForWithdrawalOutcome(id, options));
+  }
+  waitForWithdrawalOutcome(
+    id: string,
+    options: MemberOutcomeOptions<Business.MemberWithdrawalSettlement> = {},
+  ): Promise<MemberWaitOutcome<Business.MemberWithdrawalSettlement>> {
+    return pollOutcome(
       async (control) => exactOperation(id, await this.getWithdrawal(id, control)),
-      (row) => row.state === 'settled' || row.state === 'failed',
+      'OffRampRequestState',
+      (row) => row.state,
       options,
     );
   }
@@ -407,7 +565,7 @@ export class MemberClient {
   ): Promise<Business.MemberWithdrawalSettlement> {
     options.onPhase?.('confirming');
     const payment = await this.waitForPayment(paymentId, options);
-    if (payment.status_canonical !== 'success')
+    if (!isSuccess('StatusCanonical', payment.status_canonical))
       throw new MemberBffError({
         message: 'The withdrawal transfer failed.',
         status: 422,
@@ -422,11 +580,10 @@ export class MemberClient {
       },
       options,
     );
-    const result =
-      operation.state === 'settled' || operation.state === 'failed'
-        ? operation
-        : await this.waitForWithdrawal(operation.id, options);
-    if (result.state !== 'settled')
+    const result = isTerminal('OffRampRequestState', operation.state)
+      ? operation
+      : await this.waitForWithdrawal(operation.id, options);
+    if (!isSuccess('OffRampRequestState', result.state))
       throw new MemberBffError({
         message:
           'The withdrawal has not settled. Check the operation status before taking further action.',
@@ -454,7 +611,7 @@ export class MemberClient {
   }
   getDigitalBalances(
     options?: MemberRequestOptions,
-  ): Promise<{ balances: Business.MemberDigitalBalance[] }> {
+  ): Promise<Business.MemberDigitalBalances> {
     return this.json('GET', this.endpoints.digitalBalances, undefined, options);
   }
   listPaymentActivity(
@@ -482,7 +639,7 @@ export class MemberClient {
   }
 
   private async json<T>(
-    method: 'GET' | 'POST' | 'DELETE',
+    method: 'GET' | 'POST' | 'PATCH' | 'DELETE',
     endpoint: string,
     body?: unknown,
     options?: MemberRequestOptions,
@@ -724,6 +881,99 @@ async function pollStatus<T>(
   });
 }
 
+/**
+ * Lifecycle-aware wait. Success, failure and halt end the wait; an in-progress or unknown status
+ * keeps reading. A provisional success is optionally observed for `finalityWindowMs`.
+ */
+async function pollOutcome<T>(
+  read: (options: MemberRequestOptions) => Promise<T>,
+  lifecycle: LifecycleName,
+  status: (value: T) => unknown,
+  options: MemberOutcomeOptions<T>,
+): Promise<MemberWaitOutcome<T>> {
+  const finalityWindowMs = options.finalityWindowMs ?? 0;
+  if (!Number.isInteger(finalityWindowMs) || finalityWindowMs < 0 || finalityWindowMs > 300_000)
+    throw new TypeError('Invalid member polling bounds');
+  const ended = (value: T) => {
+    const outcome = statusOutcome(lifecycle, status(value));
+    return outcome === 'succeeded' || outcome === 'failed' || outcome === 'halted';
+  };
+  const first = await pollStatus(read, ended, options);
+  const outcome = statusOutcome(lifecycle, status(first));
+  if (outcome === 'failed') return { kind: 'failed', value: first };
+  if (outcome === 'halted') return { kind: 'halted', value: first };
+  if (!isProvisionalSuccess(lifecycle, status(first)))
+    return { kind: 'succeeded', value: first, final: true };
+  if (finalityWindowMs === 0) return { kind: 'succeeded', value: first, final: false };
+  let latest: T = first;
+  try {
+    const left = await pollStatus(
+      read,
+      (value) => !isSuccess(lifecycle, status(value)),
+      {
+        ...(options.signal !== undefined && { signal: options.signal }),
+        timeoutMs: finalityWindowMs,
+        intervalMs: Math.min(options.intervalMs ?? 2_000, finalityWindowMs),
+        onUpdate: (value: T) => {
+          latest = value;
+          options.onUpdate?.(value);
+        },
+      },
+    );
+    return { kind: 'reversed', value: left, succeeded: first };
+  } catch (error) {
+    if (error instanceof MemberBffError && error.code === 'operation_pending')
+      return { kind: 'succeeded', value: latest, final: false };
+    throw error;
+  }
+}
+
+const WALLET_MONITORING = 'WalletMonitoringStatus' satisfies LifecycleName;
+
+/** A wallet whose monitoring status is halted, or terminal without success, will not become ready by waiting. */
+function walletReadinessHalted(readiness: MemberWalletReadiness): boolean {
+  return readiness.wallets.some(
+    (wallet) =>
+      isHalted(WALLET_MONITORING, wallet.monitoring_status) ||
+      (isTerminal(WALLET_MONITORING, wallet.monitoring_status) &&
+        !isSuccess(WALLET_MONITORING, wallet.monitoring_status)),
+  );
+}
+
+/** A wallet on `chainRef` is ready, judged only from that chain's entries. */
+function chainWalletReady(readiness: MemberWalletReadiness, chainRef: string): boolean {
+  if (Array.isArray(readiness.chains))
+    return readiness.chains.some((entry) => entry.chain?.ref === chainRef && entry.ready === true);
+  return (readiness.wallets ?? []).some(
+    (wallet) =>
+      wallet.chain?.ref === chainRef &&
+      isSuccess(WALLET_MONITORING, wallet.monitoring_status) &&
+      (wallet.state === undefined || wallet.state === 'active'),
+  );
+}
+
+/** Every wallet on `chainRef` reads halted, and none reads ready. */
+function chainWalletHalted(readiness: MemberWalletReadiness, chainRef: string): boolean {
+  const statuses = Array.isArray(readiness.chains)
+    ? readiness.chains.filter((entry) => entry.chain?.ref === chainRef).map((e) => e.monitoring_status)
+    : (readiness.wallets ?? [])
+        .filter((wallet) => wallet.chain?.ref === chainRef)
+        .map((wallet) => wallet.monitoring_status);
+  return statuses.length > 0 && statuses.every((status) => isHalted(WALLET_MONITORING, status));
+}
+
+/** The plain waiters return the read on success or failure and reject on a halt. */
+function settledValue<T>(outcome: MemberWaitOutcome<T>): T {
+  if (outcome.kind === 'halted')
+    throw new MemberBffError({
+      message:
+        'This operation needs an action before it can progress. Check its status; do not submit a duplicate.',
+      status: 0,
+      code: 'operation_halted',
+    });
+  return outcome.value;
+}
+
 function exactOperation<T extends { id: string }>(id: string, value: T): T {
   if (!value || value.id !== id)
     throw new MemberBffError({
@@ -747,6 +997,16 @@ export function createMemberActionReference(): string {
     .replaceAll('/', '_')
     .replace(/=+$/, '');
 }
+/** `{ presentation }` body for an authorization call, or no body (unchanged request). */
+function presentationBody(
+  options: { presentation?: unknown } | undefined,
+): { presentation: 'embedded' | 'redirect' } | undefined {
+  if (options === undefined) return undefined;
+  if (options.presentation !== 'embedded' && options.presentation !== 'redirect')
+    throw new TypeError("presentation must be 'embedded' or 'redirect'");
+  return { presentation: options.presentation };
+}
+
 function actionReference(reference: string): string {
   if (!/^[A-Za-z0-9_-]{43}$/.test(reference))
     throw new TypeError('Action reference must contain 43 opaque characters');

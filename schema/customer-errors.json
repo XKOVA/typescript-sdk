@@ -1,0 +1,1320 @@
+[
+  {
+    "code": "account_frozen",
+    "description": "The linked account cannot currently accept this operation because it is frozen, locked, or closed.",
+    "httpStatus": 422,
+    "details": null
+  },
+  {
+    "code": "asset_schema_fork_conflict",
+    "description": "The requested asset schema key is already in use in this workspace.",
+    "httpStatus": 409,
+    "details": null
+  },
+  {
+    "code": "attester_already_registered",
+    "description": "An active attester is already registered for the same scope and address.",
+    "httpStatus": 409,
+    "details": null
+  },
+  {
+    "code": "attester_revoked",
+    "description": "The requested attester registration has been revoked.",
+    "httpStatus": 409,
+    "details": null
+  },
+  {
+    "code": "attester_scope_mismatch",
+    "description": "The attester is not registered for the requested token scope.",
+    "httpStatus": 422,
+    "details": null
+  },
+  {
+    "code": "attester_signature_mismatch",
+    "description": "The submitted attestation signature does not match the registered attester.",
+    "httpStatus": 422,
+    "details": null
+  },
+  {
+    "code": "authorization_denied",
+    "description": "The workspace authorization policy denied this value movement.",
+    "httpStatus": 403,
+    "details": null
+  },
+  {
+    "code": "authorization_requires_approval",
+    "description": "The workspace policy requires an approval before this value movement can proceed.",
+    "httpStatus": 409,
+    "details": null
+  },
+  {
+    "code": "chain_not_allowed",
+    "description": "The requested chain is not available for this workspace or conflicts with a referenced resource.",
+    "httpStatus": 422,
+    "details": null
+  },
+  {
+    "code": "compliance_blocked",
+    "description": "Compliance policy blocked the requested value movement. In details.reason_code, velocity_exceeded means a rolling amount or transaction count limit, and tier_insufficient means a per-transaction tier limit. Handle other reasons without assuming the operation is permitted.",
+    "httpStatus": 403,
+    "details": null
+  },
+  {
+    "code": "compliance_case_open",
+    "description": "An active compliance review currently prevents this transaction from proceeding.",
+    "httpStatus": 409,
+    "details": null
+  },
+  {
+    "code": "conflict_state",
+    "description": "The requested transition is not valid from the resource's current state.",
+    "httpStatus": 409,
+    "details": null
+  },
+  {
+    "code": "contacts_disabled",
+    "description": "The tenant has disabled the contacts capability.",
+    "httpStatus": 403,
+    "details": null
+  },
+  {
+    "code": "core_banking_outage",
+    "description": "The institution's authoritative account service is temporarily unavailable.",
+    "httpStatus": 503,
+    "details": null
+  },
+  {
+    "code": "core_banking_timeout",
+    "description": "The institution's authoritative account service did not respond in time.",
+    "httpStatus": 504,
+    "details": null
+  },
+  {
+    "code": "earned_beneficiary_unset",
+    "description": "The workspace fee beneficiary is not ready for this value movement.",
+    "httpStatus": 409,
+    "details": null
+  },
+  {
+    "code": "email_domain_conflict",
+    "description": "The sending domain is already registered for this tenant.",
+    "httpStatus": 409,
+    "details": null
+  },
+  {
+    "code": "email_domain_invalid",
+    "description": "The submitted sending domain is not valid.",
+    "httpStatus": 422,
+    "details": null
+  },
+  {
+    "code": "email_domain_not_found",
+    "description": "The requested sending domain does not exist or is not visible to this tenant.",
+    "httpStatus": 404,
+    "details": null
+  },
+  {
+    "code": "feature_not_enabled",
+    "description": "The tenant does not have the requested capability enabled.",
+    "httpStatus": 403,
+    "details": null
+  },
+  {
+    "code": "first_use_required",
+    "description": "The member must accept the current required policies before this operation can proceed.",
+    "httpStatus": 403,
+    "details": null
+  },
+  {
+    "code": "flow_not_certified",
+    "description": "The exact asset and rail flow is not certified for this installation.",
+    "httpStatus": 422,
+    "details": null
+  },
+  {
+    "code": "funding_rejected",
+    "description": "The conversion request was declined under the applicable account or transaction policy.",
+    "httpStatus": 422,
+    "details": null
+  },
+  {
+    "code": "human_authorization_invalid",
+    "description": "The exact human action authorization is expired, consumed, or does not match the actor, session, scope, origin, or request.",
+    "httpStatus": 403,
+    "details": null
+  },
+  {
+    "code": "human_authorization_required",
+    "description": "A fresh exact human authorization is required before this request can be retried.",
+    "httpStatus": 403,
+    "details": {
+      "type": "object",
+      "required": [
+        "authorization_token",
+        "operation",
+        "proof_method",
+        "review",
+        "review_digest",
+        "expires_at"
+      ],
+      "properties": {
+        "authorization_token": {
+          "type": "string",
+          "description": "One-use review locator. Keep it on the server and never send it to another host."
+        },
+        "operation": {
+          "type": "string",
+          "description": "The protected operation that was frozen for review."
+        },
+        "proof_method": {
+          "type": "string",
+          "enum": [
+            "hosted_passkey",
+            "external_oidc",
+            "xkova_webauthn"
+          ],
+          "description": "The proof the person must complete to authorize this action."
+        },
+        "review": {
+          "type": "object",
+          "description": "The frozen review the person approves. Render it exactly; do not rebuild it.",
+          "required": [
+            "version",
+            "operation",
+            "method",
+            "path",
+            "workspace_type"
+          ],
+          "properties": {
+            "version": {
+              "type": "integer"
+            },
+            "operation": {
+              "type": "string"
+            },
+            "method": {
+              "type": "string"
+            },
+            "path": {
+              "type": "string"
+            },
+            "workspace_type": {
+              "type": "string"
+            },
+            "subject": {
+              "type": "object"
+            },
+            "request": {
+              "description": "The request body as frozen for review."
+            }
+          }
+        },
+        "review_digest": {
+          "type": "string",
+          "description": "Digest of the frozen review that the approval commits to."
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the review expires."
+        },
+        "step": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "Present only when the request sent X-XKOVA-Step-Plan: 1. Where this held action sits in its step plan (plan_key, action, step_key, position, total_steps, in_plan, label). Null when the operation has no step plan. position and total_steps are null when in_plan is false, an approval the current plan does not promise. Display only.",
+          "required": [
+            "plan_key",
+            "action",
+            "step_key",
+            "position",
+            "total_steps",
+            "in_plan",
+            "label"
+          ],
+          "properties": {
+            "plan_key": {
+              "type": "string"
+            },
+            "action": {
+              "type": "string"
+            },
+            "step_key": {
+              "type": "string"
+            },
+            "position": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "total_steps": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "in_plan": {
+              "type": "boolean"
+            },
+            "label": {
+              "type": "string"
+            }
+          }
+        },
+        "step_plan": {
+          "type": "object",
+          "description": "Present only when the request sent X-XKOVA-Step-Plan: 1 and the operation is a governed change the caller initiates, which has no resource read to carry its plan, and only for a caller who holds the route's own permission or role. The same step plan shape as a detail read's step_plans entry, with action governed_request_initiate and resource type governance_action. The caller's own approval is the one step; the expected approvals of other people from the current governance matrix are in others and are never counted in that step; approval group names and thresholds appear only for a caller who may read the approval configuration, otherwise only the count. When the caller is the sole owner and no one else can approve, others is null and the change applies directly. Display only; the governance decision is made after this approval."
+        }
+      }
+    }
+  },
+  {
+    "code": "idempotency_conflict",
+    "description": "The idempotency key was already used with a different request body.",
+    "httpStatus": 409,
+    "details": null
+  },
+  {
+    "code": "insufficient_funds",
+    "description": "The source account does not have enough funds for the requested debit.",
+    "httpStatus": 409,
+    "details": null
+  },
+  {
+    "code": "integration_gateway_error",
+    "description": "The institution's Integration Gateway could not complete the requested operation.",
+    "httpStatus": 502,
+    "details": null
+  },
+  {
+    "code": "internal_error",
+    "description": "XKOVA encountered an unexpected failure. Use the correlation ID when contacting support.",
+    "httpStatus": 500,
+    "details": null
+  },
+  {
+    "code": "invalid_state",
+    "description": "The resource exists but is not in a state that permits this action.",
+    "httpStatus": 409,
+    "details": null
+  },
+  {
+    "code": "member_auth_account_holder_inactive",
+    "description": "The verified identity resolves to a member account that is not active.",
+    "httpStatus": 403,
+    "details": null
+  },
+  {
+    "code": "member_auth_origin_not_allowlisted",
+    "description": "The request origin is not registered for this member-auth application.",
+    "httpStatus": 403,
+    "details": null
+  },
+  {
+    "code": "member_auth_redirect_url_not_allowlisted",
+    "description": "The callback or redirect URL is not registered for this member-auth application.",
+    "httpStatus": 422,
+    "details": null
+  },
+  {
+    "code": "member_auth_refresh_replay_detected",
+    "description": "An already rotated refresh credential was replayed, so its complete session family was revoked.",
+    "httpStatus": 401,
+    "details": null
+  },
+  {
+    "code": "member_auth_session_revoked",
+    "description": "The exact member session is revoked or its authoritative binding is no longer valid.",
+    "httpStatus": 401,
+    "details": null
+  },
+  {
+    "code": "member_auth_token_invalid",
+    "description": "The identity proof, exchange token, refresh credential, or ceremony token is invalid or mismatched.",
+    "httpStatus": 401,
+    "details": null
+  },
+  {
+    "code": "member_experience_not_enabled",
+    "description": "The member application's experience does not allow this flow, for example an in-page action on an application set to the independent experience, or any in-page request on a production workspace while in-page experiences are sandbox only (details.reason is sandbox_only).",
+    "httpStatus": 409,
+    "details": null
+  },
+  {
+    "code": "member_experience_provider_mismatch",
+    "description": "The requested experience or confirmation is not available for the application's sign-in type, or the developer and bank experiences need the application's action authorization enabled (details.reason is action_authorization_required).",
+    "httpStatus": 409,
+    "details": null
+  },
+  {
+    "code": "member_experience_site_invalid",
+    "description": "The site address must use HTTPS, or http://localhost in a sandbox workspace, and must not be an IP address.",
+    "httpStatus": 400,
+    "details": null
+  },
+  {
+    "code": "member_experience_site_mismatch",
+    "description": "The browser origin is not the application's registered site address.",
+    "httpStatus": 403,
+    "details": null
+  },
+  {
+    "code": "member_passkey_ceremony_expired",
+    "description": "The passkey request expired or was already used. Start the step again.",
+    "httpStatus": 410,
+    "details": null
+  },
+  {
+    "code": "member_passkey_enrolment_reauth_required",
+    "description": "Adding a passkey needs a recent sign-in. Ask the member to sign in again, then add the passkey.",
+    "httpStatus": 403,
+    "details": null
+  },
+  {
+    "code": "member_passkey_not_recognized",
+    "description": "The passkey is not the member's active passkey for this application.",
+    "httpStatus": 403,
+    "details": null
+  },
+  {
+    "code": "member_passkey_required",
+    "description": "The member has no active passkey for this application. Create one before confirming.",
+    "httpStatus": 409,
+    "details": null
+  },
+  {
+    "code": "member_passkey_verification_failed",
+    "description": "The passkey response could not be verified for this site and request. details.reason names the check.",
+    "httpStatus": 403,
+    "details": null
+  },
+  {
+    "code": "member_security_setup_required",
+    "description": "Complete initial passkey and saved recovery-code setup in Account Center before starting this Hosted member action. Login MFA alone does not complete setup.",
+    "httpStatus": 403,
+    "details": null
+  },
+  {
+    "code": "member_sign_in_code_expired",
+    "description": "The sign-in code expired. Request a new code.",
+    "httpStatus": 410,
+    "details": null
+  },
+  {
+    "code": "member_sign_in_code_invalid",
+    "description": "The sign-in code is not correct. details.attempts_left says how many attempts remain.",
+    "httpStatus": 403,
+    "details": null
+  },
+  {
+    "code": "member_sign_in_flow_unavailable",
+    "description": "The sign-in request is no longer available. Start sign-in again.",
+    "httpStatus": 409,
+    "details": null
+  },
+  {
+    "code": "member_sign_in_rate_limited",
+    "description": "Too many sign-in attempts. details.action names the action and details.clears_at gives the time it can be retried.",
+    "httpStatus": 429,
+    "details": null
+  },
+  {
+    "code": "member_step_up_binding_invalid",
+    "description": "The institution's confirmation token does not carry the nonce for this review.",
+    "httpStatus": 403,
+    "details": null
+  },
+  {
+    "code": "not_a_treasury_signer",
+    "description": "The acting institution user is not an active signer for the selected treasury wallet.",
+    "httpStatus": 403,
+    "details": null
+  },
+  {
+    "code": "not_found",
+    "description": "The requested resource does not exist or is not visible to this caller.",
+    "httpStatus": 404,
+    "details": null
+  },
+  {
+    "code": "off_ramp_burn_unverified",
+    "description": "The supplied burn transaction could not be verified for the withdrawal.",
+    "httpStatus": 422,
+    "details": null
+  },
+  {
+    "code": "payload_too_large",
+    "description": "The request body exceeds the supported size limit.",
+    "httpStatus": 413,
+    "details": null
+  },
+  {
+    "code": "payment_expired",
+    "description": "The requested time-bounded operation expired. Check its current state before starting a new request.",
+    "httpStatus": 410,
+    "details": null
+  },
+  {
+    "code": "permit_nonce_in_flight",
+    "description": "Another payment from this wallet is still using the same token approval sequence.",
+    "httpStatus": 409,
+    "details": null
+  },
+  {
+    "code": "platform_fee_not_established",
+    "description": "The production workspace has no XKOVA platform fee rule yet, so this fee schedule cannot be committed. Contact XKOVA support.",
+    "httpStatus": 409,
+    "details": null
+  },
+  {
+    "code": "production_access_denied",
+    "description": "The tenant or workspace is not approved and ready for this production operation.",
+    "httpStatus": 403,
+    "details": null
+  },
+  {
+    "code": "ramp_profile_not_allowed",
+    "description": "The requested funding profile is not allowed for this tenant.",
+    "httpStatus": 400,
+    "details": null
+  },
+  {
+    "code": "rate_limited",
+    "description": "The customer request rate limit was exceeded.",
+    "httpStatus": 429,
+    "details": null
+  },
+  {
+    "code": "rebind_attestation_invalid",
+    "description": "The stored schema-rebind attestation no longer verifies against the proposal.",
+    "httpStatus": 422,
+    "details": null
+  },
+  {
+    "code": "rebind_invalid_state",
+    "description": "The schema-rebind ceremony is not in the state required for this step.",
+    "httpStatus": 409,
+    "details": null
+  },
+  {
+    "code": "rebind_not_forward_only",
+    "description": "A schema rebind must move to a later published version of the same asset schema.",
+    "httpStatus": 422,
+    "details": null
+  },
+  {
+    "code": "relayer_exposure_evidence_unavailable",
+    "description": "XKOVA could not establish the current evidence needed to authorize a sponsored production write.",
+    "httpStatus": 503,
+    "details": null
+  },
+  {
+    "code": "relayer_exposure_limit_reached",
+    "description": "The tenant has reached the limit for XKOVA-sponsored production writes.",
+    "httpStatus": 402,
+    "details": null
+  },
+  {
+    "code": "request_content_digest_mismatch",
+    "description": "The signed content digest does not match the exact request body bytes.",
+    "httpStatus": 401,
+    "details": null
+  },
+  {
+    "code": "request_signature_coverage_invalid",
+    "description": "The signature does not cover every required request component.",
+    "httpStatus": 401,
+    "details": null
+  },
+  {
+    "code": "request_signature_expired",
+    "description": "The signature is expired, too far in the future, or requests an excessive validity window.",
+    "httpStatus": 401,
+    "details": null
+  },
+  {
+    "code": "request_signature_invalid",
+    "description": "The request signature is malformed, unsupported, or failed verification.",
+    "httpStatus": 401,
+    "details": null
+  },
+  {
+    "code": "request_signature_replayed",
+    "description": "The request signature nonce has already been accepted for this signing credential.",
+    "httpStatus": 401,
+    "details": null
+  },
+  {
+    "code": "request_signature_required",
+    "description": "This production mutation requires an HTTP Message Signature.",
+    "httpStatus": 401,
+    "details": null
+  },
+  {
+    "code": "request_signing_credential_inactive",
+    "description": "The signing credential is not active for the authenticated customer principal.",
+    "httpStatus": 401,
+    "details": null
+  },
+  {
+    "code": "revenue_treasury_already_designated",
+    "description": "A revenue vault already exists. Use the governed change flow to select a different vault.",
+    "httpStatus": 409,
+    "details": null
+  },
+  {
+    "code": "revenue_treasury_change_in_progress",
+    "description": "Another revenue-vault change is already in progress.",
+    "httpStatus": 409,
+    "details": null
+  },
+  {
+    "code": "revenue_treasury_change_not_found",
+    "description": "The revenue-vault change does not exist or is not visible in this workspace.",
+    "httpStatus": 404,
+    "details": null
+  },
+  {
+    "code": "revenue_treasury_change_state_invalid",
+    "description": "The revenue-vault change is not in a state that permits this operation.",
+    "httpStatus": 409,
+    "details": null
+  },
+  {
+    "code": "revenue_treasury_change_target_invalid",
+    "description": "The requested revenue-vault target is not eligible for this change.",
+    "httpStatus": 422,
+    "details": null
+  },
+  {
+    "code": "revenue_treasury_in_use",
+    "description": "The revenue vault is still referenced by an active fee schedule.",
+    "httpStatus": 409,
+    "details": null
+  },
+  {
+    "code": "revenue_treasury_not_active",
+    "description": "The proposed revenue vault must be active before designation.",
+    "httpStatus": 422,
+    "details": null
+  },
+  {
+    "code": "revenue_treasury_required",
+    "description": "The fee schedule has earned rules but the workspace has no active revenue vault designated.",
+    "httpStatus": 409,
+    "details": null
+  },
+  {
+    "code": "role_denied",
+    "description": "The authenticated principal does not have the role required for this operation.",
+    "httpStatus": 403,
+    "details": null
+  },
+  {
+    "code": "role_not_allowed_for_service_account",
+    "description": "The requested token role cannot be assigned to a service-account authority.",
+    "httpStatus": 422,
+    "details": null
+  },
+  {
+    "code": "rwa_document_hash_mismatch",
+    "description": "The uploaded document does not match the declared content hash.",
+    "httpStatus": 422,
+    "details": null
+  },
+  {
+    "code": "rwa_document_not_entitled",
+    "description": "The requested grantee is not entitled to access this gated document.",
+    "httpStatus": 403,
+    "details": null
+  },
+  {
+    "code": "rwa_relationship_cycle",
+    "description": "The requested asset relationship would create a cycle.",
+    "httpStatus": 422,
+    "details": null
+  },
+  {
+    "code": "rwa_relationship_external_ref_invalid",
+    "description": "The external asset relationship reference does not satisfy the schema policy.",
+    "httpStatus": 422,
+    "details": null
+  },
+  {
+    "code": "rwa_relationship_target_not_found",
+    "description": "The requested asset relationship target could not be resolved.",
+    "httpStatus": 422,
+    "details": null
+  },
+  {
+    "code": "rwa_schema_unsafe",
+    "description": "The asset schema did not pass the publication safety checks.",
+    "httpStatus": 422,
+    "details": null
+  },
+  {
+    "code": "sandbox_ramp_chain_not_supported",
+    "description": "Sandbox dUSDC funding is not available on the requested chain.",
+    "httpStatus": 400,
+    "details": null
+  },
+  {
+    "code": "sandbox_ramp_daily_cap_exceeded",
+    "description": "The destination wallet has reached its daily sandbox funding limit.",
+    "httpStatus": 429,
+    "details": null
+  },
+  {
+    "code": "sandbox_ramp_token_not_supported",
+    "description": "The sandbox conversion partner only funds XKOVA dUSDC and never substitutes issuer USDC.",
+    "httpStatus": 400,
+    "details": null
+  },
+  {
+    "code": "self_approval_forbidden",
+    "description": "The person who initiated this request cannot approve it toward the same quorum. Use an independent authorized approver.",
+    "httpStatus": 403,
+    "details": null
+  },
+  {
+    "code": "service_unavailable",
+    "description": "XKOVA is temporarily unavailable. Retry according to the response metadata.",
+    "httpStatus": 503,
+    "details": null
+  },
+  {
+    "code": "signer_mpc_not_provisioned",
+    "description": "One or more selected signers have not completed secure wallet provisioning.",
+    "httpStatus": 409,
+    "details": null
+  },
+  {
+    "code": "staff_email_code_session_restricted",
+    "description": "A Console session started with an emailed one-time code can only create a first passkey or open an account recovery. Sign in with a passkey to continue, or use the emailed code with a saved recovery code or an administrator recovery link to create a new passkey.",
+    "httpStatus": 403,
+    "details": null
+  },
+  {
+    "code": "staff_mpc_provisioning_pending",
+    "description": "The staff wallet is still being prepared. Retry after the response interval without changing the selected identity.",
+    "httpStatus": 503,
+    "details": {
+      "type": "object",
+      "required": [
+        "retry_after_seconds"
+      ],
+      "properties": {
+        "retry_after_seconds": {
+          "type": "integer",
+          "description": "Seconds to wait before retrying the same request."
+        }
+      }
+    }
+  },
+  {
+    "code": "step_up_required",
+    "description": "The action needs a stronger or more recent proof. For an API credential, use a credential created with the required higher assurance. For Console staff, details.setup_status names an unfinished sign-in setup step and details.setup_path is the Console path that completes it. When details.recent_sign_in_required is true, sign in again with your passkey (or your institution sign-in) within details.max_age_seconds and retry the same action; adding another passkey does not satisfy it.",
+    "httpStatus": 403,
+    "details": {
+      "type": "object",
+      "properties": {
+        "setup_status": {
+          "type": "string",
+          "description": "The Console sign-in or approval setup step that is missing."
+        },
+        "setup_path": {
+          "type": "string",
+          "description": "Console-relative path that completes the step."
+        },
+        "recent_sign_in_required": {
+          "type": "boolean",
+          "description": "True when only a more recent sign-in is missing."
+        },
+        "max_age_seconds": {
+          "type": "integer",
+          "description": "Maximum sign-in age, in seconds, for this action."
+        }
+      }
+    }
+  },
+  {
+    "code": "tenant_account_disabled",
+    "description": "Customer authentication is disabled for this tenant.",
+    "httpStatus": 403,
+    "details": null
+  },
+  {
+    "code": "tenant_read_only",
+    "description": "The tenant is currently read-only and cannot accept this mutation.",
+    "httpStatus": 403,
+    "details": null
+  },
+  {
+    "code": "tenant_suspended",
+    "description": "The tenant is currently suspended.",
+    "httpStatus": 503,
+    "details": null
+  },
+  {
+    "code": "token_already_bound",
+    "description": "The token is already bound to a different published asset schema.",
+    "httpStatus": 409,
+    "details": null
+  },
+  {
+    "code": "token_transfer_frozen",
+    "description": "The token is under an active transfer freeze.",
+    "httpStatus": 409,
+    "details": null
+  },
+  {
+    "code": "tokenization_access_registry_exists",
+    "description": "The token already has an access registry.",
+    "httpStatus": 409,
+    "details": null
+  },
+  {
+    "code": "tokenization_access_registry_not_set",
+    "description": "The token does not have an access registry.",
+    "httpStatus": 404,
+    "details": null
+  },
+  {
+    "code": "tokenization_authority_already_verified",
+    "description": "This token authority has already completed proof of control.",
+    "httpStatus": 409,
+    "details": null
+  },
+  {
+    "code": "tokenization_authority_kind_mismatch",
+    "description": "This proof operation is not valid for the selected authority kind.",
+    "httpStatus": 422,
+    "details": null
+  },
+  {
+    "code": "tokenization_authority_not_found",
+    "description": "The requested token authority does not exist in this workspace.",
+    "httpStatus": 404,
+    "details": null
+  },
+  {
+    "code": "tokenization_authority_not_verified",
+    "description": "The selected token authority has not completed proof of control.",
+    "httpStatus": 422,
+    "details": null
+  },
+  {
+    "code": "tokenization_invalid_state_transition",
+    "description": "The requested token lifecycle transition is not valid from its current state.",
+    "httpStatus": 409,
+    "details": null
+  },
+  {
+    "code": "tokenization_not_authorized",
+    "description": "The customer credential is not authorized for this tokenization mutation.",
+    "httpStatus": 403,
+    "details": null
+  },
+  {
+    "code": "tokenization_operation_already_relayed",
+    "description": "The tokenization operation has already been submitted for execution.",
+    "httpStatus": 409,
+    "details": null
+  },
+  {
+    "code": "tokenization_operation_not_signable",
+    "description": "The submitted signature is not valid for the current tokenization operation.",
+    "httpStatus": 422,
+    "details": null
+  },
+  {
+    "code": "tokenization_operation_pending",
+    "description": "A conflicting tokenization operation is already pending.",
+    "httpStatus": 409,
+    "details": null
+  },
+  {
+    "code": "tokenization_policy_exceeded",
+    "description": "The requested token mint exceeds the configured policy limit.",
+    "httpStatus": 422,
+    "details": null
+  },
+  {
+    "code": "tokenization_policy_not_set",
+    "description": "No active mint policy exists for this token and authority pair.",
+    "httpStatus": 422,
+    "details": null
+  },
+  {
+    "code": "tokenization_proof_invalid",
+    "description": "The submitted token-authority proof of control is invalid or expired.",
+    "httpStatus": 422,
+    "details": null
+  },
+  {
+    "code": "tokenization_raw_call_invalid",
+    "description": "The requested advanced token-control call is outside the allowed contract and function boundary.",
+    "httpStatus": 422,
+    "details": null
+  },
+  {
+    "code": "tokenization_recover_target_active",
+    "description": "Token recovery cannot target an account that still has active access.",
+    "httpStatus": 422,
+    "details": null
+  },
+  {
+    "code": "tokenization_relay_expired",
+    "description": "The gasless token transfer request has expired.",
+    "httpStatus": 422,
+    "details": null
+  },
+  {
+    "code": "tokenization_relay_invalid_signature",
+    "description": "The gasless token transfer signature does not match the request sender.",
+    "httpStatus": 422,
+    "details": null
+  },
+  {
+    "code": "tokenization_relay_wrong_target",
+    "description": "The gasless token transfer request targets a different token contract.",
+    "httpStatus": 422,
+    "details": null
+  },
+  {
+    "code": "tokenization_safe_nonce_blocked",
+    "description": "An earlier operation on this control wallet must be signed, executed or cancelled before another can be built.",
+    "httpStatus": 409,
+    "details": {
+      "type": "object",
+      "required": [
+        "on_chain_safe_nonce",
+        "blocking_operation_ids",
+        "blocking_operations",
+        "blocking_transfer_ids",
+        "blocking_transfers",
+        "unreserved_safe_nonces",
+        "blocking_truncated",
+        "cancel_route",
+        "transfer_cancel_route"
+      ],
+      "properties": {
+        "on_chain_safe_nonce": {
+          "type": "integer",
+          "description": "The Safe nonce read from the network."
+        },
+        "reserved_safe_nonce": {
+          "type": "integer",
+          "description": "The Safe nonce the refused build would have used. Present on tokenization_safe_nonce_blocked."
+        },
+        "transfer_safe_nonce": {
+          "type": "integer",
+          "description": "The Safe nonce reserved by the refused transfer. Present on treasury_transfer_nonce_blocked."
+        },
+        "blocking_operation_ids": {
+          "type": "array",
+          "description": "Tokenization operations that hold a lower Safe nonce.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "blocking_operations": {
+          "type": "array",
+          "description": "Unsigned tokenization operations below the refused nonce, lowest first and bounded.",
+          "items": {
+            "type": "object",
+            "required": [
+              "operation_id",
+              "customer_token_id",
+              "kind",
+              "safe_nonce"
+            ],
+            "properties": {
+              "operation_id": {
+                "type": "string"
+              },
+              "customer_token_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "kind": {
+                "type": "string",
+                "description": "The operation kind. set_policy attaches the token access registry."
+              },
+              "safe_nonce": {
+                "type": "integer"
+              }
+            }
+          }
+        },
+        "blocking_transfer_ids": {
+          "type": "array",
+          "description": "Treasury transfers that hold a lower Safe nonce.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "blocking_transfers": {
+          "type": "array",
+          "description": "Unexecuted treasury transfers below the refused nonce, lowest first and bounded.",
+          "items": {
+            "type": "object",
+            "required": [
+              "transfer_id",
+              "vault_id",
+              "safe_nonce"
+            ],
+            "properties": {
+              "transfer_id": {
+                "type": "string"
+              },
+              "vault_id": {
+                "type": "string"
+              },
+              "safe_nonce": {
+                "type": "integer"
+              }
+            }
+          }
+        },
+        "unreserved_safe_nonces": {
+          "type": "array",
+          "description": "Lower Safe nonces that no operation or transfer holds. Nothing above the lowest one can execute.",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "blocking_truncated": {
+          "type": "boolean",
+          "description": "True when any list was cut short."
+        },
+        "cancel_route": {
+          "type": "string",
+          "description": "The route that cancels an entry in blocking_operations."
+        },
+        "transfer_cancel_route": {
+          "type": "string",
+          "description": "The route that cancels an entry in blocking_transfers."
+        }
+      }
+    }
+  },
+  {
+    "code": "tokenization_symbol_reserved",
+    "description": "The token symbol is used by a registered asset on this network. Choose a different symbol.",
+    "httpStatus": 409,
+    "details": null
+  },
+  {
+    "code": "tokenization_unknown_role",
+    "description": "The requested token role is not supported.",
+    "httpStatus": 422,
+    "details": null
+  },
+  {
+    "code": "tokenization_unsupported_decimals",
+    "description": "The requested token decimal configuration is not supported.",
+    "httpStatus": 422,
+    "details": null
+  },
+  {
+    "code": "transfer_eligibility_denied",
+    "description": "The token transfer did not pass the configured holder eligibility checks.",
+    "httpStatus": 422,
+    "details": null
+  },
+  {
+    "code": "treasury_asset_not_registered",
+    "description": "The selected asset is not eligible for the vault chain. Choose an asset from the treasury catalog.",
+    "httpStatus": 422,
+    "details": null
+  },
+  {
+    "code": "treasury_chain_unsupported",
+    "description": "Secure institution wallet control is not supported on the requested chain.",
+    "httpStatus": 422,
+    "details": null
+  },
+  {
+    "code": "treasury_counterparty_address_collision",
+    "description": "This chain address is already assigned to a different counterparty.",
+    "httpStatus": 409,
+    "details": null
+  },
+  {
+    "code": "treasury_counterparty_not_found",
+    "description": "The counterparty does not exist or is not visible in this workspace.",
+    "httpStatus": 404,
+    "details": null
+  },
+  {
+    "code": "treasury_role_denied",
+    "description": "The acting institution user lacks the required treasury role.",
+    "httpStatus": 403,
+    "details": null
+  },
+  {
+    "code": "treasury_safe_nonce_exhausted",
+    "description": "XKOVA could not safely reserve the next control-wallet transaction sequence.",
+    "httpStatus": 409,
+    "details": null
+  },
+  {
+    "code": "treasury_signature_already_submitted",
+    "description": "This owner already submitted a signature for the proposal. Read its current quorum before continuing.",
+    "httpStatus": 409,
+    "details": null
+  },
+  {
+    "code": "treasury_signature_invalid",
+    "description": "The signature is malformed or does not recover the proposal's eligible owner address.",
+    "httpStatus": 422,
+    "details": null
+  },
+  {
+    "code": "treasury_signer_count_below_minimum",
+    "description": "The requested signer set is too small for the selected approval threshold.",
+    "httpStatus": 422,
+    "details": null
+  },
+  {
+    "code": "treasury_threshold_invalid",
+    "description": "The requested approval threshold is invalid for the signer set.",
+    "httpStatus": 422,
+    "details": null
+  },
+  {
+    "code": "treasury_threshold_not_met",
+    "description": "The proposal does not yet have the required independent owner signatures.",
+    "httpStatus": 409,
+    "details": null
+  },
+  {
+    "code": "treasury_transfer_nonce_blocked",
+    "description": "An earlier control-wallet operation must complete before this proposal can execute.",
+    "httpStatus": 409,
+    "details": {
+      "type": "object",
+      "required": [
+        "on_chain_safe_nonce",
+        "blocking_operation_ids",
+        "blocking_operations",
+        "blocking_transfer_ids",
+        "blocking_transfers",
+        "unreserved_safe_nonces",
+        "blocking_truncated",
+        "cancel_route",
+        "transfer_cancel_route"
+      ],
+      "properties": {
+        "on_chain_safe_nonce": {
+          "type": "integer",
+          "description": "The Safe nonce read from the network."
+        },
+        "reserved_safe_nonce": {
+          "type": "integer",
+          "description": "The Safe nonce the refused build would have used. Present on tokenization_safe_nonce_blocked."
+        },
+        "transfer_safe_nonce": {
+          "type": "integer",
+          "description": "The Safe nonce reserved by the refused transfer. Present on treasury_transfer_nonce_blocked."
+        },
+        "blocking_operation_ids": {
+          "type": "array",
+          "description": "Tokenization operations that hold a lower Safe nonce.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "blocking_operations": {
+          "type": "array",
+          "description": "Unsigned tokenization operations below the refused nonce, lowest first and bounded.",
+          "items": {
+            "type": "object",
+            "required": [
+              "operation_id",
+              "customer_token_id",
+              "kind",
+              "safe_nonce"
+            ],
+            "properties": {
+              "operation_id": {
+                "type": "string"
+              },
+              "customer_token_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "kind": {
+                "type": "string",
+                "description": "The operation kind. set_policy attaches the token access registry."
+              },
+              "safe_nonce": {
+                "type": "integer"
+              }
+            }
+          }
+        },
+        "blocking_transfer_ids": {
+          "type": "array",
+          "description": "Treasury transfers that hold a lower Safe nonce.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "blocking_transfers": {
+          "type": "array",
+          "description": "Unexecuted treasury transfers below the refused nonce, lowest first and bounded.",
+          "items": {
+            "type": "object",
+            "required": [
+              "transfer_id",
+              "vault_id",
+              "safe_nonce"
+            ],
+            "properties": {
+              "transfer_id": {
+                "type": "string"
+              },
+              "vault_id": {
+                "type": "string"
+              },
+              "safe_nonce": {
+                "type": "integer"
+              }
+            }
+          }
+        },
+        "unreserved_safe_nonces": {
+          "type": "array",
+          "description": "Lower Safe nonces that no operation or transfer holds. Nothing above the lowest one can execute.",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "blocking_truncated": {
+          "type": "boolean",
+          "description": "True when any list was cut short."
+        },
+        "cancel_route": {
+          "type": "string",
+          "description": "The route that cancels an entry in blocking_operations."
+        },
+        "transfer_cancel_route": {
+          "type": "string",
+          "description": "The route that cancels an entry in blocking_transfers."
+        }
+      }
+    }
+  },
+  {
+    "code": "treasury_transfer_not_found",
+    "description": "The transfer proposal does not exist or is not visible in this workspace.",
+    "httpStatus": 404,
+    "details": null
+  },
+  {
+    "code": "treasury_transfer_state_invalid",
+    "description": "The proposal's current state does not allow this operation.",
+    "httpStatus": 409,
+    "details": null
+  },
+  {
+    "code": "treasury_wallet_not_found",
+    "description": "The requested treasury wallet does not exist or is not visible to this tenant.",
+    "httpStatus": 404,
+    "details": null
+  },
+  {
+    "code": "unauthorized",
+    "description": "The request does not contain a valid authentication credential.",
+    "httpStatus": 401,
+    "details": null
+  },
+  {
+    "code": "unauthorized_account_holder",
+    "description": "The authenticated member context does not resolve to an authorized account holder.",
+    "httpStatus": 401,
+    "details": null
+  },
+  {
+    "code": "unknown_event",
+    "description": "The requested webhook event type is not supported.",
+    "httpStatus": 422,
+    "details": null
+  },
+  {
+    "code": "validation_failed",
+    "description": "The request body, path, or query parameters failed validation.",
+    "httpStatus": 422,
+    "details": null
+  },
+  {
+    "code": "verification_required",
+    "description": "The member must complete the required identity verification before this operation can proceed.",
+    "httpStatus": 403,
+    "details": null
+  },
+  {
+    "code": "wallet_monitoring_not_ready",
+    "description": "The wallet exists, but its external transaction monitoring is not ready yet. Retry after the response interval.",
+    "httpStatus": 503,
+    "details": {
+      "type": "object",
+      "required": [
+        "subject",
+        "monitoring_status",
+        "retry_after_seconds"
+      ],
+      "properties": {
+        "subject": {
+          "type": "string",
+          "description": "The wallet or managed Safe that is not ready, for display."
+        },
+        "monitoring_status": {
+          "type": "string",
+          "enum": [
+            "pending_live",
+            "catching_up",
+            "halted"
+          ],
+          "description": "The current monitoring status."
+        },
+        "retry_after_seconds": {
+          "type": "integer",
+          "description": "Seconds to wait before retrying. Also sent as the Retry-After header."
+        }
+      }
+    }
+  },
+  {
+    "code": "workforce_action_disabled",
+    "description": "Protected staff actions require an enabled and qualified identity-provider assurance policy.",
+    "httpStatus": 403,
+    "details": null
+  },
+  {
+    "code": "workforce_auth_invalid",
+    "description": "The staff application, identity proof, admission or session is invalid, expired, revoked or bound to another workspace.",
+    "httpStatus": 401,
+    "details": null
+  },
+  {
+    "code": "workforce_auth_replay",
+    "description": "A consumed staff refresh credential was reused outside its exact retry window. Start a fresh sign-in for this session.",
+    "httpStatus": 401,
+    "details": null
+  },
+  {
+    "code": "workspace_setup_incomplete",
+    "description": "Complete workspace setup before calling this chain-bound operation.",
+    "httpStatus": 409,
+    "details": null
+  }
+]

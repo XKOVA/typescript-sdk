@@ -151,7 +151,7 @@ test('build and pack commands stop before compilation or packing when copy fails
   const f = fixture(t);
   const sourceRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
   f.commit({
-    '.gitignore': 'packages/*/publish/\nartifacts/\nscripts/check-writing.mjs\nbin/\n',
+    '.gitignore': 'packages/*/publish/\nartifacts/\nnode_modules\npackages/browser/scripts/\nscripts/check-writing.mjs\nscripts/assert-api-only-package.mjs\nscripts/content-text.mjs\nscripts/contract-text.mjs\nscripts/secret-scan.mjs\nscripts/public-secrets.toml\nbin/\n',
     'packages/sdk/package.json':
       '{"name":"@xkova/sdk","description":"TypeScript SDK for the XKOVA API."}',
     'scripts/build-package.mjs': readFileSync(
@@ -165,10 +165,21 @@ test('build and pack commands stop before compilation or packing when copy fails
     ),
     'README.md': 'with customer-only generated types',
   });
-  symlinkSync(
-    resolve(sourceRoot, 'scripts/check-writing.mjs'),
-    resolve(f.dir, 'scripts/check-writing.mjs'),
-  );
+  for (const path of [
+    'scripts/assert-api-only-package.mjs',
+    'scripts/check-writing.mjs',
+    'scripts/content-text.mjs',
+    'scripts/contract-text.mjs',
+    'scripts/secret-scan.mjs',
+    'scripts/public-secrets.toml',
+    'packages/browser/scripts/runtime-inventory.mjs',
+    'packages/browser/scripts/public-fido-identifiers.mjs',
+    'packages/browser/scripts/public-fido-identifiers.json',
+  ]) {
+    mkdirSync(dirname(resolve(f.dir, path)), { recursive: true });
+    copyFileSync(resolve(sourceRoot, path), resolve(f.dir, path));
+  }
+  symlinkSync(resolve(sourceRoot, 'node_modules'), resolve(f.dir, 'node_modules'));
   mkdirSync(resolve(f.dir, 'bin'));
   for (const name of ['npm', 'pnpm']) {
     writeFileSync(
@@ -188,7 +199,12 @@ test('build and pack commands stop before compilation or packing when copy fails
   assert.match(build.stderr, /Describe SDK usage/);
   assert.throws(() => readFileSync(resolve(f.dir, 'packages/sdk/external-command.log')), /ENOENT/);
   f.commit({ 'README.md': 'Call the API.' });
-  f.write('packages/sdk/publish/package.json', '{"name":"@xkova/sdk"}');
+  // A package that passes the dependency boundary, so the copy review is what stops packing.
+  f.write(
+    'packages/sdk/publish/package.json',
+    '{"name":"@xkova/sdk","dependencies":{"viem":"^2.21.0"}}',
+  );
+  f.write('packages/sdk/publish/dist/index.js', 'export {};\n');
   f.write('packages/sdk/publish/llms.txt', 'The owner chose the package names.');
   const pack = run('pack.mjs', f.dir);
   assert.notEqual(pack.status, 0);

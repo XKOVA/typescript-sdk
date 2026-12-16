@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { XKOVAClient } from './client';
+import { XKOVA_IDENTITY_HEADERS, XKOVAClient } from './client';
 import { XKOVAApiError } from './errors';
 
 interface FetchCall { url: string; init: RequestInit }
@@ -68,6 +68,30 @@ describe('XKOVAClient customer publication surface', () => {
     expect(url.searchParams.get('ids')).toBe('pay-a,pay-b');
     expect(url.searchParams.get('fields')).toBe('id,amount');
     expect(url.searchParams.has('cursor')).toBe(false);
+  });
+
+  it('forwards the opt-in step plan include only when the caller passes it', async () => {
+    const { calls, fetchImpl } = recordingFetch({});
+    const client = XKOVAClient.forTenant({ baseUrl: 'https://api.xkova.com', apiKey: 'key', fetchImpl });
+    await client.treasury.getRevenueChange('rtc_a');
+    await client.treasury.getRevenueChange('rtc_a', { include: ['step_plan'] });
+    await client.tokenization.getOperation('ctk_a', 'tkop_b');
+    await client.tokenization.getOperation('ctk_a', 'tkop_b', undefined, { include: ['step_plan'] });
+    await client.treasury.getTransfer('trf_a', { include: ['step_plan'] });
+    const urls = calls.map((call) => new URL(call.url));
+    expect(urls.map((url) => url.pathname)).toEqual([
+      '/v1/treasury/revenue-changes/rtc_a',
+      '/v1/treasury/revenue-changes/rtc_a',
+      '/v1/tokenization/tokens/ctk_a/operations/tkop_b',
+      '/v1/tokenization/tokens/ctk_a/operations/tkop_b',
+      '/v1/treasury/transfers/trf_a',
+    ]);
+    // A caller that passes nothing sends nothing.
+    expect(urls[0]!.search).toBe('');
+    expect(urls[2]!.search).toBe('');
+    expect(urls[1]!.searchParams.get('include')).toBe('step_plan');
+    expect(urls[3]!.searchParams.get('include')).toBe('step_plan');
+    expect(urls[4]!.searchParams.get('include')).toBe('step_plan');
   });
 
   it('maps required payment-request approval context to headers and encodes path IDs', async () => {
@@ -193,3 +217,53 @@ describe('XKOVAClient customer publication surface', () => {
     expect(client['memberAuth']).toBeUndefined();
   });
 });
+
+describe('tenant-only client', () => {
+  function recorder() {
+    const sent: Headers[] = [];
+    const fetchImpl: typeof fetch = async (_input, init = {}) => {
+      sent.push(new Headers(init.headers));
+      return new Response('{}', { status: 200, headers: { 'content-type': 'application/json' } });
+    };
+    return { sent, fetchImpl };
+  }
+
+  it('sends only tenant credentials on an ordinary call', async () => {
+    const { sent, fetchImpl } = recorder();
+    const client = XKOVAClient.forTenant({
+      baseUrl: 'https://api.xkova.com',
+      apiKey: 'key',
+      fetchImpl,
+      tenantOnly: true,
+    });
+    await client.requestJson({ method: 'GET', path: '/payments' });
+    for (const name of XKOVA_IDENTITY_HEADERS) expect(sent[0]!.has(name)).toBe(false);
+    expect(sent[0]!.get('Authorization')).toBe('Bearer key');
+  });
+
+  it.each([...XKOVA_IDENTITY_HEADERS])('refuses %s before sending', async (name) => {
+    const { sent, fetchImpl } = recorder();
+    const client = XKOVAClient.forTenant({
+      baseUrl: 'https://api.xkova.com',
+      apiKey: 'key',
+      fetchImpl,
+      tenantOnly: true,
+    });
+    await expect(
+      client.requestJson({ method: 'GET', path: '/payments', headers: { [name]: 'x' } }),
+    ).rejects.toThrow(TypeError);
+    expect(sent).toHaveLength(0);
+  });
+
+  it('still lets an ordinary tenant client pass an explicit member context', async () => {
+    const { sent, fetchImpl } = recorder();
+    const client = XKOVAClient.forTenant({ baseUrl: 'https://api.xkova.com', apiKey: 'key', fetchImpl });
+    await client.requestJson({
+      method: 'GET',
+      path: '/payments',
+      headers: { 'X-Account-Holder-Id': 'ah_1' },
+    });
+    expect(sent[0]!.get('X-Account-Holder-Id')).toBe('ah_1');
+  });
+});
+

@@ -44,11 +44,17 @@ export class TenantResource extends Resource {
     );
   }
 
-  disableHostedApplication(id: string, opts?: XKOVAMutationOptions) {
+  /** Disables the exact Hosted Auth or OIDC member application. */
+  disableMemberAuthApplication(id: string, opts?: XKOVAMutationOptions) {
     return this.deleteJson<'deleteMemberAuthApplication'>(
       `/tenant/member-auth/applications/${this.enc(id)}`,
       opts,
     );
+  }
+
+  /** Existing Hosted Auth convenience name. */
+  disableHostedApplication(id: string, opts?: XKOVAMutationOptions) {
+    return this.disableMemberAuthApplication(id, opts);
   }
 
   configureOidcApplication(
@@ -62,10 +68,7 @@ export class TenantResource extends Resource {
     );
   }
 
-  listAllowedOrigins(
-    query: Query<'listMemberAuthAllowedOrigins'>,
-    control?: XKOVARequestControl,
-  ) {
+  listAllowedOrigins(query: Query<'listMemberAuthAllowedOrigins'>, control?: XKOVARequestControl) {
     return this.getJson<'listMemberAuthAllowedOrigins'>(
       '/tenant/member-auth/allowed-origins',
       query,
@@ -73,10 +76,7 @@ export class TenantResource extends Resource {
     );
   }
 
-  createAllowedOrigin(
-    body: ReqBody<'createMemberAuthAllowedOrigin'>,
-    opts?: XKOVAMutationOptions,
-  ) {
+  createAllowedOrigin(body: ReqBody<'createMemberAuthAllowedOrigin'>, opts?: XKOVAMutationOptions) {
     return this.postJson<'createMemberAuthAllowedOrigin'>(
       '/tenant/member-auth/allowed-origins',
       body,
@@ -96,10 +96,20 @@ export class TenantResource extends Resource {
     );
   }
 
-  listRedirectUrls(
-    query: Query<'listMemberAuthRedirectUrls'>,
-    control?: XKOVARequestControl,
-  ) {
+  /**
+   * Embedded member panel settings of one XKOVA Hosted member application.
+   * Read only: changing them is a staff action with a fresh passkey approval
+   * in the XKOVA Console, never a server key operation.
+   */
+  getMemberAuthEmbedding(applicationId: string, control?: XKOVARequestControl) {
+    return this.getJson<'getMemberAuthApplicationEmbedding'>(
+      `/tenant/member-auth/applications/${this.enc(applicationId)}/embedding`,
+      undefined,
+      control,
+    );
+  }
+
+  listRedirectUrls(query: Query<'listMemberAuthRedirectUrls'>, control?: XKOVARequestControl) {
     return this.getJson<'listMemberAuthRedirectUrls'>(
       '/tenant/member-auth/redirect-urls',
       query,
@@ -107,10 +117,7 @@ export class TenantResource extends Resource {
     );
   }
 
-  createRedirectUrl(
-    body: ReqBody<'createMemberAuthRedirectUrl'>,
-    opts?: XKOVAMutationOptions,
-  ) {
+  createRedirectUrl(body: ReqBody<'createMemberAuthRedirectUrl'>, opts?: XKOVAMutationOptions) {
     return this.postJson<'createMemberAuthRedirectUrl'>(
       '/tenant/member-auth/redirect-urls',
       body,

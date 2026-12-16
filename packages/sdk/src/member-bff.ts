@@ -1,6 +1,7 @@
 import { createHash, createHmac, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 
 import { XKOVAApiError } from './errors';
+import type { components } from './generated/types';
 import { isAllowedProtocol } from './url';
 import { XKOVAClient } from './client';
 import { XKOVAMemberResources } from './member-resources';
@@ -17,6 +18,98 @@ export type {
   XKOVAMemberIntentRequest,
 } from './member-action-intents';
 export type { XKOVAMemberResources } from './member-resources';
+import {
+  assertActionId,
+  assertCeremonyToken,
+  assertEnrolmentPurpose,
+  assertFlowToken,
+  assertFrameKeyThumbprint,
+  assertInstitutionIdToken,
+  assertPasskeyDisplayName,
+  assertPkceValue,
+  assertSignInCode,
+  isXKOVAMemberExperienceError,
+  normalizeInPageBrowserOrigin,
+  normalizeSignInEmail,
+  parseEnrolmentResult,
+  parseEnrolmentStart,
+  parseInPageStart,
+  parseMemberExperience,
+  parsePasskeyList,
+  parsePasskeySignInStart,
+  parseReadyConfirmation,
+  parseSignInCodeSent,
+  parseSignInResult,
+  parseSignInSetupRequired,
+  parseSigningTarget,
+  parseStepUpNonce,
+  sanitizeAuthenticationCredential,
+  sanitizeRegistrationCredential,
+  type XKOVAAuthenticationResponseJSON,
+  type XKOVAInPagePasskeyConfirmation,
+  type XKOVAInPageSignInCodeSent,
+  type XKOVAInPageSignInSetupRequired,
+  type XKOVAInPageSigningTarget,
+  type XKOVAInPageStepUpNonce,
+  type XKOVAMemberActionInPageStart,
+  type XKOVAMemberExperience,
+  type XKOVAMemberPasskey,
+  type XKOVAPasskeyEnrolmentPurpose,
+  type XKOVAPasskeyEnrolmentResult,
+  type XKOVAPasskeyEnrolmentStart,
+  type XKOVAPasskeySignInStart,
+  type XKOVARegistrationResponseJSON,
+} from './member-in-page';
+export {
+  XKOVA_MEMBER_EXPERIENCE_ERROR_CODES,
+  isXKOVAMemberExperienceError,
+  projectXKOVAInPageConfirmation,
+  projectXKOVAInPageSignInCodeSent,
+  projectXKOVAInPageSignInSetup,
+  projectXKOVAInPageStart,
+  projectXKOVAPasskeyEnrolmentStart,
+  projectXKOVAPasskeySignInStart,
+} from './member-in-page';
+export type {
+  XKOVAAuthenticationResponseJSON,
+  XKOVAAuthenticatorTransport,
+  XKOVAInPageConfirmation,
+  XKOVAInPageInstitutionStepUp,
+  XKOVAInPagePasskeyAvailable,
+  XKOVAInPagePasskeyConfirmation,
+  XKOVAInPagePasskeyEnrolmentRequired,
+  XKOVAInPageSignInCodeSent,
+  XKOVAInPageSignInCodeSentView,
+  XKOVAInPageSignInSetupRequired,
+  XKOVAInPageSignInSetupView,
+  XKOVAInPageSigningFrame,
+  XKOVAInPageSigningTarget,
+  XKOVAInPageSigningTargetView,
+  XKOVAInPageStartView,
+  XKOVAInPageStepUpNonce,
+  XKOVAMemberActionInPageStart,
+  XKOVAMemberConfirmationProof,
+  XKOVAMemberExperience,
+  XKOVAMemberExperienceBranding,
+  XKOVAMemberExperienceErrorCode,
+  XKOVAMemberExperienceKind,
+  XKOVAMemberPasskey,
+  XKOVAMemberSignInKind,
+  XKOVAPasskeyCreationView,
+  XKOVAPasskeyEnrolmentPurpose,
+  XKOVAPasskeyEnrolmentResult,
+  XKOVAPasskeyEnrolmentStart,
+  XKOVAPasskeyRequestView,
+  XKOVAPasskeySignInStart,
+  XKOVAPublicKeyCredentialCreationOptionsJSON,
+  XKOVAPublicKeyCredentialDescriptorJSON,
+  XKOVAPublicKeyCredentialRequestOptionsJSON,
+  XKOVARegistrationResponseJSON,
+  XKOVAReplacedPasskey,
+  XKOVAReviewDisplay,
+  XKOVAReviewDisplayKind,
+  XKOVAReviewDisplayRow,
+} from './member-in-page';
 import { generateIdempotencyKey } from './idempotency';
 import {
   signXKOVARequest,
@@ -28,6 +121,7 @@ import {
 type FetchLike = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 
 type XKOVAMemberBffOperationId =
+  | 'enrollExternalMember'
   | 'beginAccountCenterHandoff'
   | 'completeAccountCenterHandoff'
   | 'beginMemberAction'
@@ -38,7 +132,19 @@ type XKOVAMemberBffOperationId =
   | 'memberAuthProofExchange'
   | 'memberAuthRefresh'
   | 'memberAuthSession'
-  | 'memberAuthSignOut';
+  | 'memberAuthSignOut'
+  | 'getMemberExperienceApplication'
+  | 'getMemberActionInPageConfirmationOptions'
+  | 'confirmMemberActionInPage'
+  | 'cancelMemberActionInPage'
+  | 'beginMemberPasskeyEnrolment'
+  | 'completeMemberPasskeyEnrolment'
+  | 'listMemberExperiencePasskeys'
+  | 'startMemberInPageSignIn'
+  | 'verifyMemberInPageSignInCode'
+  | 'completeMemberInPagePasskeySetup'
+  | 'beginMemberPasskeySignIn'
+  | 'completeMemberPasskeySignIn';
 
 const COMPLETED_AUTHORIZATION_RECOVERY_MS = 5 * 60 * 1000;
 const HOSTED_AUTHORIZATION_MAX_TTL_MS = 10 * 60 * 1000;
@@ -47,6 +153,8 @@ const PROVIDER_ASSERTION_AUTHORIZATION_TTL_MS = 5 * 60 * 1000;
 export type XKOVAMemberProofKind = 'xkova_hosted' | 'oidc' | 'signed_launch';
 export type XKOVAMemberProofBindingMode = 'authorization_nonce' | 'server_assertion_jti';
 export type XKOVAAccountCenterIntent = 'security' | 'sessions' | 'wallet_readiness' | 'action';
+/** Direct Account Center starts do not create resource-bound signing authority. */
+export type XKOVAAccountCenterStartIntent = Exclude<XKOVAAccountCenterIntent, 'action'>;
 export type XKOVAMemberActionResourceType = 'payment' | 'escrow' | 'approval_request';
 export type XKOVAMemberActionName = 'sign' | 'create' | 'cancel' | 'attest';
 
@@ -77,6 +185,15 @@ export interface XKOVAMemberSessionMaterial extends XKOVAMemberContext {
   readonly refreshToken: string;
 }
 
+export interface XKOVAExternalMemberEnrollment {
+  readonly accountHolderId: string;
+  readonly applicationId: string;
+  readonly publishableKey: string;
+  readonly applicationConfigVersion: number;
+  readonly providerNamespace: string;
+  readonly created: boolean;
+}
+
 export interface XKOVABrowserMemberProjection {
   readonly signedIn: true;
   readonly accountHolderId: string;
@@ -92,12 +209,24 @@ export interface StoredXKOVAMemberSession<
   readonly applicationData: TApplicationData;
   /** Persisted until the exact refresh attempt is confirmed. */
   readonly pendingRefreshAttemptId?: string;
+  /**
+   * Set by the SDK when the last refresh did not move `expiresAt` later (a
+   * customer-OIDC session cannot outlive its provider ID token). While the
+   * session still holds this expiry, `resolveSession` does not refresh again;
+   * the session ends through the normal terminal path once it expires. Store
+   * it with the rest of the record; never set it yourself.
+   */
+  readonly refreshCeilingExpiresAt?: number;
 }
 
 /**
  * `runExclusive` must serialize refresh and logout for the same reference
- * across all BFF instances. Use a database transaction or distributed lock;
- * a process-local mutex cannot coordinate multiple instances.
+ * across all BFF instances. Use a distributed or session-level database lock;
+ * a process-local mutex cannot coordinate multiple instances. This lock is not
+ * a surrounding rollback transaction: every awaited put/replace/delete must be
+ * durable before resolving and must survive a later error from work(). In
+ * particular, a pending refresh-attempt checkpoint cannot roll back after the
+ * provider/API has acted. replace is exact-existing-only, never an upsert.
  */
 export interface XKOVAMemberSessionStore<TApplicationData = unknown> {
   put(reference: string, session: StoredXKOVAMemberSession<TApplicationData>): Promise<void>;
@@ -167,7 +296,7 @@ export type XKOVAMemberAuthorizationTransaction<TApplicationData = unknown> =
       readonly sessionReference: string;
       readonly intent: XKOVAAccountCenterIntent;
       readonly actionAuthorization?:
-        | { readonly method: 'hosted_passkey' }
+        | { readonly method: 'hosted_passkey' | 'xkova_webauthn' }
         | {
             readonly method: 'external_oidc';
             readonly actionToken: string;
@@ -223,6 +352,11 @@ export type XKOVAMemberAuthorizationTransaction<TApplicationData = unknown> =
  * every BFF instance. `replace` and `delete` must target that exact state. A
  * production store must encrypt the transaction because it can briefly hold a
  * confidential provider proof while XKOVA session exchange is retried.
+ * Every awaited write must commit independently of a later work() exception.
+ * Never wrap the entire callback in a rollback transaction: that can erase the
+ * staged proof after its one-time provider code has already been consumed.
+ * On uncertain write acknowledgement, reconcile the same exact record; never
+ * re-exchange the provider code or invent a replacement operation identity.
  */
 export interface XKOVAMemberAuthorizationTransactionStore<TApplicationData = unknown> {
   put(
@@ -262,6 +396,10 @@ export type XKOVAMemberProofExchangeTransaction<TApplicationData = unknown> =
  * Durable transaction store for a confidential proof exchange that does not
  * use the browser callback helper. Pending records contain a provider proof
  * and customer application data, so production adapters must encrypt them.
+ * Serialize the exact reference across replicas without a surrounding rollback
+ * transaction. Awaited put/replace/delete checkpoints must remain committed if
+ * the later exchange fails. Reconcile an uncertain acknowledgement against the
+ * same reference and attempt identity before retrying.
  */
 export interface XKOVAMemberProofExchangeTransactionStore<TApplicationData = unknown> {
   put(
@@ -313,12 +451,102 @@ export interface XKOVAAccountCenterHandoffCompletion {
   readonly applicationReturnUri?: string;
 }
 
+/** The member action step plan, returned only when `includeStepPlan` was requested. */
+export type XKOVAStepPlan = components['schemas']['StepPlan'];
+
+/** Why an embedded request was served as the redirect. Closed set. */
+export type XKOVAMemberActionPresentationReason =
+  components['schemas']['MemberActionPresentationReason'];
+
+/**
+ * The XKOVA member panel target. JSON-safe and
+ * free of any credential: return it to your page unchanged and pass it to
+ * `openXKOVAMemberAction({ target })` from `@xkova/browser/drawer`.
+ */
+export interface XKOVAMemberDrawerTarget {
+  /** XKOVA panel entry address for this one action. Not bearer authority. */
+  readonly url: string;
+  /** Per-action value that pins the panel's messages to this action. */
+  readonly nonce: string;
+  /** Exact XKOVA origins the panel may show: approval page, then signing page. */
+  readonly origins: readonly string[];
+  readonly resource: {
+    readonly type: XKOVAMemberActionResourceType;
+    readonly id: string;
+  };
+  readonly expiresAt: string;
+  /**
+   * Where the member's passkey tap runs. Present only when XKOVA permits the
+   * tap inside the panel for this action; absent means the small XKOVA window.
+   */
+  readonly approvalTap?: 'window' | 'frame';
+}
+
+/**
+ * The embedded member panel start. Returned only when the request passed
+ * `presentation: 'embedded'` and the API granted it. Narrow on `presentation`.
+ */
+export interface XKOVAMemberActionEmbeddedStart {
+  readonly authorizationMethod: 'hosted_passkey' | 'xkova_webauthn';
+  readonly presentation: 'embedded';
+  readonly drawer: XKOVAMemberDrawerTarget;
+  readonly expiresAt: string;
+  readonly stepPlan?: XKOVAStepPlan;
+}
+
+/**
+ * What `beginMemberAction` returns: a redirect start, the panel, or (only for
+ * `presentation: 'in_page'`) the in-page start. Narrow on `presentation`.
+ */
+export type XKOVAMemberActionStart =
+  | XKOVAMemberActionAuthorizationStart
+  | XKOVAMemberActionEmbeddedStart
+  | XKOVAMemberActionInPageStart;
+
+export interface XKOVABeginMemberActionInput<TApplicationData> {
+  readonly resourceType: XKOVAMemberActionResourceType;
+  readonly resourceId: string;
+  readonly action: XKOVAMemberActionName;
+  readonly browserOrigin: string;
+  readonly returnUri: string;
+  /** Same-origin destination after the wallet signature completes. */
+  readonly applicationReturnUri?: string;
+  /** Same-origin originating review screen, not the success screen. */
+  readonly applicationReviewUri?: string;
+  readonly sessionReference: string;
+  readonly sessionStore: XKOVAMemberSessionStore<TApplicationData>;
+  readonly transactionStore: XKOVAMemberAuthorizationTransactionStore<TApplicationData>;
+  /**
+   * Opt-in. `embedded` asks for the XKOVA member panel on your own page.
+   * When granted, the result has `presentation: 'embedded'` and a `drawer`
+   * target to return to the page; no callback will arrive for it. When not
+   * granted, the result is the usual redirect start with
+   * `presentation: 'redirect'` and a `presentationReason`. Omitted: the
+   * request and result are exactly as before.
+   *
+   * `in_page` asks for the in-page confirmation of the developer or bank
+   * experience. It is never downgraded: an application without that
+   * experience is refused with `member_experience_not_enabled`, and a
+   * `browserOrigin` other than the registered site address with
+   * `member_experience_site_mismatch`. The result carries BFF-only ceremony
+   * material; send the browser `projectXKOVAInPageStart(result)` only.
+   */
+  readonly presentation?: 'redirect' | 'embedded' | 'in_page';
+  /** Opt-in: also return the action's `stepPlan`. */
+  readonly includeStepPlan?: boolean;
+}
+
+/** The redirect start (unchanged for callers that pass no `presentation`). */
 export type XKOVAMemberActionAuthorizationStart =
   | {
-      readonly authorizationMethod: 'hosted_passkey';
+      readonly authorizationMethod: 'hosted_passkey' | 'xkova_webauthn';
       readonly authorizationUrl: string;
       readonly state: string;
       readonly expiresAt: string;
+      /** Present only when the request passed `presentation`. */
+      readonly presentation?: 'redirect';
+      readonly presentationReason?: XKOVAMemberActionPresentationReason;
+      readonly stepPlan?: XKOVAStepPlan;
     }
   | {
       readonly authorizationMethod: 'external_oidc';
@@ -333,6 +561,10 @@ export type XKOVAMemberActionAuthorizationStart =
       readonly requiredAcrValues: readonly string[];
       readonly requiredAmrValues: readonly string[];
       readonly expiresAt: string;
+      /** Present only when the request passed `presentation`. */
+      readonly presentation?: 'redirect';
+      readonly presentationReason?: XKOVAMemberActionPresentationReason;
+      readonly stepPlan?: XKOVAStepPlan;
     };
 
 export interface XKOVAMemberActionCompletion {
@@ -370,6 +602,16 @@ export interface EstablishedXKOVAMemberSession<TApplicationData = unknown> {
   readonly projection: XKOVABrowserMemberProjection;
 }
 
+/**
+ * A member session established by the in-page XKOVA hosted sign-in (Path 2).
+ * `walletReady` reports whether XKOVA had the member's wallet ready when the
+ * session was issued.
+ */
+export interface XKOVAInPageSignInSession<TApplicationData = unknown>
+  extends EstablishedXKOVAMemberSession<TApplicationData> {
+  readonly walletReady: boolean;
+}
+
 export type XKOVAMemberAuthorizationTerminalReason =
   | 'transaction_unavailable'
   | 'authorization_cancelled'
@@ -401,10 +643,53 @@ export class XKOVAMemberAuthorizationTerminalError extends Error {
 }
 
 /**
+ * The XKOVA member session has ended and cannot be continued by refresh. Raised
+ * when XKOVA reports a session with no time left (for example a customer-OIDC
+ * session at the end of its provider ID token, which refresh cannot extend).
+ * Its `code` matches the API's terminal `member_auth_session_revoked`. Send the
+ * member back to sign-in through the product identity owner; do not retry.
+ */
+export class XKOVAMemberSessionEndedError extends Error {
+  readonly code = 'member_auth_session_revoked' as const;
+
+  constructor(message: string) {
+    super(message);
+    this.name = 'XKOVAMemberSessionEndedError';
+  }
+}
+
+const TERMINAL_MEMBER_SESSION_CODES: ReadonlySet<string> = new Set([
+  'member_auth_session_revoked',
+  'member_auth_refresh_replay_detected',
+  'member_auth_account_holder_inactive',
+  'member_auth_token_invalid',
+  'member_auth_token_expired',
+]);
+
+/**
+ * True when `error` means the member session is over and only a new sign-in
+ * can continue: an `XKOVAMemberSessionEndedError`, or an `XKOVAApiError` whose
+ * code is a terminal member-session code (`member_auth_session_revoked`,
+ * `member_auth_refresh_replay_detected`, `member_auth_account_holder_inactive`,
+ * `member_auth_token_invalid`, `member_auth_token_expired`). Use this instead
+ * of matching error text. It is false for principal, network and server
+ * failures, which must not end the session.
+ */
+export function isXKOVAMemberSessionTerminalError(error: unknown): boolean {
+  return (
+    error instanceof XKOVAMemberSessionEndedError ||
+    (error instanceof XKOVAApiError && TERMINAL_MEMBER_SESSION_CODES.has(error.code))
+  );
+}
+
+/**
  * Keep provider proofs and XKOVA sessions on the server. Your application
  * handles the provider's sign-in UI and passes the resulting proof here.
  */
 export class XKOVAMemberBffClient {
+  /** In-flight exact-session validations, shared by concurrent requests for one reference. */
+  private readonly validations = new Map<string, Promise<XKOVAMemberContext>>();
+
   private readonly apiBaseUrl: string;
   private readonly clientFingerprint: string;
   private readonly fetchImpl: FetchLike;
@@ -462,6 +747,90 @@ export class XKOVAMemberBffClient {
       }),
       'proof exchange',
     );
+  }
+
+  /**
+   * BFF-only membership provisioning after validating the provider identity or
+   * resolving it from a trusted directory. This creates no login session or
+   * wallet and does not substitute for genuine provider-proof verification.
+   * Save one idempotencyKey before the first attempt and retain the same subject,
+   * selector and observed configuration version during response-loss recovery.
+   */
+  async enrollExternalMember(input: {
+    readonly externalSub: string;
+    readonly applicationConfigVersion: number;
+    readonly idempotencyKey: string;
+    /**
+     * Optional sign-in email your backend verified with the identity
+     * provider. It never selects or links an identity and is not stored on
+     * the account holder.
+     */
+    readonly email?: string;
+  }): Promise<XKOVAExternalMemberEnrollment> {
+    if (
+      typeof input.externalSub !== 'string' ||
+      input.externalSub.length === 0 ||
+      input.externalSub.length > 512 ||
+      /\u0000/u.test(input.externalSub) ||
+      !/\S/u.test(input.externalSub)
+    )
+      throw new TypeError(
+        'externalSub must be an exact nonempty provider subject of at most 512 characters',
+      );
+    assertPositiveInteger(input.applicationConfigVersion, 'applicationConfigVersion');
+    if (!/^[A-Za-z0-9._:-]{1,255}$/u.test(input.idempotencyKey))
+      throw new TypeError(
+        'idempotencyKey must be a retained opaque operation key of at most 255 characters',
+      );
+    if (
+      input.email !== undefined &&
+      (typeof input.email !== 'string' ||
+        input.email.length > 254 ||
+        !/^[^\s@]+@[^\s@]+$/u.test(input.email))
+    )
+      throw new TypeError('email must be a single email address of at most 254 characters');
+    const value = await this.recoverablePostJson<'enrollExternalMember'>(
+      '/member-auth/enrollments',
+      {
+        publishable_key: this.options.publishableKey,
+        application_config_version: input.applicationConfigVersion,
+        external_sub: input.externalSub,
+        ...(input.email !== undefined && { email: input.email }),
+      },
+      undefined,
+      input.idempotencyKey,
+    );
+    const result = requireObject(value, 'external member enrollment');
+    const applicationId = requireString(result, 'application_id', 'external member enrollment');
+    assertUuid(applicationId, 'enrollment application id');
+    const publishableKey = requireString(result, 'publishable_key', 'external member enrollment');
+    const applicationConfigVersion = requirePositiveInteger(
+      result,
+      'application_config_version',
+      'external member enrollment',
+    );
+    const providerNamespace = requireString(
+      result,
+      'provider_namespace',
+      'external member enrollment',
+    );
+    if (
+      publishableKey !== this.options.publishableKey ||
+      applicationConfigVersion !== input.applicationConfigVersion ||
+      !providerNamespace.startsWith('oidc:') ||
+      typeof result.created !== 'boolean'
+    )
+      throw new Error(
+        'XKOVA external member enrollment returned a different application or configuration',
+      );
+    return {
+      accountHolderId: requireString(result, 'account_holder_id', 'external member enrollment'),
+      applicationId,
+      publishableKey,
+      applicationConfigVersion,
+      providerNamespace,
+      created: result.created,
+    };
   }
 
   async refresh(
@@ -765,7 +1134,7 @@ export class XKOVAMemberBffClient {
    * attempt remain in the customer BFF stores.
    */
   async beginAccountCenterHandoff<TApplicationData>(input: {
-    readonly intent: XKOVAAccountCenterIntent;
+    readonly intent: XKOVAAccountCenterStartIntent;
     readonly browserOrigin: string;
     readonly returnUri: string;
     /** Exact-origin application screen to restore, persisted only by the BFF. */
@@ -776,7 +1145,7 @@ export class XKOVAMemberBffClient {
   }): Promise<XKOVAAccountCenterHandoffStart> {
     const browserOrigin = normalizeBrowserOrigin(input.browserOrigin);
     const returnUri = normalizeCallbackUri(input.returnUri);
-    assertAccountCenterIntent(input.intent);
+    assertAccountCenterStartIntent(input.intent);
     const applicationReturnUri =
       input.applicationReturnUri === undefined
         ? undefined
@@ -1000,26 +1369,47 @@ export class XKOVAMemberBffClient {
    * Binds fresh authorization to one existing resource. Hosted applications
    * use Account Center passkeys. OIDC applications receive the assurance
    * requirements their BFF must request from the registered provider.
+   *
+   * With `presentation: 'embedded'` the result may instead be the XKOVA
+   * member panel start (`presentation: 'embedded'`, a `drawer` target for
+   * `@xkova/browser/drawer`). Without it the result type is unchanged.
    */
-  async beginMemberAction<TApplicationData>(input: {
-    readonly resourceType: XKOVAMemberActionResourceType;
-    readonly resourceId: string;
-    readonly action: XKOVAMemberActionName;
-    readonly browserOrigin: string;
-    readonly returnUri: string;
-    /** Same-origin destination after the wallet signature completes. */
-    readonly applicationReturnUri?: string;
-    /** Same-origin originating review screen, not the success screen. */
-    readonly applicationReviewUri?: string;
-    readonly sessionReference: string;
-    readonly sessionStore: XKOVAMemberSessionStore<TApplicationData>;
-    readonly transactionStore: XKOVAMemberAuthorizationTransactionStore<TApplicationData>;
-  }): Promise<XKOVAMemberActionAuthorizationStart> {
+  beginMemberAction<TApplicationData>(
+    input: XKOVABeginMemberActionInput<TApplicationData> & { readonly presentation: 'in_page' },
+  ): Promise<XKOVAMemberActionInPageStart>;
+  beginMemberAction<TApplicationData>(
+    input: XKOVABeginMemberActionInput<TApplicationData> & { readonly presentation: 'embedded' },
+  ): Promise<XKOVAMemberActionAuthorizationStart | XKOVAMemberActionEmbeddedStart>;
+  beginMemberAction<TApplicationData>(
+    input: XKOVABeginMemberActionInput<TApplicationData> & { readonly presentation?: 'redirect' },
+  ): Promise<XKOVAMemberActionAuthorizationStart>;
+  beginMemberAction<TApplicationData>(
+    input: XKOVABeginMemberActionInput<TApplicationData> & {
+      readonly presentation?: 'redirect' | 'embedded';
+    },
+  ): Promise<XKOVAMemberActionAuthorizationStart | XKOVAMemberActionEmbeddedStart>;
+  beginMemberAction<TApplicationData>(
+    input: XKOVABeginMemberActionInput<TApplicationData>,
+  ): Promise<XKOVAMemberActionStart>;
+  async beginMemberAction<TApplicationData>(
+    input: XKOVABeginMemberActionInput<TApplicationData>,
+  ): Promise<XKOVAMemberActionStart> {
     assertMemberAction(input.resourceType, input.action);
+    if (
+      input.presentation !== undefined &&
+      input.presentation !== 'redirect' &&
+      input.presentation !== 'embedded' &&
+      input.presentation !== 'in_page'
+    ) {
+      throw new TypeError("member action presentation must be 'redirect', 'embedded' or 'in_page'");
+    }
     if (input.resourceId.length === 0 || input.resourceId.length > 80) {
       throw new TypeError('member action resourceId must contain from 1 through 80 characters');
     }
-    const browserOrigin = normalizeBrowserOrigin(input.browserOrigin);
+    const browserOrigin =
+      input.presentation === 'in_page'
+        ? normalizeInPageBrowserOrigin(input.browserOrigin)
+        : normalizeBrowserOrigin(input.browserOrigin);
     const returnUri = normalizeCallbackUri(input.returnUri);
     const applicationReturnUri =
       input.applicationReturnUri === undefined
@@ -1071,10 +1461,28 @@ export class XKOVAMemberBffClient {
             state,
             code_challenge: codeChallenge,
             code_challenge_method: 'S256',
+            ...(input.presentation !== undefined && { presentation: input.presentation }),
+            ...(input.includeStepPlan === true && { include: ['step_plan'] }),
           },
           memberSession.sessionId,
         );
         const object = requireObject(value, 'member action authorization start');
+        if (input.presentation === 'in_page' || object['presentation'] === 'in_page') {
+          if (input.presentation !== 'in_page') {
+            throw new Error('XKOVA member action returned an in-page start that was not requested');
+          }
+          // No callback arrives for an in-page action: the BFF confirms it
+          // through the in-page methods. The PKCE verifier is kept on the
+          // result only for the institution step-up, which needs it.
+          const inPage = parseInPageStart(object, {
+            state,
+            codeChallenge,
+            codeVerifier,
+            includeStepPlan: input.includeStepPlan === true,
+          });
+          await input.transactionStore.delete(stateHash);
+          return inPage;
+        }
         const method = requireString(
           object,
           'authorization_method',
@@ -1085,20 +1493,49 @@ export class XKOVAMemberBffClient {
           provisionalExpiresAt,
           'member action authorization start',
         );
-        if (method === 'hosted_passkey') {
+        const stepPlan =
+          input.includeStepPlan === true ? optionalStepPlan(object['step_plan']) : undefined;
+        const presentation = memberActionPresentation(object, input.presentation);
+        if (
+          presentation.kind === 'embedded' &&
+          (method === 'hosted_passkey' || method === 'xkova_webauthn')
+        ) {
+          const drawer = embeddedDrawerTarget(object, input.resourceType, input.resourceId, expiresAt);
+          // No callback arrives for an embedded action: the XKOVA panel
+          // completes it. The stored callback transaction is removed now.
+          await input.transactionStore.delete(stateHash);
+          return {
+            authorizationMethod: method,
+            presentation: 'embedded',
+            drawer,
+            expiresAt,
+            ...(stepPlan !== undefined && { stepPlan }),
+          };
+        }
+        if (presentation.kind === 'embedded') {
+          throw new Error('XKOVA member action returned an embedded start for an unsupported method');
+        }
+        const redirectFields = {
+          ...(presentation.kind === 'redirect' && { presentation: 'redirect' as const }),
+          ...(presentation.kind === 'redirect' &&
+            presentation.reason !== undefined && { presentationReason: presentation.reason }),
+          ...(stepPlan !== undefined && { stepPlan }),
+        };
+        if (method === 'hosted_passkey' || method === 'xkova_webauthn') {
           const authorizationUrl = normalizeHostedAuthorizationUrl(
             requireString(object, 'authorization_url', 'member action authorization start'),
           );
           await input.transactionStore.replace(stateHash, {
             ...transaction,
-            actionAuthorization: { method: 'hosted_passkey' },
+            actionAuthorization: { method },
             expiresAt: expiresAtMillis,
           });
           return {
-            authorizationMethod: 'hosted_passkey',
+            authorizationMethod: method,
             authorizationUrl,
             state,
             expiresAt,
+            ...redirectFields,
           };
         }
         if (method !== 'external_oidc') {
@@ -1145,6 +1582,7 @@ export class XKOVAMemberBffClient {
           requiredAcrValues,
           requiredAmrValues,
           expiresAt,
+          ...redirectFields,
         };
       } catch (error) {
         try {
@@ -1183,7 +1621,7 @@ export class XKOVAMemberBffClient {
       initial?.completionMode === 'account_center_result_code' &&
       initial.status === 'pending' &&
       initial.intent === 'action' &&
-      initial.actionAuthorization?.method === 'hosted_passkey'
+      ['hosted_passkey', 'xkova_webauthn'].includes(initial.actionAuthorization?.method ?? '')
     ) {
       const completion = await this.completeAccountCenterHandoff(input);
       if (!completion.signingExchangeCode || !completion.signingUrl) {
@@ -1351,15 +1789,394 @@ export class XKOVAMemberBffClient {
     });
   }
 
+  // -------------------------------------------------------------------------
+  // In-page member experiences (developer and bank)
+  // -------------------------------------------------------------------------
+
+  /**
+   * Reads the member application's experience, site address and tenant
+   * branding with the BFF's API key. No member session is needed. Pass
+   * `branding` to the XKOVA confirmation box unchanged.
+   */
+  async getExperience(): Promise<XKOVAMemberExperience> {
+    return parseMemberExperience(
+      await this.getJson<'getMemberExperienceApplication'>('/member-experience/application'),
+    );
+  }
+
+  /**
+   * The passkey request for an in-page action, bound to the hidden signing
+   * frame's key. The page inserts the start's `signingFrame` with
+   * `@xkova/browser/in-page`, which reports the frame key's thumbprint; pass
+   * it here unchanged (it is not a secret). XKOVA records it once for the
+   * action and refuses a different one later. Call it after enrolment when
+   * the start said `passkeyStatus: 'enrolment_required'`. Keep
+   * `ceremonyToken` server-side and send the browser
+   * `projectXKOVAInPageConfirmation(result)` only.
+   */
+  async getInPageConfirmationOptions<TApplicationData>(input: {
+    readonly sessionReference: string;
+    readonly sessionStore: XKOVAMemberSessionStore<TApplicationData>;
+    readonly actionId: string;
+    readonly frameKeyThumbprint: string;
+  }): Promise<XKOVAInPagePasskeyConfirmation> {
+    assertActionId(input.actionId);
+    assertFrameKeyThumbprint(input.frameKeyThumbprint);
+    const sessionId = await this.activeMemberSessionId(input, 'in-page confirmation options');
+    const value = await this.recoverablePostJson<'getMemberActionInPageConfirmationOptions'>(
+      `/member-actions/${encodeURIComponent(input.actionId)}/in-page/confirmation-options`,
+      { frame_key_thumbprint: input.frameKeyThumbprint },
+      sessionId,
+    );
+    return parseReadyConfirmation(value, 'in-page confirmation options');
+  }
+
+  /**
+   * The ID token nonce for an in-page action confirmed with the
+   * institution's own step, bound to the frozen review and to the hidden
+   * signing frame's key (see `getInPageConfirmationOptions` for the
+   * thumbprint). Request a fresh ID token with exactly this nonce, then call
+   * `completeInPageStepUp`.
+   */
+  async getInPageStepUpNonce<TApplicationData>(input: {
+    readonly sessionReference: string;
+    readonly sessionStore: XKOVAMemberSessionStore<TApplicationData>;
+    readonly actionId: string;
+    readonly frameKeyThumbprint: string;
+  }): Promise<XKOVAInPageStepUpNonce> {
+    assertActionId(input.actionId);
+    assertFrameKeyThumbprint(input.frameKeyThumbprint);
+    const sessionId = await this.activeMemberSessionId(input, 'in-page step-up nonce');
+    const value = await this.recoverablePostJson<'getMemberActionInPageConfirmationOptions'>(
+      `/member-actions/${encodeURIComponent(input.actionId)}/in-page/confirmation-options`,
+      { frame_key_thumbprint: input.frameKeyThumbprint },
+      sessionId,
+    );
+    return parseStepUpNonce(value);
+  }
+
+  /**
+   * Submits the member's passkey assertion for an in-page action. XKOVA
+   * verifies it against the frozen review and returns the hidden signing
+   * frame target. No signing exchange code reaches the BFF or the page.
+   * One attempt only: the ceremony is single-use, so a lost response is
+   * recovered by beginning the action again, never by resubmitting.
+   */
+  async confirmInPageAction<TApplicationData>(input: {
+    readonly sessionReference: string;
+    readonly sessionStore: XKOVAMemberSessionStore<TApplicationData>;
+    readonly actionId: string;
+    readonly ceremonyToken: string;
+    readonly credential: XKOVAAuthenticationResponseJSON;
+  }): Promise<XKOVAInPageSigningTarget> {
+    assertActionId(input.actionId);
+    assertCeremonyToken(input.ceremonyToken);
+    const credential = sanitizeAuthenticationCredential(input.credential);
+    const sessionId = await this.activeMemberSessionId(input, 'in-page confirmation');
+    return parseSigningTarget(
+      await this.postJson<'confirmMemberActionInPage'>(
+        `/member-actions/${encodeURIComponent(input.actionId)}/in-page/confirm`,
+        { ceremony_token: input.ceremonyToken, credential },
+        sessionId,
+      ),
+    );
+  }
+
+  /**
+   * Submits the institution's fresh ID token for an in-page action whose
+   * method is `institution_step_up`. The token must carry the exact nonce
+   * from `getInPageStepUpNonce`, which binds the review and the signing
+   * frame's key. `codeVerifier` is required: pass the begin result's
+   * `confirmation.codeVerifier` (XKOVA refuses a missing or mismatched one).
+   */
+  async completeInPageStepUp<TApplicationData>(input: {
+    readonly sessionReference: string;
+    readonly sessionStore: XKOVAMemberSessionStore<TApplicationData>;
+    readonly actionId: string;
+    readonly idToken: string;
+    readonly state: string;
+    readonly codeVerifier: string;
+  }): Promise<XKOVAInPageSigningTarget> {
+    assertActionId(input.actionId);
+    assertInstitutionIdToken(input.idToken);
+    assertPkceValue(input.state, 'step-up state');
+    assertPkceValue(input.codeVerifier, 'step-up codeVerifier');
+    const sessionId = await this.activeMemberSessionId(input, 'in-page step-up');
+    return parseSigningTarget(
+      await this.postJson<'confirmMemberActionInPage'>(
+        `/member-actions/${encodeURIComponent(input.actionId)}/in-page/confirm`,
+        {
+          id_token: input.idToken,
+          state: input.state,
+          code_verifier: input.codeVerifier,
+        },
+        sessionId,
+      ),
+    );
+  }
+
+  /** Ends an in-page action before it is confirmed. Nothing is sent. */
+  async cancelInPageAction<TApplicationData>(input: {
+    readonly sessionReference: string;
+    readonly sessionStore: XKOVAMemberSessionStore<TApplicationData>;
+    readonly actionId: string;
+  }): Promise<void> {
+    assertActionId(input.actionId);
+    const sessionId = await this.activeMemberSessionId(input, 'in-page cancel');
+    await this.recoverablePostJson<'cancelMemberActionInPage'>(
+      `/member-actions/${encodeURIComponent(input.actionId)}/in-page/cancel`,
+      undefined,
+      sessionId,
+    );
+  }
+
+  /**
+   * Passkey creation options on the registered site address, for the signed-in
+   * member. `first_action` creates the member's passkey at their first action;
+   * `recovery_session` replaces it after the member signed in again through
+   * your own sign-in. XKOVA requires a recent sign-in for either and refuses
+   * with `member_passkey_enrolment_reauth_required` otherwise. Keep
+   * `ceremonyToken` server-side; send the browser
+   * `projectXKOVAPasskeyEnrolmentStart(result)`.
+   */
+  async beginPasskeyEnrolment<TApplicationData>(input: {
+    readonly sessionReference: string;
+    readonly sessionStore: XKOVAMemberSessionStore<TApplicationData>;
+    readonly purpose: XKOVAPasskeyEnrolmentPurpose;
+    readonly browserOrigin: string;
+  }): Promise<XKOVAPasskeyEnrolmentStart> {
+    assertEnrolmentPurpose(input.purpose);
+    const browserOrigin = normalizeInPageBrowserOrigin(input.browserOrigin);
+    const sessionId = await this.activeMemberSessionId(input, 'passkey enrolment options');
+    return parseEnrolmentStart(
+      await this.recoverablePostJson<'beginMemberPasskeyEnrolment'>(
+        '/member-experience/passkeys/enrolment-options',
+        { purpose: input.purpose, browser_origin: browserOrigin },
+        sessionId,
+      ),
+    );
+  }
+
+  /**
+   * Submits the new passkey. When the member already had one, XKOVA revokes
+   * it in the same step (`replacedPrevious: true`) and emails the member a
+   * notice. One attempt only: the ceremony is single-use.
+   */
+  async completePasskeyEnrolment<TApplicationData>(input: {
+    readonly sessionReference: string;
+    readonly sessionStore: XKOVAMemberSessionStore<TApplicationData>;
+    readonly ceremonyToken: string;
+    readonly credential: XKOVARegistrationResponseJSON;
+    readonly displayName?: string;
+  }): Promise<XKOVAPasskeyEnrolmentResult> {
+    assertCeremonyToken(input.ceremonyToken);
+    if (input.displayName !== undefined) assertPasskeyDisplayName(input.displayName);
+    const credential = sanitizeRegistrationCredential(input.credential);
+    const sessionId = await this.activeMemberSessionId(input, 'passkey enrolment');
+    return parseEnrolmentResult(
+      await this.postJson<'completeMemberPasskeyEnrolment'>(
+        '/member-experience/passkeys/enrolment-verify',
+        {
+          ceremony_token: input.ceremonyToken,
+          credential,
+          ...(input.displayName !== undefined && { display_name: input.displayName }),
+        },
+        sessionId,
+      ),
+    );
+  }
+
+  /** The signed-in member's passkey on this application (zero or one). */
+  async listMemberPasskeys<TApplicationData>(input: {
+    readonly sessionReference: string;
+    readonly sessionStore: XKOVAMemberSessionStore<TApplicationData>;
+  }): Promise<readonly XKOVAMemberPasskey[]> {
+    const sessionId = await this.activeMemberSessionId(input, 'passkey list');
+    return parsePasskeyList(
+      await this.getJson<'listMemberExperiencePasskeys'>('/member-experience/passkeys', sessionId),
+    );
+  }
+
+  /**
+   * Path 2: sends the member a sign-in code by email (XKOVA hosted sign-in
+   * inside your page). Pass the previous `flowToken` to resend on the same
+   * flow. Keep `flowToken` server-side, keyed to the browser's flow cookie,
+   * and send the browser `projectXKOVAInPageSignInCodeSent(result)`. One
+   * attempt only, so a transport failure never sends a second email.
+   */
+  async startInPageSignIn(input: {
+    readonly email: string;
+    readonly browserOrigin: string;
+    readonly flowToken?: string;
+  }): Promise<XKOVAInPageSignInCodeSent> {
+    const email = normalizeSignInEmail(input.email);
+    const browserOrigin = normalizeInPageBrowserOrigin(input.browserOrigin);
+    if (input.flowToken !== undefined) assertFlowToken(input.flowToken);
+    return parseSignInCodeSent(
+      await this.postJson<'startMemberInPageSignIn'>('/member-experience/sign-in/email-code', {
+        email,
+        browser_origin: browserOrigin,
+        ...(input.flowToken !== undefined && { flow_token: input.flowToken }),
+      }),
+    );
+  }
+
+  /**
+   * Path 2: verifies the emailed code. Every verified code leads to passkey
+   * setup; `isRecovery` says the new passkey replaces the member's existing
+   * one. Keep `setup.ceremonyToken` server-side and send the browser
+   * `projectXKOVAInPageSignInSetup(result)`.
+   */
+  async verifyInPageSignInCode(input: {
+    readonly flowToken: string;
+    readonly code: string;
+  }): Promise<XKOVAInPageSignInSetupRequired> {
+    assertFlowToken(input.flowToken);
+    assertSignInCode(input.code);
+    return parseSignInSetupRequired(
+      await this.postJson<'verifyMemberInPageSignInCode'>(
+        '/member-experience/sign-in/email-code/verify',
+        { flow_token: input.flowToken, code: input.code },
+      ),
+    );
+  }
+
+  /**
+   * Path 2: submits the new passkey and establishes the member session in
+   * your session store under a new reference. Set your Strict session cookie
+   * to `result.reference` and clear the flow cookie. The returned session and
+   * reference stay server-side; `projection` is safe for the browser.
+   */
+  async completeInPagePasskeySetup<TApplicationData>(input: {
+    readonly flowToken: string;
+    readonly ceremonyToken: string;
+    readonly credential: XKOVARegistrationResponseJSON;
+    readonly sessionStore: XKOVAMemberSessionStore<TApplicationData>;
+    readonly applicationData: TApplicationData;
+    readonly applicationSessionSeconds?: number;
+  }): Promise<XKOVAInPageSignInSession<TApplicationData>> {
+    assertFlowToken(input.flowToken);
+    assertCeremonyToken(input.ceremonyToken);
+    const credential = sanitizeRegistrationCredential(input.credential);
+    const applicationExpiresAt = applicationSessionExpiry(input.applicationSessionSeconds);
+    const result = parseSignInResult(
+      await this.postJson<'completeMemberInPagePasskeySetup'>(
+        '/member-experience/sign-in/passkey-setup/verify',
+        { flow_token: input.flowToken, ceremony_token: input.ceremonyToken, credential },
+      ),
+    );
+    return this.persistInPageSignIn(result, input, applicationExpiresAt, 'in-page passkey setup');
+  }
+
+  /**
+   * Path 2: passkey sign-in options for a returning member ("Use Passkey").
+   * The options name no passkey, so the device offers the member's passkey
+   * for the site. Keep `ceremonyToken` server-side and send the browser
+   * `projectXKOVAPasskeySignInStart(result)`.
+   */
+  async beginPasskeySignIn(input: { readonly browserOrigin: string }): Promise<XKOVAPasskeySignInStart> {
+    const browserOrigin = normalizeInPageBrowserOrigin(input.browserOrigin);
+    return parsePasskeySignInStart(
+      await this.recoverablePostJson<'beginMemberPasskeySignIn'>(
+        '/member-experience/sign-in/passkey/options',
+        { browser_origin: browserOrigin },
+      ),
+    );
+  }
+
+  /**
+   * Path 2: submits the passkey assertion and establishes the member session
+   * under a new reference, as `completeInPagePasskeySetup` does. A passkey
+   * XKOVA does not recognize is refused with `member_passkey_not_recognized`;
+   * offer "Email Me a Code".
+   */
+  async completePasskeySignIn<TApplicationData>(input: {
+    readonly ceremonyToken: string;
+    readonly credential: XKOVAAuthenticationResponseJSON;
+    readonly sessionStore: XKOVAMemberSessionStore<TApplicationData>;
+    readonly applicationData: TApplicationData;
+    readonly applicationSessionSeconds?: number;
+  }): Promise<XKOVAInPageSignInSession<TApplicationData>> {
+    assertCeremonyToken(input.ceremonyToken);
+    const credential = sanitizeAuthenticationCredential(input.credential);
+    const applicationExpiresAt = applicationSessionExpiry(input.applicationSessionSeconds);
+    const result = parseSignInResult(
+      await this.postJson<'completeMemberPasskeySignIn'>(
+        '/member-experience/sign-in/passkey/verify',
+        { ceremony_token: input.ceremonyToken, credential },
+      ),
+    );
+    return this.persistInPageSignIn(result, input, applicationExpiresAt, 'passkey sign-in');
+  }
+
+  private async persistInPageSignIn<TApplicationData>(
+    result: { readonly session: Record<string, unknown>; readonly walletReady: boolean },
+    input: {
+      readonly sessionStore: XKOVAMemberSessionStore<TApplicationData>;
+      readonly applicationData: TApplicationData;
+    },
+    applicationExpiresAt: number,
+    operation: string,
+  ): Promise<XKOVAInPageSignInSession<TApplicationData>> {
+    const material = this.readSessionMaterial(result.session, operation);
+    const reference = randomBytes(32).toString('base64url');
+    const established = await input.sessionStore.runExclusive(reference, () =>
+      this.persistSessionMaterial({
+        material,
+        reference,
+        sessionStore: input.sessionStore,
+        applicationData: input.applicationData,
+        applicationExpiresAt,
+      }),
+    );
+    return { ...established, walletReady: result.walletReady };
+  }
+
+  /** Reads the exact stored member session for an in-page call. */
+  private async activeMemberSessionId<TApplicationData>(
+    input: {
+      readonly sessionReference: string;
+      readonly sessionStore: XKOVAMemberSessionStore<TApplicationData>;
+    },
+    operation: string,
+  ): Promise<string> {
+    assertOpaqueReference(input.sessionReference);
+    // Call resolveSession (or resolveResources) for the request first; it
+    // refreshes and validates the XKOVA session. This read only selects it.
+    const session = await input.sessionStore.get(input.sessionReference);
+    if (!session || session.applicationExpiresAt <= Date.now()) {
+      throw new XKOVAMemberAuthorizationTerminalError(
+        'transaction_unavailable',
+        `member application session is unavailable for ${operation}`,
+      );
+    }
+    return session.sessionId;
+  }
+
   async completeAuthorizationCallback<TApplicationData>(input: {
     readonly callbackUrl: string;
     /** Exact state recovered from the initiating browser's flow cookie. */
     readonly expectedState: string;
     readonly transactionStore: XKOVAMemberAuthorizationTransactionStore<TApplicationData>;
     readonly sessionStore: XKOVAMemberSessionStore<TApplicationData>;
+    /**
+     * Recover an already consumed provider code durably if this process stops or staging fails.
+     * XKOVA stages the returned proof before its own exchange, but cannot atomically commit a provider result.
+     */
     readonly exchangeProviderCode: (
       input: XKOVAMemberProviderCodeExchangeInput,
     ) => XKOVAMemberProviderCodeExchangeResult | Promise<XKOVAMemberProviderCodeExchangeResult>;
+    /**
+     * Optional OIDC enrollment, invoked only after the validated provider proof
+     * is durably staged. Validate/extract its exact subject on your backend and
+     * call enrollExternalMember with this stable idempotency key. Do not perform
+     * enrollment RPC inside exchangeProviderCode: failure there can otherwise
+     * require reusing an already-consumed provider authorization code.
+     */
+    readonly ensureMemberEnrollment?: (input: {
+      readonly proofToken: string;
+      readonly idempotencyKey: string;
+    }) => Promise<XKOVAExternalMemberEnrollment>;
     readonly applicationData: TApplicationData;
     readonly applicationSessionSeconds?: number;
   }): Promise<EstablishedXKOVAMemberSession<TApplicationData>> {
@@ -1384,6 +2201,12 @@ export class XKOVAMemberBffClient {
       if (transaction.completionMode !== 'provider_proof') {
         throw new Error('member authorization transaction is not a provider-proof flow');
       }
+      if (
+        input.ensureMemberEnrollment &&
+        transaction.status === 'pending' &&
+        transaction.proofKind !== 'oidc'
+      )
+        throw new Error('external member enrollment is available only for an OIDC proof flow');
       if (!sameCallback(callback, new URL(transaction.redirectUri))) {
         throw new Error('member authorization callback does not match its redirect URI');
       }
@@ -1458,6 +2281,14 @@ export class XKOVAMemberBffClient {
           },
         });
       }
+      const enrollment = input.ensureMemberEnrollment
+        ? await input.ensureMemberEnrollment({
+            proofToken,
+            idempotencyKey: `enroll:${transaction.exchangeAttemptId}`,
+          })
+        : undefined;
+      if (enrollment && enrollment.publishableKey !== this.options.publishableKey)
+        throw new Error('member enrollment does not belong to this application');
       const established = await this.persistSessionWithAttempt({
         proofToken,
         attemptId: transaction.exchangeAttemptId,
@@ -1465,6 +2296,7 @@ export class XKOVAMemberBffClient {
         sessionStore: input.sessionStore,
         applicationData,
         applicationExpiresAt,
+        ...(enrollment !== undefined && { expectedAccountHolderId: enrollment.accountHolderId }),
       });
       await input.transactionStore.replace(stateHash, {
         status: 'completed',
@@ -1560,62 +2392,194 @@ export class XKOVAMemberBffClient {
     });
   }
 
+  /**
+   * Resolve the stored session for `reference`, refreshing it inside the
+   * store's exclusive section when it is within `refreshSkewSeconds` of expiry.
+   *
+   * By default the read-only exact-session validation (GET
+   * /member-auth/session) runs OUTSIDE the exclusive section, and concurrent
+   * requests for the same reference and session share one in-flight
+   * validation. The section is held only to refresh, delete or update the
+   * stored record, and every such write re-reads the record first and applies
+   * only when it still holds the same XKOVA session. Pass
+   * `exclusiveValidation: true` to keep the earlier behaviour of validating
+   * while holding the section.
+   *
+   * A customer-OIDC session cannot outlive its provider ID token; refresh
+   * cannot extend it. After one refresh that does not move the expiry later,
+   * no further refresh is attempted while that expiry stands, so the final
+   * refresh window does not refresh on every request. When the session ends,
+   * this returns null and deletes the record.
+   */
   async resolveSession<TApplicationData>(input: {
     readonly reference: string;
     readonly sessionStore: XKOVAMemberSessionStore<TApplicationData>;
+    /** Refresh when the XKOVA session expires within this many seconds. Defaults to 60. */
     readonly refreshSkewSeconds?: number;
     /** Defaults true, which checks revocation, idle expiry, and policy changes. */
     readonly validateWithXkova?: boolean;
+    /**
+     * Defaults false: validate outside the store's exclusive section with
+     * single-flight. True validates while holding the section.
+     */
+    readonly exclusiveValidation?: boolean;
   }): Promise<StoredXKOVAMemberSession<TApplicationData> | null> {
     assertOpaqueReference(input.reference);
     const skew = input.refreshSkewSeconds ?? 60;
     assertPositiveInteger(skew, 'refreshSkewSeconds');
+    if (input.exclusiveValidation === true) {
+      const resolved = await input.sessionStore.runExclusive(input.reference, () =>
+        this.resolveSessionExclusive(input, skew, input.validateWithXkova !== false),
+      );
+      return resolved.session;
+    }
+    const unlocked = await input.sessionStore.get(input.reference);
+    if (!unlocked) return null;
+    let active: StoredXKOVAMemberSession<TApplicationData> | null = unlocked;
+    let refreshedFrom: number | undefined;
+    if (unlocked.applicationExpiresAt <= Date.now() || memberSessionNeedsRefresh(unlocked, skew)) {
+      const resolved = await input.sessionStore.runExclusive(input.reference, () =>
+        this.resolveSessionExclusive(input, skew, false),
+      );
+      active = resolved.session;
+      refreshedFrom = resolved.refreshedFrom;
+    }
+    if (!active || input.validateWithXkova === false) return active;
+    return this.validateOutsideExclusive(input, active, refreshedFrom);
+  }
+
+  /**
+   * Validation outside the exclusive section; writes re-check the stored
+   * session first. `refreshedFrom` is the stored expiry before a refresh this
+   * same call performed, so the refresh ceiling is decided against the
+   * authoritative XKOVA expiry rather than the local-clock estimate.
+   */
+  private async validateOutsideExclusive<TApplicationData>(
+    input: {
+      readonly reference: string;
+      readonly sessionStore: XKOVAMemberSessionStore<TApplicationData>;
+    },
+    active: StoredXKOVAMemberSession<TApplicationData>,
+    refreshedFrom?: number,
+  ): Promise<StoredXKOVAMemberSession<TApplicationData> | null> {
+    const key = `${input.reference}\0${active.sessionId}`;
+    let pending = this.validations.get(key);
+    if (!pending) {
+      pending = this.getSession(active.sessionId);
+      this.validations.set(key, pending);
+      const settled = () => {
+        if (this.validations.get(key) === pending) this.validations.delete(key);
+      };
+      pending.then(settled, settled);
+    }
+    let context: XKOVAMemberContext;
+    try {
+      context = await pending;
+    } catch (error) {
+      if (!isTerminalSessionError(error)) throw error;
+      await input.sessionStore.runExclusive(input.reference, async () => {
+        const stored = await input.sessionStore.get(input.reference);
+        if (stored?.sessionId === active.sessionId)
+          await input.sessionStore.delete(input.reference);
+      });
+      return null;
+    }
+    if (
+      context.accountHolderId !== active.accountHolderId ||
+      context.providerSubject !== active.providerSubject
+    ) {
+      throw new Error('XKOVA member context changed for an active session');
+    }
+    const validated = withAuthoritativeExpiry(active, context.expiresAt, refreshedFrom);
+    if (sameExpiryAndCeiling(active, validated)) return active;
     return input.sessionStore.runExclusive(input.reference, async () => {
-      const current = await input.sessionStore.get(input.reference);
-      if (!current) return null;
-      if (current.applicationExpiresAt <= Date.now()) {
-        await input.sessionStore.delete(input.reference);
-        return null;
-      }
-      try {
-        let active = current;
-        if (current.expiresAt <= Date.now() + skew * 1000) {
-          const attemptId =
-            current.pendingRefreshAttemptId ?? generateXKOVAMemberOperationAttemptId();
-          if (current.pendingRefreshAttemptId === undefined) {
-            active = { ...current, pendingRefreshAttemptId: attemptId };
-            await input.sessionStore.replace(input.reference, active);
-          }
-          const rotated = await this.refresh(current.refreshToken, { attemptId });
-          const { pendingRefreshAttemptId: _completed, ...withoutPending } = active;
-          active = {
-            ...withoutPending,
-            ...rotated,
-          };
+      const stored = await input.sessionStore.get(input.reference);
+      if (!stored || stored.sessionId !== active.sessionId) return stored;
+      // A concurrent refresh already wrote a newer expiry; keep it.
+      if (stored.refreshToken !== active.refreshToken) return stored;
+      const updated = withAuthoritativeExpiry(stored, context.expiresAt, refreshedFrom);
+      if (sameExpiryAndCeiling(stored, updated)) return stored;
+      await input.sessionStore.replace(input.reference, updated);
+      return updated;
+    });
+  }
+
+  /** The original resolution, run while holding the store's exclusive section. */
+  private async resolveSessionExclusive<TApplicationData>(
+    input: {
+      readonly reference: string;
+      readonly sessionStore: XKOVAMemberSessionStore<TApplicationData>;
+    },
+    skew: number,
+    validate: boolean,
+  ): Promise<{
+    readonly session: StoredXKOVAMemberSession<TApplicationData> | null;
+    /** The stored expiry before a refresh performed here; undefined when none ran. */
+    readonly refreshedFrom?: number;
+  }> {
+    const current = await input.sessionStore.get(input.reference);
+    if (!current) return { session: null };
+    if (current.applicationExpiresAt <= Date.now()) {
+      await input.sessionStore.delete(input.reference);
+      return { session: null };
+    }
+    let refreshedFrom: number | undefined;
+    try {
+      let active = current;
+      // Re-checked under the section: a concurrent request may have refreshed already.
+      if (memberSessionNeedsRefresh(current, skew)) {
+        const attemptId =
+          current.pendingRefreshAttemptId ?? generateXKOVAMemberOperationAttemptId();
+        if (current.pendingRefreshAttemptId === undefined) {
+          active = { ...current, pendingRefreshAttemptId: attemptId };
           await input.sessionStore.replace(input.reference, active);
         }
-        if (input.validateWithXkova !== false) {
-          const context = await this.getSession(active.sessionId);
-          if (
-            context.accountHolderId !== active.accountHolderId ||
-            context.providerSubject !== active.providerSubject
-          ) {
-            throw new Error('XKOVA member context changed for an active session');
-          }
-          if (context.expiresAt !== active.expiresAt) {
-            active = { ...active, expiresAt: context.expiresAt };
-            await input.sessionStore.replace(input.reference, active);
-          }
+        const rotated = await this.refresh(current.refreshToken, { attemptId });
+        if (
+          rotated.sessionId !== current.sessionId ||
+          rotated.accountHolderId !== current.accountHolderId ||
+          rotated.providerSubject !== current.providerSubject
+        ) {
+          throw new Error('XKOVA member context changed during refresh');
         }
-        return active;
-      } catch (error) {
-        if (isTerminalSessionError(error)) {
-          await input.sessionStore.delete(input.reference);
-          return null;
-        }
-        throw error;
+        const {
+          pendingRefreshAttemptId: _completed,
+          refreshCeilingExpiresAt: _previousCeiling,
+          ...withoutPending
+        } = active;
+        active = {
+          ...withoutPending,
+          ...rotated,
+          ...(!refreshExtendedExpiry(current.expiresAt, rotated.expiresAt) && {
+            refreshCeilingExpiresAt: rotated.expiresAt,
+          }),
+        };
+        await input.sessionStore.replace(input.reference, active);
+        refreshedFrom = current.expiresAt;
       }
-    });
+      if (validate) {
+        const context = await this.getSession(active.sessionId);
+        if (
+          context.accountHolderId !== active.accountHolderId ||
+          context.providerSubject !== active.providerSubject
+        ) {
+          throw new Error('XKOVA member context changed for an active session');
+        }
+        const updated = withAuthoritativeExpiry(active, context.expiresAt, refreshedFrom);
+        if (!sameExpiryAndCeiling(active, updated)) {
+          active = updated;
+          await input.sessionStore.replace(input.reference, active);
+        }
+        return { session: active };
+      }
+      return { session: active, ...(refreshedFrom !== undefined && { refreshedFrom }) };
+    } catch (error) {
+      if (isTerminalSessionError(error)) {
+        await input.sessionStore.delete(input.reference);
+        return { session: null };
+      }
+      throw error;
+    }
   }
 
   /**
@@ -1627,6 +2591,20 @@ export class XKOVAMemberBffClient {
   async resolveResources<TApplicationData>(input: {
     readonly reference: string;
     readonly sessionStore: XKOVAMemberSessionStore<TApplicationData>;
+    /**
+     * Defaults true. Set false only when the bound resource request executes
+     * immediately and therefore performs the same exact-session validation.
+     */
+    readonly validateWithXkova?: boolean;
+    /**
+     * Refresh when the XKOVA session expires within this many seconds (a
+     * positive integer). Defaults to 60. A customer-OIDC session cannot be
+     * extended past its provider ID token, so a larger window only refreshes
+     * earlier; it never lengthens that session.
+     */
+    readonly refreshSkewSeconds?: number;
+    /** See `resolveSession`. Defaults false (validation outside the exclusive section). */
+    readonly exclusiveValidation?: boolean;
   }): Promise<{
     readonly session: StoredXKOVAMemberSession<TApplicationData>;
     readonly resources: XKOVAMemberResources;
@@ -1693,6 +2671,7 @@ export class XKOVAMemberBffClient {
     readonly applicationData: TApplicationData;
     readonly applicationSessionSeconds?: number;
     readonly applicationExpiresAt?: number;
+    readonly expectedAccountHolderId?: string;
   }): Promise<EstablishedXKOVAMemberSession<TApplicationData>> {
     assertOpaqueReference(input.reference);
     assertOperationAttemptId(input.attemptId);
@@ -1702,6 +2681,13 @@ export class XKOVAMemberBffClient {
     const material = await this.exchangeProof(input.proofToken, {
       attemptId: input.attemptId,
     });
+    if (
+      input.expectedAccountHolderId !== undefined &&
+      material.accountHolderId !== input.expectedAccountHolderId
+    )
+      throw new Error(
+        'XKOVA proof exchange returned a different member from the enrolled identity',
+      );
     return this.persistSessionMaterial({
       material,
       reference: input.reference,
@@ -1776,8 +2762,8 @@ export class XKOVAMemberBffClient {
     path: `/${string}`,
     body: unknown,
     sessionId?: string,
+    idempotencyKey: string = generateIdempotencyKey(),
   ): Promise<unknown> {
-    const idempotencyKey = generateIdempotencyKey();
     try {
       return await this.postJson<TOperation>(path, body, sessionId, idempotencyKey);
     } catch (error) {
@@ -1788,9 +2774,13 @@ export class XKOVAMemberBffClient {
 
   private getJson<_TOperation extends XKOVAMemberBffOperationId>(
     path: `/${string}`,
-    sessionId: string,
+    sessionId?: string,
   ): Promise<unknown> {
-    return this.requestJson<unknown>({ method: 'GET', path, sessionId });
+    return this.requestJson<unknown>({
+      method: 'GET',
+      path,
+      ...(sessionId !== undefined && { sessionId }),
+    });
   }
 
   private async requestJson<T>(input: {
@@ -1865,8 +2855,13 @@ export class XKOVAMemberBffClient {
     const object = requireObject(value, operation);
     const member = requireObject(object['member'], `${operation} member`);
     const expiresIn = object['expires_in'];
-    if (typeof expiresIn !== 'number' || !Number.isInteger(expiresIn) || expiresIn <= 0) {
+    if (typeof expiresIn !== 'number' || !Number.isInteger(expiresIn) || expiresIn < 0) {
       throw new Error(`XKOVA member ${operation} returned an invalid expiry`);
+    }
+    // Zero seconds left: the session is already over (older API releases could
+    // return this for a customer-OIDC session at the end of its ID token).
+    if (expiresIn === 0) {
+      throw new XKOVAMemberSessionEndedError(`XKOVA member ${operation} returned an ended session`);
     }
     return {
       sessionId: requireString(object, 'session_id', operation),
@@ -1881,6 +2876,187 @@ export class XKOVAMemberBffClient {
     return this.options.timeoutMs === undefined
       ? undefined
       : AbortSignal.timeout(this.options.timeoutMs);
+  }
+}
+
+/**
+ * The API reports a refreshed lifetime as whole seconds, floored, so a refresh
+ * that cannot extend the session can still land up to one second after the
+ * stored expiry. Only a move of at least this much counts as an extension.
+ */
+const REFRESH_EXPIRY_RESOLUTION_MS = 1000;
+
+function refreshExtendedExpiry(previousExpiresAt: number, rotatedExpiresAt: number): boolean {
+  return rotatedExpiresAt >= previousExpiresAt + REFRESH_EXPIRY_RESOLUTION_MS;
+}
+
+/**
+ * Apply the authoritative expiry from exact-session validation (an absolute
+ * XKOVA timestamp) to a stored record, keeping the refresh ceiling in the same
+ * clock domain as the stored expiry.
+ *
+ * A refresh reports whole seconds left, floored, which the SDK turns into an
+ * absolute time with the local clock; validation reports the XKOVA timestamp.
+ * The two differ by the floor and any clock offset, so a ceiling recorded from
+ * the refresh estimate never equals the validated expiry and an offset of over
+ * a second can even make a capped refresh look like an extension. When this
+ * call refreshed (`refreshedFrom` is the pre-refresh stored expiry), the
+ * ceiling is decided again from the validated expiry. Otherwise a ceiling that
+ * marked the stored expiry as the cap follows that expiry when validation
+ * moves it without extending it.
+ */
+function withAuthoritativeExpiry<T extends StoredXKOVAMemberSession<unknown>>(
+  record: T,
+  validatedExpiresAt: number,
+  refreshedFrom: number | undefined,
+): T {
+  const { refreshCeilingExpiresAt: previousCeiling, ...withoutCeiling } = record;
+  let ceiling: number | undefined;
+  if (refreshedFrom !== undefined) {
+    ceiling = refreshExtendedExpiry(refreshedFrom, validatedExpiresAt)
+      ? undefined
+      : validatedExpiresAt;
+  } else if (previousCeiling !== undefined) {
+    ceiling =
+      previousCeiling === record.expiresAt &&
+      !refreshExtendedExpiry(record.expiresAt, validatedExpiresAt)
+        ? validatedExpiresAt
+        : previousCeiling;
+  }
+  return {
+    ...withoutCeiling,
+    expiresAt: validatedExpiresAt,
+    ...(ceiling !== undefined && { refreshCeilingExpiresAt: ceiling }),
+  } as T;
+}
+
+function sameExpiryAndCeiling(
+  a: Pick<StoredXKOVAMemberSession, 'expiresAt' | 'refreshCeilingExpiresAt'>,
+  b: Pick<StoredXKOVAMemberSession, 'expiresAt' | 'refreshCeilingExpiresAt'>,
+): boolean {
+  return a.expiresAt === b.expiresAt && a.refreshCeilingExpiresAt === b.refreshCeilingExpiresAt;
+}
+
+/**
+ * True when the session is inside the refresh window and a refresh could still
+ * help. After a refresh that did not extend the expiry, repeat refreshes are
+ * skipped while the session holds that expiry and has time left; once it
+ * expires, the next refresh reports the terminal end and the record is removed.
+ */
+function memberSessionNeedsRefresh(
+  session: Pick<StoredXKOVAMemberSession, 'expiresAt' | 'refreshCeilingExpiresAt'>,
+  skewSeconds: number,
+): boolean {
+  const now = Date.now();
+  if (session.expiresAt > now + skewSeconds * 1000) return false;
+  const ceiling = session.refreshCeilingExpiresAt;
+  if (
+    ceiling !== undefined &&
+    session.expiresAt > now &&
+    !refreshExtendedExpiry(ceiling, session.expiresAt)
+  ) {
+    return false;
+  }
+  return true;
+}
+
+function applicationSessionExpiry(applicationSessionSeconds: number | undefined): number {
+  const seconds = applicationSessionSeconds ?? 30 * 24 * 60 * 60;
+  assertPositiveInteger(seconds, 'applicationSessionSeconds');
+  return Date.now() + seconds * 1000;
+}
+
+/**
+ * What the page should show for a failed in-page call. A closed set, so the
+ * BFF can return it to the browser without forwarding API error text:
+ *
+ * - `passkey_not_found`: the passkey is not this member's active passkey.
+ * - `enrolment_required`: the member has no passkey yet; begin enrolment.
+ * - `sign_in_again`: a recent sign-in is needed to add a passkey.
+ * - `signed_out`: the member session ended; sign in again.
+ * - `expired`: the ceremony, code or action expired; start again.
+ * - `code_invalid`: wrong sign-in code; `attemptsLeft` when XKOVA states it.
+ * - `rate_limited`: too many attempts; `clearsAt` is when it clears.
+ * - `not_available`: the application or site address does not allow this flow.
+ * - `error`: anything else. Nothing was sent.
+ */
+export type XKOVAMemberExperienceFailure =
+  | {
+      readonly reason:
+        | 'passkey_not_found'
+        | 'enrolment_required'
+        | 'sign_in_again'
+        | 'signed_out'
+        | 'expired'
+        | 'not_available'
+        | 'error';
+    }
+  | { readonly reason: 'code_invalid'; readonly attemptsLeft?: number }
+  | { readonly reason: 'rate_limited'; readonly clearsAt?: string };
+
+/** Maps an in-page failure to a browser-safe reason. Never includes API text. */
+export function classifyXKOVAMemberExperienceError(error: unknown): XKOVAMemberExperienceFailure {
+  if (isXKOVAMemberSessionTerminalError(error)) return { reason: 'signed_out' };
+  if (error instanceof XKOVAMemberAuthorizationTerminalError) return { reason: 'signed_out' };
+  if (!isXKOVAMemberExperienceError(error)) return { reason: 'error' };
+  switch (error.code) {
+    case 'member_passkey_not_recognized':
+      return { reason: 'passkey_not_found' };
+    case 'member_passkey_required':
+      return { reason: 'enrolment_required' };
+    case 'member_passkey_enrolment_reauth_required':
+      return { reason: 'sign_in_again' };
+    case 'member_passkey_ceremony_expired':
+    case 'member_sign_in_code_expired':
+    case 'member_sign_in_flow_unavailable':
+      return { reason: 'expired' };
+    case 'member_sign_in_code_invalid': {
+      const attemptsLeft = error.details?.['attempts_left'];
+      return Number.isSafeInteger(attemptsLeft) && (attemptsLeft as number) >= 0
+        ? { reason: 'code_invalid', attemptsLeft: attemptsLeft as number }
+        : { reason: 'code_invalid' };
+    }
+    case 'member_sign_in_rate_limited': {
+      const clearsAt = error.details?.['clears_at'];
+      return typeof clearsAt === 'string' && Number.isFinite(Date.parse(clearsAt))
+        ? { reason: 'rate_limited', clearsAt }
+        : { reason: 'rate_limited' };
+    }
+    case 'member_experience_not_enabled':
+    case 'member_experience_site_mismatch':
+    case 'member_experience_site_invalid':
+    case 'member_experience_provider_mismatch':
+      return { reason: 'not_available' };
+    default:
+      return { reason: 'error' };
+  }
+}
+
+/**
+ * Checks one mutating customer BFF request: the exact browser Origin and a
+ * CSRF token bound to `bindingReference` (the member session reference, or
+ * the flow reference before sign-in). Call it first in every in-page route
+ * that changes state. Throws on any failure; never call XKOVA after a throw.
+ */
+export function assertXKOVAMemberMutation(input: {
+  readonly origin: string | null;
+  readonly allowedOrigins: readonly string[];
+  readonly csrfToken: string | null;
+  readonly bindingReference: string;
+  readonly csrfSecret: string | Uint8Array;
+  readonly now?: number;
+}): void {
+  assertXKOVAMemberRequestOrigin(input.origin, input.allowedOrigins);
+  if (
+    !input.csrfToken ||
+    !verifyXKOVAMemberCsrfToken({
+      token: input.csrfToken,
+      sessionReference: input.bindingReference,
+      secret: input.csrfSecret,
+      ...(input.now !== undefined && { now: input.now }),
+    })
+  ) {
+    throw new Error('member BFF request CSRF token is missing or invalid');
   }
 }
 
@@ -2086,6 +3262,104 @@ function normalizeApplicationReturnUri(value: string, browserOrigin: string): st
   return url.toString();
 }
 
+const MEMBER_ACTION_PRESENTATION_REASONS: readonly XKOVAMemberActionPresentationReason[] = [
+  'embedding_disabled',
+  'origin_not_embeddable',
+  'institution_login',
+  'sign_in_required',
+];
+
+/**
+ * How the API served a begin request. `none` when the caller did not ask
+ * (the API then sends no presentation fields, and none are reported).
+ */
+function memberActionPresentation(
+  object: Record<string, unknown>,
+  requested: 'redirect' | 'embedded' | 'in_page' | undefined,
+):
+  | { readonly kind: 'none' }
+  | { readonly kind: 'embedded' }
+  | { readonly kind: 'redirect'; readonly reason?: XKOVAMemberActionPresentationReason } {
+  if (object['presentation'] === 'embedded') {
+    if (requested !== 'embedded') {
+      throw new Error('XKOVA member action returned an embedded start that was not requested');
+    }
+    return { kind: 'embedded' };
+  }
+  if (requested === undefined) return { kind: 'none' };
+  const reason = object['presentation_reason'];
+  return MEMBER_ACTION_PRESENTATION_REASONS.includes(reason as XKOVAMemberActionPresentationReason)
+    ? { kind: 'redirect', reason: reason as XKOVAMemberActionPresentationReason }
+    : { kind: 'redirect' };
+}
+
+function exactFrameOrigin(value: unknown): string {
+  if (typeof value !== 'string') {
+    throw new Error('XKOVA member action returned a malformed frame origin');
+  }
+  const url = new URL(value);
+  if (url.origin !== value || !isAllowedProtocol(url)) {
+    throw new Error('XKOVA member action returned a malformed frame origin');
+  }
+  return url.origin;
+}
+
+/** Validates the embedded start strictly; the result carries no credential. */
+function embeddedDrawerTarget(
+  object: Record<string, unknown>,
+  resourceType: XKOVAMemberActionResourceType,
+  resourceId: string,
+  expiresAt: string,
+): XKOVAMemberDrawerTarget {
+  const operation = 'member action embedded start';
+  const url = normalizeHostedAuthorizationUrl(requireString(object, 'authorization_url', operation));
+  const origins = object['frame_origins'];
+  if (!Array.isArray(origins) || origins.length !== 2) {
+    throw new Error(`XKOVA ${operation} returned malformed frame origins`);
+  }
+  const frameOrigins = origins.map(exactFrameOrigin);
+  if (new URL(url).origin !== frameOrigins[0] || new URL(url).search) {
+    throw new Error(`XKOVA ${operation} returned an entry outside its frame origins`);
+  }
+  const nonce = requireString(object, 'frame_nonce', operation);
+  if (!/^[A-Za-z0-9_-]{43}$/.test(nonce)) {
+    throw new Error(`XKOVA ${operation} returned a malformed frame nonce`);
+  }
+  const resource = object['resource'];
+  if (
+    typeof resource !== 'object' ||
+    resource === null ||
+    (resource as Record<string, unknown>)['type'] !== resourceType ||
+    typeof (resource as Record<string, unknown>)['id'] !== 'string' ||
+    !/^[A-Za-z0-9_-]{1,80}$/.test((resource as Record<string, unknown>)['id'] as string)
+  ) {
+    throw new Error(`XKOVA ${operation} returned a different resource`);
+  }
+  const id = (resource as Record<string, unknown>)['id'] as string;
+  if (id !== resourceId) {
+    throw new Error(`XKOVA ${operation} returned a different resource`);
+  }
+  return {
+    url,
+    nonce,
+    origins: frameOrigins,
+    resource: { type: resourceType, id },
+    expiresAt,
+    // XKOVA sends `approval_tap: 'frame'` only for an action it froze with the
+    // member's XKOVA-held approval passkey; anything else means the window.
+    ...(object['approval_tap'] === 'frame' && { approvalTap: 'frame' as const }),
+  };
+}
+
+function optionalStepPlan(value: unknown): XKOVAStepPlan | undefined {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return undefined;
+  const plan = value as Record<string, unknown>;
+  if (plan['version'] !== 1 || !Array.isArray(plan['steps']) || typeof plan['total_steps'] !== 'number') {
+    return undefined;
+  }
+  return value as XKOVAStepPlan;
+}
+
 function normalizeHostedAuthorizationUrl(value: string): string {
   const url = new URL(value);
   if (url.username || url.password || url.hash || !isAllowedProtocol(url)) {
@@ -2264,8 +3538,10 @@ function assertHostedAuthorizationResultCode(value: string): void {
   }
 }
 
-function assertAccountCenterIntent(value: string): asserts value is XKOVAAccountCenterIntent {
-  if (!new Set(['security', 'sessions', 'wallet_readiness', 'action']).has(value)) {
+function assertAccountCenterStartIntent(
+  value: string,
+): asserts value is XKOVAAccountCenterStartIntent {
+  if (!new Set(['security', 'sessions', 'wallet_readiness']).has(value)) {
     throw new TypeError('Account Center intent is unsupported');
   }
 }
@@ -2339,16 +3615,7 @@ function csrfSecret(value: string | Uint8Array): Uint8Array {
 }
 
 function isTerminalSessionError(error: unknown): boolean {
-  return (
-    error instanceof XKOVAApiError &&
-    new Set([
-      'member_auth_session_revoked',
-      'member_auth_refresh_replay_detected',
-      'member_auth_account_holder_inactive',
-      'member_auth_token_invalid',
-      'member_auth_token_expired',
-    ]).has(error.code)
-  );
+  return isXKOVAMemberSessionTerminalError(error);
 }
 
 function isAlreadyRevokedSessionError(error: unknown): boolean {

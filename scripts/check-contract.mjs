@@ -41,6 +41,7 @@ const directory = resolve(root, 'packages/sdk/src');
 const files = [
   'client.ts',
   'member-bff.ts',
+  'workforce-bff.ts',
   ...readdirSync(resolve(directory, 'resources'))
     .filter((file) => file.endsWith('.ts') && !file.endsWith('.test.ts'))
     .map((file) => `resources/${file}`),
